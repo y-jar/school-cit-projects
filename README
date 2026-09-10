@@ -7,7 +7,7 @@ basic reqs for this file per my professor:
 - Your analysis of what is wrong or lacking in that code,
 - Your next, revised prompt,
 - The output code, etc.  
-
+ref code: /home/jar/.venvs/wk3/bin/python "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3/main.py"
 professor's statment:
 Create a GUI app that functions like a banking account register. 
 The GUI should initially allow the user to input the account name, 
@@ -46,4 +46,15 @@ STEPS:
         to be allowed. 
     - make it impossible for the user to do a Withdrawal and a 
         Deposit at the same time.
+    - After each transaction (withdrawal or deposit) must
+         clear the ammounts for the next transaction. 
+         the reset button does this too.
 3. Class building for an user. 
+    - place the logic within user.py
+    - standard constructors
+    - setters and getters
+    - data for the class like: FirstName, MiddleName, LastName.
+    - Other data like: UserBalence etc..
+    - after that update the event handlers to reflect the base
+        useage that is expected.
+4. refining and BugHunting
