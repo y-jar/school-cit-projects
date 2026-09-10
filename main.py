@@ -1,5 +1,9 @@
+import vis
+
+
 def main():
-    print("Program started")
+    vis.run()
+
 
 if __name__ == "__main__":
     main()

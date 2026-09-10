@@ -1,0 +1,185 @@
+step 1 test run - basic GUI prototype (vis.py wired into main.py)
+date: Wed Sep 9 2026
+python: 3.13.15 (NixOS), tkinter 8.6, obtained via:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])"
+display: :0 (XWayland session) - real display, no virtual framebuffer needed
+
+=-=-=-=test 1: syntax compile check
+command (from wk3/):
+    python3 -c "compile(open('vis.py').read(), 'vis.py', 'exec'); compile(open('main.py').read(), 'main.py', 'exec'); print('COMPILE PASS: vis.py, main.py')"
+output:
+    COMPILE PASS: vis.py, main.py
+result: PASS - both files compile with no syntax errors
+
+=-=-=-=test 2: module import check
+command (from wk3/):
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 -c 'import vis, main; print(\"IMPORT PASS: vis and main import cleanly\")'"
+output:
+    IMPORT PASS: vis and main import cleanly
+result: PASS - vis.py and main.py import cleanly (tkinter included)
+
+=-=-=-=test 3: GUI construction smoke test
+what it checks: both sections build, all 8 inputs exist, the field variables carry
+the requested names (firstName, middleName, lastName, accountName, accountNumber,
+initialBalance, depositAmount, withdrawalAmount), Update + Reset buttons exist with
+callable placeholder handlers, and typed values round-trip through the variables
+command:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/opencode/smoke_test_step1.py"
+script (/tmp/opencode/smoke_test_step1.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    transaction_fields = vis.build_transaction_frame(root_window)
+    root_window.update_idletasks()
+
+    customer_frame, transaction_frame = root_window.winfo_children()
+
+    customer_entries = [
+        section_child
+        for section_child in customer_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_entries = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_buttons = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Button)
+    ]
+
+    assert len(root_window.winfo_children()) == 2, "expected customer + transaction sections"
+    assert len(customer_entries) == 6, "expected six customer input rows"
+    assert len(transaction_entries) == 2, "expected deposit and withdrawal inputs"
+    assert len(transaction_buttons) == 2, "expected Update and Reset buttons"
+    assert sorted(customer_fields) == [
+        "accountName",
+        "accountNumber",
+        "firstName",
+        "initialBalance",
+        "lastName",
+        "middleName",
+    ], "customer field variables missing or misnamed"
+    assert sorted(transaction_fields) == [
+        "depositAmount",
+        "withdrawalAmount",
+    ], "transaction field variables missing or misnamed"
+    assert sorted(button.cget("text") for button in transaction_buttons) == [
+        "Reset",
+        "Update",
+    ], "expected Update and Reset button labels"
+
+    customer_fields["firstName"].set("Park")
+    customer_fields["accountNumber"].set("12345")
+    transaction_fields["depositAmount"].set("50")
+    assert customer_fields["firstName"].get() == "Park", "firstName round-trip failed"
+    assert customer_fields["accountNumber"].get() == "12345", "accountNumber round-trip failed"
+    assert transaction_fields["depositAmount"].get() == "50", "depositAmount round-trip failed"
+
+    vis.on_update_pressed()
+    vis.on_reset_pressed()
+
+    root_window.destroy()
+
+    print("PASS: two separated sections built (Customer Information, Transactions)")
+    print("PASS: six customer inputs wired to the requested name and account variables")
+    print("PASS: Deposit and Withdrawal inputs wired to their own variables")
+    print("PASS: Update and Reset buttons present with callable placeholder handlers")
+    print("PASS: typed values round-trip through the field variables")
+output:
+    PASS: two separated sections built (Customer Information, Transactions)
+    PASS: six customer inputs wired to the requested name and account variables
+    PASS: Deposit and Withdrawal inputs wired to their own variables
+    PASS: Update and Reset buttons present with callable placeholder handlers
+    PASS: typed values round-trip through the field variables
+result: PASS - every assertion held
+
+=-=-=-=test 4: main.py entry path test
+what it checks: vis.run() (the function main.py calls) builds the window, sets the
+title, and returns cleanly once the main loop ends (main loop is patched to stop
+immediately so the test needs no timeout games)
+command:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/opencode/run_path_test_step1.py"
+script (/tmp/opencode/run_path_test_step1.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+
+    closed_window_titles = []
+
+    def quick_mainloop(root_window_self, *mainloop_arguments):
+        root_window_self.update_idletasks()
+        closed_window_titles.append(root_window_self.title())
+        root_window_self.destroy()
+
+    tk.Tk.mainloop = quick_mainloop
+
+    vis.run()
+
+    assert closed_window_titles == ["Bank Account Register"], (
+        "vis.run() did not open the register window"
+    )
+    print("PASS: vis.run() (the main.py entry path) built and closed the register window")
+output:
+    PASS: vis.run() (the main.py entry path) built and closed the register window
+result: PASS
+
+=-=-=-=test 5: real launch test
+what it checks: python3 main.py opens a working window on the real display and
+keeps running with no crash. A GUI main loop runs forever by design, so the test
+ends it after 3 s on purpose; exit 124 = killed by our own timeout, not a crash
+command (from wk3/):
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 python3 main.py; echo launch_exit=\$?"
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s
+
+=-=-=-=how to run the app on this machine
+the default python3 here is built WITHOUT _tkinter (NixOS default), so launch with:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "python3 main.py"
+
+=-=-=-=environment fix: manual launch (follow-up, same day)
+problem: launching through a venv failed:
+    /home/jar/.venvs/wk2/bin/python .../wk3/main.py
+    ModuleNotFoundError: No module named '_tkinter'
+cause: every venv built from this machine's default python3 (the Nix build of
+3.13.15) inherits an interpreter compiled WITHOUT _tkinter, and pip cannot add
+it (it is part of the interpreter build, not a PyPI package). the wk2 venv
+cannot be fixed in place because its base interpreter is the tkinter-less one.
+fix: created a fresh venv from the uv-managed standalone CPython 3.14.6, which
+bundles Tcl/Tk (tkinter 9.0). it is self-contained, so it survives
+nix-collect-garbage:
+    uv venv /home/jar/.venvs/wk3 --python /home/jar/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/bin/python3 --seed
+(--seed installs pip 26.2.1 so the venv works like the wk2 one; wk2 is untouched)
+
+=-=-=-=test 6: tkinter check inside the new venv
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python -c "import tkinter; root_window = tkinter.Tk(); root_window.destroy(); print('PASS: venv tkinter', tkinter.TkVersion, '- Tk window created and destroyed')"
+output:
+    PASS: venv tkinter 9.0 - Tk window created and destroyed
+result: PASS
+
+=-=-=-=test 7: real launch test through the venv (the manual-launch path)
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 /home/jar/.venvs/wk3/bin/python main.py; echo launch_exit=$?
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s (124 = our own timeout)
+
+=-=-=-=how to run the app now (supersedes the nix-shell note above)
+    /home/jar/.venvs/wk3/bin/python "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3/main.py"

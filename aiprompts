@@ -12,3 +12,147 @@
     - after all that wire up the vis.py using main.py 
 
 =-=-=-=-=responce change from AI:
+All questions settled. Final plan:
+Step 1 Plan — GUI prototype
+vis.py — all tkinter code, no business logic:
+- run() — creates the root window ("Bank Account Register"), builds both sections, starts mainloop()
+- build_customer_frame(parent_window) — LabelFrame "Customer Information" (stacked on top): six label+entry rows for firstName, middleName, lastName, accountName, accountNumber, initialBalance (each a StringVar with your exact camelCase names, per your spec — everything else in snake_case; say the word if you want snake_case throughout)
+- build_transaction_frame(parent_window) — the "island": LabelFrame "Transactions" below, containing Deposit entry (depositAmount), Withdrawal entry (withdrawalAmount), Update and Reset buttons
+- add_input_field(parent_frame, label_text, field_variable, row_index) — small sub-function so the six input rows aren't copy-pasted six times
+- on_update_pressed() / on_reset_pressed() — placeholder no-op handlers (pass + TODO note for step 2), so visLogic.py slots in later without GUI rework
+- All variables fully named (root_window, customer_frame, row_index, etc.) — no a/i-style names anywhere, per your rule
+main.py — imports vis, main() calls vis.run(), keeps the __main__ guard.
+aiprompts — append your step-1 prompt and the resulting code under the existing headers. Your own "analysis of what is wrong or lacking" stays blank for you to write, since that's your reflection per the professor's format.
+Verification — py_compile both files and confirm import vis is clean (the GUI window itself needs your display to view; I'll launch it only if a display is available).
+Ready to implement on your go.
+
+=-=-=-=responce code from AI:
+
+--- vis.py ---
+"""GUI layer for the bank account register prototype (step 1).
+
+All tkinter widget building lives here. Event-handler logic is added in
+step 2 inside visLogic.py.
+"""
+
+import tkinter as tk
+
+ENTRY_WIDTH = 25
+
+
+def run():
+    """Open the register window and hand control to tkinter's main loop."""
+    root_window = tk.Tk()
+    root_window.title("Bank Account Register")
+    root_window.resizable(width=False, height=False)
+
+    build_customer_frame(root_window)
+    build_transaction_frame(root_window)
+
+    root_window.mainloop()
+
+
+def build_customer_frame(parent_window):
+    """Build the Customer Information section and return its field variables."""
+    customer_frame = tk.LabelFrame(
+        parent_window, text="Customer Information", padx=10, pady=10
+    )
+    customer_frame.pack(fill="both", expand=True, padx=10, pady=(10, 5))
+    customer_frame.columnconfigure(1, weight=1)
+
+    firstName = tk.StringVar()
+    middleName = tk.StringVar()
+    lastName = tk.StringVar()
+    accountName = tk.StringVar()
+    accountNumber = tk.StringVar()
+    initialBalance = tk.StringVar()
+
+    information_fields = [
+        ("First Name", firstName),
+        ("Middle Name", middleName),
+        ("Last Name", lastName),
+        ("Account Name", accountName),
+        ("Account Number", accountNumber),
+        ("Initial Balance", initialBalance),
+    ]
+
+    for row_index, (field_label, field_variable) in enumerate(information_fields):
+        add_input_field(customer_frame, field_label, field_variable, row_index)
+
+    return {
+        "firstName": firstName,
+        "middleName": middleName,
+        "lastName": lastName,
+        "accountName": accountName,
+        "accountNumber": accountNumber,
+        "initialBalance": initialBalance,
+    }
+
+
+def build_transaction_frame(parent_window):
+    """Build the separated Transactions island and return its field variables."""
+    transaction_frame = tk.LabelFrame(
+        parent_window, text="Transactions", padx=10, pady=10
+    )
+    transaction_frame.pack(fill="both", expand=True, padx=10, pady=(5, 10))
+    transaction_frame.columnconfigure(1, weight=1)
+
+    depositAmount = tk.StringVar()
+    withdrawalAmount = tk.StringVar()
+
+    add_input_field(transaction_frame, "Deposit", depositAmount, row_index=0)
+    add_input_field(transaction_frame, "Withdrawal", withdrawalAmount, row_index=1)
+
+    update_button = tk.Button(
+        transaction_frame, text="Update", width=10, command=on_update_pressed
+    )
+    update_button.grid(row=2, column=0, sticky="e", padx=(0, 10), pady=(10, 0))
+
+    reset_button = tk.Button(
+        transaction_frame, text="Reset", width=10, command=on_reset_pressed
+    )
+    reset_button.grid(row=2, column=1, sticky="w", pady=(10, 0))
+
+    return {
+        "depositAmount": depositAmount,
+        "withdrawalAmount": withdrawalAmount,
+    }
+
+
+def add_input_field(parent_frame, label_text, field_variable, row_index):
+    """Add one label + entry row to a form section."""
+    field_label = tk.Label(parent_frame, text=label_text)
+    field_label.grid(row=row_index, column=0, sticky="e", padx=(0, 10), pady=2)
+
+    field_entry = tk.Entry(
+        parent_frame, textvariable=field_variable, width=ENTRY_WIDTH
+    )
+    field_entry.grid(row=row_index, column=1, sticky="ew", pady=2)
+
+
+def on_update_pressed():
+    """Placeholder: real Update behavior arrives in step 2 (visLogic.py)."""
+    pass
+
+
+def on_reset_pressed():
+    """Placeholder: real Reset behavior arrives in step 2 (visLogic.py)."""
+    pass
+
+
+--- main.py ---
+import vis
+
+
+def main():
+    vis.run()
+
+
+if __name__ == "__main__":
+    main()
+
+
+=-=-=-=my prompt:
+
+
+=-=-=-=responce change from AI:
