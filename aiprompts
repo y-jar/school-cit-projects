@@ -175,3 +175,1199 @@ notes on code you have already made:
 - make sure that the reset for a transaction happens AFTER the transaction :). the result of the reset should also repeat if pressing the reset button.
 
 =-=-=-=responce change from AI:
+
+summary of changes for step 2:
+- vis.py reworked: dark tint (#26292e window, #2f3338 islands, light text,
+  dark buttons; entries stay light so inputs pop), a Current Balance row at
+  the top of the Transactions island, and a full-width status line under
+  both islands (red for errors, green for success).
+- entries wired with keystroke gates; accountName stays free text.
+- visLogic.py added: letters_only_gate (letters + apostrophe/hyphen/space),
+  digits_only_gate, positive_amount_gate (digits, max one decimal point),
+  is_valid_name, is_positive_integer, is_positive_amount, format_as_money,
+  and a RegisterLogic class with on_update_pressed / on_reset_pressed.
+- update flow: validate basic info (every field required) -> reject deposit +
+  withdrawal together -> require positive amounts -> apply the transaction ->
+  THEN clear the amounts -> refresh the balance -> green status message.
+- reset button clears both amounts and reports it; pressing it again repeats.
+- withdrawals may take the balance negative (per the professor: only the
+  amount itself must be positive).
+- RegisterLogic.current_balance is temporary storage; step 3 notes left in
+  the code docstring and README for moving it into the Customer object.
+- main.py unchanged.
+
+=-=-=-=responce code from AI:
+
+--- visLogic.py ---
+"""Event-handler logic for the bank account register (step 2).
+
+Every validation gate and button behavior lives here; vis.py only builds
+widgets and forwards events to this module.
+"""
+
+STATUS_ERROR_COLOR = "#ff8a80"
+STATUS_SUCCESS_COLOR = "#9be89b"
+NAME_PUNCTUATION_CHARACTERS = "'- "
+
+
+def name_letters_only(name_text):
+    """Return just the letter characters from a name."""
+    return "".join(
+        character
+        for character in name_text
+        if character not in NAME_PUNCTUATION_CHARACTERS
+    )
+
+
+def letters_only_gate(proposed_text):
+    """Keystroke gate for name fields: letters plus apostrophe, hyphen, space."""
+    proposed_letters = name_letters_only(proposed_text)
+    return proposed_letters == "" or proposed_letters.isalpha()
+
+
+def digits_only_gate(proposed_text):
+    """Keystroke gate for whole-number fields: digits only."""
+    return proposed_text == "" or proposed_text.isdigit()
+
+
+def positive_amount_gate(proposed_text):
+    """Keystroke gate for money fields: digits with at most one decimal point."""
+    if proposed_text == "":
+        return True
+    if proposed_text.count(".") > 1:
+        return False
+    digit_characters = proposed_text.replace(".", "")
+    return digit_characters.isdigit()
+
+
+def is_valid_name(name_text):
+    """A usable name: at least one letter, only letters and name punctuation."""
+    name_letter_characters = name_letters_only(name_text)
+    return name_letter_characters != "" and name_letter_characters.isalpha()
+
+
+def is_positive_integer(number_text):
+    """A usable account number: whole digits greater than zero."""
+    return number_text.isdigit() and int(number_text) > 0
+
+
+def is_positive_amount(amount_text):
+    """A usable money value: parses as a number greater than zero."""
+    try:
+        return float(amount_text) > 0
+    except ValueError:
+        return False
+
+
+def format_as_money(amount):
+    """Format a number as dollars; negative amounts show as -$x."""
+    if amount < 0:
+        return f"-${abs(amount):,.2f}"
+    return f"${amount:,.2f}"
+
+
+class RegisterLogic:
+    """Button behavior for the register.
+
+    Step 3 note: self.current_balance is this step's temporary storage.
+    In step 3 a Customer class (user.py) is instantiated when the user
+    enters their initial balance, and the balance plus the Deposit and
+    Withdrawal behavior move into that object.
+    """
+
+    NAME_FIELDS = (
+        ("First Name", "firstName"),
+        ("Middle Name", "middleName"),
+        ("Last Name", "lastName"),
+    )
+
+    def __init__(
+        self, customer_fields, transaction_fields, balance_variable, status_label
+    ):
+        self.customer_fields = customer_fields
+        self.transaction_fields = transaction_fields
+        self.balance_variable = balance_variable
+        self.status_label = status_label
+        self.current_balance = None
+
+    def on_update_pressed(self):
+        """Validate everything, apply one transaction, then clear the amounts."""
+        customer_information_error = self.find_customer_information_error()
+        if customer_information_error is not None:
+            self.report_error(customer_information_error)
+            return
+
+        deposit_text = self.transaction_fields["depositAmount"].get().strip()
+        withdrawal_text = self.transaction_fields["withdrawalAmount"].get().strip()
+
+        if deposit_text != "" and withdrawal_text != "":
+            self.report_error(
+                "Choose either a Deposit or a Withdrawal, not both at once"
+            )
+            return
+
+        if self.current_balance is None:
+            self.register_account()
+
+        if deposit_text != "":
+            self.apply_deposit(deposit_text)
+        elif withdrawal_text != "":
+            self.apply_withdrawal(withdrawal_text)
+        else:
+            self.report_success("Account information saved")
+
+    def on_reset_pressed(self):
+        """Reset button: clear the transaction amounts, same as after a transaction."""
+        self.clear_transaction_amounts()
+        self.report_success("Deposit and Withdrawal amounts cleared")
+
+    def find_customer_information_error(self):
+        """Return an error message for invalid basic info, or None when valid."""
+        for field_label, field_key in self.NAME_FIELDS:
+            if not is_valid_name(self.customer_fields[field_key].get()):
+                return f"{field_label} is required (letters only)"
+        if self.customer_fields["accountName"].get().strip() == "":
+            return "Account Name is required"
+        if not is_positive_integer(self.customer_fields["accountNumber"].get()):
+            return "Account Number must be a positive whole number"
+        if not is_positive_amount(self.customer_fields["initialBalance"].get()):
+            return "Initial Balance must be a positive number"
+        return None
+
+    def register_account(self):
+        """Set the starting balance from the entered initial balance."""
+        self.current_balance = float(self.customer_fields["initialBalance"].get())
+        self.refresh_balance_display()
+
+    def apply_deposit(self, deposit_text):
+        """Apply a positive deposit, then clear the amounts for the next one."""
+        if not is_positive_amount(deposit_text):
+            self.report_error("Deposit must be a positive number")
+            return
+        deposit_amount = float(deposit_text)
+        self.current_balance += deposit_amount
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Deposit of {format_as_money(deposit_amount)} applied"
+            f" - balance {format_as_money(self.current_balance)}"
+        )
+
+    def apply_withdrawal(self, withdrawal_text):
+        """Apply a positive withdrawal, then clear the amounts for the next one."""
+        if not is_positive_amount(withdrawal_text):
+            self.report_error("Withdrawal must be a positive number")
+            return
+        withdrawal_amount = float(withdrawal_text)
+        self.current_balance -= withdrawal_amount
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Withdrawal of {format_as_money(withdrawal_amount)} applied"
+            f" - balance {format_as_money(self.current_balance)}"
+        )
+
+    def clear_transaction_amounts(self):
+        """Clear the Deposit and Withdrawal entries for the next transaction."""
+        self.transaction_fields["depositAmount"].set("")
+        self.transaction_fields["withdrawalAmount"].set("")
+
+    def refresh_balance_display(self):
+        """Show the current balance, or the not-registered marker."""
+        if self.current_balance is None:
+            self.balance_variable.set("not registered")
+        else:
+            self.balance_variable.set(format_as_money(self.current_balance))
+
+    def report_error(self, message_text):
+        """Show an error message in red."""
+        self.status_label.config(text=message_text, foreground=STATUS_ERROR_COLOR)
+
+    def report_success(self, message_text):
+        """Show a success message in green."""
+        self.status_label.config(text=message_text, foreground=STATUS_SUCCESS_COLOR)
+
+
+--- vis.py ---
+"""GUI layer for the bank account register (steps 1 and 2).
+
+All tkinter widget building lives here. Validation gates and button
+behavior live in visLogic.py.
+"""
+
+import tkinter as tk
+
+import visLogic
+
+ENTRY_WIDTH = 25
+BACKGROUND_COLOR = "#26292e"
+SURFACE_COLOR = "#2f3338"
+TEXT_COLOR = "#e8e8e8"
+BUTTON_BACKGROUND_COLOR = "#3d434b"
+BUTTON_HOVER_COLOR = "#4a515a"
+BUTTON_TEXT_COLOR = "#e8e8e8"
+
+
+def run():
+    """Open the register window and hand control to tkinter's main loop."""
+    root_window = tk.Tk()
+    root_window.title("Bank Account Register")
+    root_window.resizable(width=False, height=False)
+    root_window.configure(background=BACKGROUND_COLOR)
+
+    balance_variable = tk.StringVar(value="not registered")
+
+    customer_fields = build_customer_frame(root_window)
+    transaction_frame, transaction_fields = build_transaction_frame(
+        root_window, balance_variable
+    )
+    status_label = build_status_label(root_window)
+
+    register_logic = visLogic.RegisterLogic(
+        customer_fields, transaction_fields, balance_variable, status_label
+    )
+    add_transaction_buttons(transaction_frame, register_logic)
+
+    root_window.mainloop()
+
+
+def build_customer_frame(parent_window):
+    """Build the Customer Information section and return its field variables."""
+    customer_frame = tk.LabelFrame(
+        parent_window,
+        text="Customer Information",
+        background=SURFACE_COLOR,
+        foreground=TEXT_COLOR,
+        padx=10,
+        pady=10,
+    )
+    customer_frame.pack(fill="both", expand=True, padx=10, pady=(10, 5))
+    customer_frame.columnconfigure(1, weight=1)
+
+    firstName = tk.StringVar()
+    middleName = tk.StringVar()
+    lastName = tk.StringVar()
+    accountName = tk.StringVar()
+    accountNumber = tk.StringVar()
+    initialBalance = tk.StringVar()
+
+    information_fields = [
+        ("First Name", firstName, visLogic.letters_only_gate),
+        ("Middle Name", middleName, visLogic.letters_only_gate),
+        ("Last Name", lastName, visLogic.letters_only_gate),
+        ("Account Name", accountName, None),
+        ("Account Number", accountNumber, visLogic.digits_only_gate),
+        ("Initial Balance", initialBalance, visLogic.positive_amount_gate),
+    ]
+
+    for row_index, (field_label, field_variable, keystroke_gate) in enumerate(
+        information_fields
+    ):
+        add_input_field(
+            customer_frame, field_label, field_variable, row_index, keystroke_gate
+        )
+
+    return {
+        "firstName": firstName,
+        "middleName": middleName,
+        "lastName": lastName,
+        "accountName": accountName,
+        "accountNumber": accountNumber,
+        "initialBalance": initialBalance,
+    }
+
+
+def build_transaction_frame(parent_window, balance_variable):
+    """Build the Transactions island (balance row + amount inputs).
+
+    Returns the frame (the buttons are added to it later) and its field
+    variables.
+    """
+    transaction_frame = tk.LabelFrame(
+        parent_window,
+        text="Transactions",
+        background=SURFACE_COLOR,
+        foreground=TEXT_COLOR,
+        padx=10,
+        pady=10,
+    )
+    transaction_frame.pack(fill="both", expand=True, padx=10, pady=5)
+    transaction_frame.columnconfigure(1, weight=1)
+
+    balance_caption_label = tk.Label(
+        transaction_frame,
+        text="Current Balance",
+        background=SURFACE_COLOR,
+        foreground=TEXT_COLOR,
+    )
+    balance_caption_label.grid(row=0, column=0, sticky="e", padx=(0, 10), pady=2)
+
+    balance_value_label = tk.Label(
+        transaction_frame,
+        textvariable=balance_variable,
+        background=SURFACE_COLOR,
+        foreground=TEXT_COLOR,
+    )
+    balance_value_label.grid(row=0, column=1, sticky="w", pady=2)
+
+    depositAmount = tk.StringVar()
+    withdrawalAmount = tk.StringVar()
+
+    add_input_field(
+        transaction_frame,
+        "Deposit",
+        depositAmount,
+        row_index=1,
+        keystroke_gate=visLogic.positive_amount_gate,
+    )
+    add_input_field(
+        transaction_frame,
+        "Withdrawal",
+        withdrawalAmount,
+        row_index=2,
+        keystroke_gate=visLogic.positive_amount_gate,
+    )
+
+    return transaction_frame, {
+        "depositAmount": depositAmount,
+        "withdrawalAmount": withdrawalAmount,
+    }
+
+
+def add_transaction_buttons(parent_frame, register_logic):
+    """Add the Update and Reset buttons wired to the event-handler logic."""
+    update_button = tk.Button(
+        parent_frame,
+        text="Update",
+        width=10,
+        command=register_logic.on_update_pressed,
+        background=BUTTON_BACKGROUND_COLOR,
+        foreground=BUTTON_TEXT_COLOR,
+        activebackground=BUTTON_HOVER_COLOR,
+        activeforeground=BUTTON_TEXT_COLOR,
+    )
+    update_button.grid(row=3, column=0, sticky="e", padx=(0, 10), pady=(10, 0))
+
+    reset_button = tk.Button(
+        parent_frame,
+        text="Reset",
+        width=10,
+        command=register_logic.on_reset_pressed,
+        background=BUTTON_BACKGROUND_COLOR,
+        foreground=BUTTON_TEXT_COLOR,
+        activebackground=BUTTON_HOVER_COLOR,
+        activeforeground=BUTTON_TEXT_COLOR,
+    )
+    reset_button.grid(row=3, column=1, sticky="w", pady=(10, 0))
+
+
+def build_status_label(parent_window):
+    """Add the full-width feedback line below both sections."""
+    status_label = tk.Label(
+        parent_window,
+        text="Enter the account information, then press Update.",
+        anchor="w",
+        justify="left",
+        background=BACKGROUND_COLOR,
+        foreground=TEXT_COLOR,
+    )
+    status_label.pack(fill="x", padx=12, pady=(0, 10))
+    return status_label
+
+
+def add_input_field(
+    parent_frame, label_text, field_variable, row_index, keystroke_gate=None
+):
+    """Add one label + entry row; a gate blocks invalid keystrokes when given."""
+    field_label = tk.Label(
+        parent_frame,
+        text=label_text,
+        background=SURFACE_COLOR,
+        foreground=TEXT_COLOR,
+    )
+    field_label.grid(row=row_index, column=0, sticky="e", padx=(0, 10), pady=2)
+
+    field_entry = tk.Entry(
+        parent_frame, textvariable=field_variable, width=ENTRY_WIDTH
+    )
+    field_entry.grid(row=row_index, column=1, sticky="ew", pady=2)
+
+    if keystroke_gate is not None:
+        gate_callback = parent_frame.register(keystroke_gate)
+        field_entry.configure(validate="key", validatecommand=(gate_callback, "%P"))
+
+
+--- main.py (unchanged from step 1) ---
+import vis
+
+
+def main():
+    vis.run()
+
+
+if __name__ == "__main__":
+    main()
+
+
+=-=-=-=my prompt:
+alright this works and i tested it. 
+look into the readme and vislogic and vis and impliment step 3. ask any questions requarding varnames and also be sure to clean up placeholdercode and place the replacement of them inside the class for the user. wire everything up and do a retest for all checkers. 
+
+=-=-=-=responce change from AI:
+
+summary of changes for step 3 (naming settled by my questions: camelCase class
+API, class enforces the rules, balance set once at creation, getFullName added):
+- user.py added: the shared validators (name_letters_only, is_valid_name,
+  is_positive_integer, is_positive_amount) moved here from visLogic.py, plus
+  the Customer class. the constructor takes all six values and validates each
+  by calling the setters; accountNumber is stored as int, initialBalance
+  becomes userBalance (float). getters: getFirstName, getMiddleName,
+  getLastName, getAccountName, getAccountNumber, getUserBalance, getFullName.
+  setters: setFirstName through setAccountNumber, validated, raising
+  ValueError with a message naming the field. deposit(amount) and
+  withdrawal(amount) own the math and the positivity check; withdrawal may
+  take the balance negative. there is deliberately no balance setter - the
+  balance changes only through deposit() and withdrawal().
+- visLogic.py reworked: placeholder cleanup done (current_balance,
+  register_account, and the step-3 docstring note all removed). RegisterLogic
+  now holds self.customer (None until the first valid Update constructs the
+  Customer from the six fields). transactions delegate to
+  customer.deposit() / customer.withdrawal() with try/except ValueError
+  turning into the red status line. save_customer_information pushes the
+  five info fields through the setters and reports "Account information
+  saved for <full name>". editing the initialBalance field after
+  registration never touches the running balance. keystroke gates stay in
+  visLogic (importing user.name_letters_only); format_as_money stays there
+  too (display concern).
+- vis.py: docstring updated only - the wiring was already correct.
+- main.py: unchanged.
+- retest: tests 14-19 all PASS, recorded in aiTestoutput (compile/import of
+  all four modules, Customer + gate unit checks, 12 controller scenarios
+  with object-state assertions, smoke inventory, run path, 3 s launch).
+
+=-=-=-=responce code from AI:
+
+--- user.py ---
+"""Customer class and shared field rules for the bank account register (step 3).
+
+The Customer object owns the account data and the transaction math; visLogic
+delegates to it and never stores a balance of its own.
+"""
+
+NAME_PUNCTUATION_CHARACTERS = "'- "
+
+
+def name_letters_only(name_text):
+    """Return just the letter characters from a name."""
+    return "".join(
+        character
+        for character in name_text
+        if character not in NAME_PUNCTUATION_CHARACTERS
+    )
+
+
+def is_valid_name(name_text):
+    """A usable name: at least one letter, only letters and name punctuation."""
+    name_letter_characters = name_letters_only(name_text)
+    return name_letter_characters != "" and name_letter_characters.isalpha()
+
+
+def is_positive_integer(number_text):
+    """A usable account number: whole digits greater than zero."""
+    number_text = str(number_text)
+    return number_text.isdigit() and int(number_text) > 0
+
+
+def is_positive_amount(amount_text):
+    """A usable money value: parses as a number greater than zero."""
+    try:
+        return float(amount_text) > 0
+    except ValueError:
+        return False
+
+
+class Customer:
+    """One bank customer: names, account data, and the running balance.
+
+    Every value is validated on the way in; invalid input raises ValueError
+    with a message naming the field. The balance is set once at creation
+    and afterwards changes only through deposit() and withdrawal().
+    """
+
+    def __init__(
+        self,
+        firstName,
+        middleName,
+        lastName,
+        accountName,
+        accountNumber,
+        initialBalance,
+    ):
+        self.setFirstName(firstName)
+        self.setMiddleName(middleName)
+        self.setLastName(lastName)
+        self.setAccountName(accountName)
+        self.setAccountNumber(accountNumber)
+        if not is_positive_amount(initialBalance):
+            raise ValueError("Initial Balance must be a positive number")
+        self.userBalance = float(initialBalance)
+
+    def getFirstName(self):
+        return self.firstName
+
+    def getMiddleName(self):
+        return self.middleName
+
+    def getLastName(self):
+        return self.lastName
+
+    def getAccountName(self):
+        return self.accountName
+
+    def getAccountNumber(self):
+        return self.accountNumber
+
+    def getUserBalance(self):
+        return self.userBalance
+
+    def getFullName(self):
+        return f"{self.firstName} {self.middleName} {self.lastName}"
+
+    def setFirstName(self, firstName):
+        if not is_valid_name(firstName):
+            raise ValueError("First Name is required (letters only)")
+        self.firstName = firstName
+
+    def setMiddleName(self, middleName):
+        if not is_valid_name(middleName):
+            raise ValueError("Middle Name is required (letters only)")
+        self.middleName = middleName
+
+    def setLastName(self, lastName):
+        if not is_valid_name(lastName):
+            raise ValueError("Last Name is required (letters only)")
+        self.lastName = lastName
+
+    def setAccountName(self, accountName):
+        if str(accountName).strip() == "":
+            raise ValueError("Account Name is required")
+        self.accountName = accountName
+
+    def setAccountNumber(self, accountNumber):
+        accountNumberText = str(accountNumber)
+        if not is_positive_integer(accountNumberText):
+            raise ValueError("Account Number must be a positive whole number")
+        self.accountNumber = int(accountNumberText)
+
+    def deposit(self, depositAmount):
+        """Add a positive amount to the balance."""
+        if not is_positive_amount(depositAmount):
+            raise ValueError("Deposit must be a positive number")
+        self.userBalance += float(depositAmount)
+
+    def withdrawal(self, withdrawalAmount):
+        """Subtract a positive amount from the balance (it may go negative)."""
+        if not is_positive_amount(withdrawalAmount):
+            raise ValueError("Withdrawal must be a positive number")
+        self.userBalance -= float(withdrawalAmount)
+
+
+--- visLogic.py ---
+"""Event-handler logic for the bank account register (steps 2 and 3).
+
+Keystroke gates and button behavior live here; the Customer class (user.py)
+owns the account data, the validation rules, and the transaction math.
+"""
+
+import user
+
+STATUS_ERROR_COLOR = "#ff8a80"
+STATUS_SUCCESS_COLOR = "#9be89b"
+
+
+def letters_only_gate(proposed_text):
+    """Keystroke gate for name fields: letters plus apostrophe, hyphen, space."""
+    proposed_letters = user.name_letters_only(proposed_text)
+    return proposed_letters == "" or proposed_letters.isalpha()
+
+
+def digits_only_gate(proposed_text):
+    """Keystroke gate for whole-number fields: digits only."""
+    return proposed_text == "" or proposed_text.isdigit()
+
+
+def positive_amount_gate(proposed_text):
+    """Keystroke gate for money fields: digits with at most one decimal point."""
+    if proposed_text == "":
+        return True
+    if proposed_text.count(".") > 1:
+        return False
+    digit_characters = proposed_text.replace(".", "")
+    return digit_characters.isdigit()
+
+
+def format_as_money(amount):
+    """Format a number as dollars; negative amounts show as -$x."""
+    if amount < 0:
+        return f"-${abs(amount):,.2f}"
+    return f"${amount:,.2f}"
+
+
+class RegisterLogic:
+    """Button behavior for the register; the Customer object holds the data."""
+
+    NAME_FIELDS = (
+        ("First Name", "firstName"),
+        ("Middle Name", "middleName"),
+        ("Last Name", "lastName"),
+    )
+
+    def __init__(
+        self, customer_fields, transaction_fields, balance_variable, status_label
+    ):
+        self.customer_fields = customer_fields
+        self.transaction_fields = transaction_fields
+        self.balance_variable = balance_variable
+        self.status_label = status_label
+        self.customer = None
+
+    def on_update_pressed(self):
+        """Validate everything, apply one transaction, then clear the amounts."""
+        customer_information_error = self.find_customer_information_error()
+        if customer_information_error is not None:
+            self.report_error(customer_information_error)
+            return
+
+        deposit_text = self.transaction_fields["depositAmount"].get().strip()
+        withdrawal_text = self.transaction_fields["withdrawalAmount"].get().strip()
+
+        if deposit_text != "" and withdrawal_text != "":
+            self.report_error(
+                "Choose either a Deposit or a Withdrawal, not both at once"
+            )
+            return
+
+        if self.customer is None and not self.create_customer():
+            return
+
+        if deposit_text != "":
+            self.apply_deposit(deposit_text)
+        elif withdrawal_text != "":
+            self.apply_withdrawal(withdrawal_text)
+        else:
+            self.save_customer_information()
+
+    def on_reset_pressed(self):
+        """Reset button: clear the transaction amounts, same as after a transaction."""
+        self.clear_transaction_amounts()
+        self.report_success("Deposit and Withdrawal amounts cleared")
+
+    def find_customer_information_error(self):
+        """Return an error message for invalid basic info, or None when valid."""
+        for field_label, field_key in self.NAME_FIELDS:
+            if not user.is_valid_name(self.customer_fields[field_key].get()):
+                return f"{field_label} is required (letters only)"
+        if self.customer_fields["accountName"].get().strip() == "":
+            return "Account Name is required"
+        if not user.is_positive_integer(self.customer_fields["accountNumber"].get()):
+            return "Account Number must be a positive whole number"
+        if not user.is_positive_amount(self.customer_fields["initialBalance"].get()):
+            return "Initial Balance must be a positive number"
+        return None
+
+    def create_customer(self):
+        """Instantiate the Customer from the entered information.
+
+        Returns True when the object was created; False plus a red status
+        when the class rejected a value.
+        """
+        try:
+            self.customer = user.Customer(
+                self.customer_fields["firstName"].get(),
+                self.customer_fields["middleName"].get(),
+                self.customer_fields["lastName"].get(),
+                self.customer_fields["accountName"].get(),
+                self.customer_fields["accountNumber"].get(),
+                self.customer_fields["initialBalance"].get(),
+            )
+        except ValueError as customer_construction_error:
+            self.report_error(str(customer_construction_error))
+            return False
+        self.refresh_balance_display()
+        return True
+
+    def save_customer_information(self):
+        """Push the current basic info into the Customer through its setters."""
+        try:
+            self.customer.setFirstName(self.customer_fields["firstName"].get())
+            self.customer.setMiddleName(self.customer_fields["middleName"].get())
+            self.customer.setLastName(self.customer_fields["lastName"].get())
+            self.customer.setAccountName(self.customer_fields["accountName"].get())
+            self.customer.setAccountNumber(
+                self.customer_fields["accountNumber"].get()
+            )
+        except ValueError as customer_update_error:
+            self.report_error(str(customer_update_error))
+            return
+        self.report_success(
+            f"Account information saved for {self.customer.getFullName()}"
+        )
+
+    def apply_deposit(self, deposit_text):
+        """Apply a deposit through the Customer, then clear the amounts."""
+        try:
+            self.customer.deposit(deposit_text)
+        except ValueError as deposit_error:
+            self.report_error(str(deposit_error))
+            return
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Deposit of {format_as_money(float(deposit_text))} applied"
+            f" - balance {format_as_money(self.customer.getUserBalance())}"
+        )
+
+    def apply_withdrawal(self, withdrawal_text):
+        """Apply a withdrawal through the Customer, then clear the amounts."""
+        try:
+            self.customer.withdrawal(withdrawal_text)
+        except ValueError as withdrawal_error:
+            self.report_error(str(withdrawal_error))
+            return
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Withdrawal of {format_as_money(float(withdrawal_text))} applied"
+            f" - balance {format_as_money(self.customer.getUserBalance())}"
+        )
+
+    def clear_transaction_amounts(self):
+        """Clear the Deposit and Withdrawal entries for the next transaction."""
+        self.transaction_fields["depositAmount"].set("")
+        self.transaction_fields["withdrawalAmount"].set("")
+
+    def refresh_balance_display(self):
+        """Show the customer's balance, or the not-registered marker."""
+        if self.customer is None:
+            self.balance_variable.set("not registered")
+        else:
+            self.balance_variable.set(format_as_money(self.customer.getUserBalance()))
+
+    def report_error(self, message_text):
+        """Show an error message in red."""
+        self.status_label.config(text=message_text, foreground=STATUS_ERROR_COLOR)
+
+    def report_success(self, message_text):
+        """Show a success message in green."""
+        self.status_label.config(text=message_text, foreground=STATUS_SUCCESS_COLOR)
+
+
+--- vis.py (docstring change only, rest unchanged from step 2) ---
+"""GUI layer for the bank account register (steps 1 through 3).
+
+All tkinter widget building lives here. Keystroke gates and button
+behavior live in visLogic.py; the Customer class and its validation
+rules live in user.py.
+"""
+
+
+--- main.py (unchanged from step 1) ---
+import vis
+
+
+def main():
+    vis.run()
+
+
+if __name__ == "__main__":
+    main()
+
+
+=-=-=-=my prompt(at this point i dont really know what issues to find, idk it's aicode.):
+alright head on to step 4, run a bunch of edge case tests. like floatingpoint small values, pasting via clipboard, and more name validation(users cant start with a "-" etc)
+
+=-=-=-=responce change from AI:
+
+summary of changes for step 4 (a read-only probe ran first to find the real
+bugs before touching anything):
+probe findings:
+- names: -Park, Park-, 'Anne', "Anne  Marie", Anne--Marie, "Anne- Marie" all
+  passed both the keystroke gate and is_valid_name
+- money: "0.001" was accepted; 0.1 + 0.2 drifted to 0.30000000000000004;
+  format_as_money(round(-0.001, 2)) displayed "$-0.00"; is_positive_amount
+  ("1e5") was True while the gate rejected it
+- paste: the insert/paste path was already gated, and clearing via
+  StringVar.set("") did NOT disable validation on this Tk 9.0 build (a
+  classic Tk gotcha that does not fire here - locked in with a regression
+  test anyway)
+fixes (rule choices from my questions: cents-only money, full name rule):
+- user.py: is_valid_name enforces the full rule (starts and ends with a
+  letter, no two punctuation characters in a row, at least one letter);
+  has_money_shape added (digits, at most one dot, at most two decimals) and
+  is_positive_amount requires that shape plus > 0, so "0.001" and "1e5" are
+  rejected and the class agrees with the gate; deposit() / withdrawal()
+  round the balance to cents each transaction; setAccountName stores the
+  trimmed text
+- visLogic.py: letters_only_gate requires the first character to be a letter
+  (blocks -Park and pasted garbage live while "Anne-" stays typable on the
+  way to "Anne-Marie"); positive_amount_gate delegates to user.has_money_
+  shape; format_as_money rewritten with integer cents, killing the "$-0.00"
+  bug
+- vis.py and main.py: untouched
+retest: tests 20-26 all PASS in aiTestoutput, including a real clipboard
+paste test (positive control "123" lands; "12a45", "-Park", "0.001" are
+rejected) and a gates-stay-alive-after-clear regression check. one test
+script (not the app) needed a fix: it built a Customer with initialBalance
+"0", which the class rightly rejects.
+
+=-=-=-=responce code from AI:
+
+--- user.py (full file after step 4) ---
+"""Customer class and shared field rules for the bank account register (steps 3 and 4).
+
+The Customer object owns the account data and the transaction math; visLogic
+delegates to it and never stores a balance of its own.
+"""
+
+NAME_PUNCTUATION_CHARACTERS = "'- "
+
+
+def name_letters_only(name_text):
+    """Return just the letter characters from a name."""
+    return "".join(
+        character
+        for character in name_text
+        if character not in NAME_PUNCTUATION_CHARACTERS
+    )
+
+
+def is_valid_name(name_text):
+    """A usable name: letters and name punctuation, starting and ending with a letter."""
+    if name_text == "":
+        return False
+    if not name_text[0].isalpha() or not name_text[-1].isalpha():
+        return False
+    for character_index in range(len(name_text) - 1):
+        current_character = name_text[character_index]
+        following_character = name_text[character_index + 1]
+        if (
+            current_character in NAME_PUNCTUATION_CHARACTERS
+            and following_character in NAME_PUNCTUATION_CHARACTERS
+        ):
+            return False
+    name_letter_characters = name_letters_only(name_text)
+    return name_letter_characters != "" and name_letter_characters.isalpha()
+
+
+def is_positive_integer(number_text):
+    """A usable account number: whole digits greater than zero."""
+    number_text = str(number_text)
+    return number_text.isdigit() and int(number_text) > 0
+
+
+def has_money_shape(amount_text):
+    """True when the text is digits with at most one dot and two decimals."""
+    amount_text = str(amount_text)
+    if amount_text.count(".") > 1:
+        return False
+    whole_digits, dot_found, decimal_digits = amount_text.partition(".")
+    if whole_digits != "" and not whole_digits.isdigit():
+        return False
+    if dot_found and decimal_digits != "" and not decimal_digits.isdigit():
+        return False
+    if dot_found and len(decimal_digits) > 2:
+        return False
+    return whole_digits != "" or decimal_digits != ""
+
+
+def is_positive_amount(amount_text):
+    """A usable money value: money-shaped digits and greater than zero."""
+    if not has_money_shape(amount_text):
+        return False
+    return float(amount_text) > 0
+
+
+class Customer:
+    """One bank customer: names, account data, and the running balance.
+
+    Every value is validated on the way in; invalid input raises ValueError
+    with a message naming the field. The balance is set once at creation
+    and afterwards changes only through deposit() and withdrawal().
+    """
+
+    def __init__(
+        self,
+        firstName,
+        middleName,
+        lastName,
+        accountName,
+        accountNumber,
+        initialBalance,
+    ):
+        self.setFirstName(firstName)
+        self.setMiddleName(middleName)
+        self.setLastName(lastName)
+        self.setAccountName(accountName)
+        self.setAccountNumber(accountNumber)
+        if not is_positive_amount(initialBalance):
+            raise ValueError("Initial Balance must be a positive number")
+        self.userBalance = float(initialBalance)
+
+    def getFirstName(self):
+        return self.firstName
+
+    def getMiddleName(self):
+        return self.middleName
+
+    def getLastName(self):
+        return self.lastName
+
+    def getAccountName(self):
+        return self.accountName
+
+    def getAccountNumber(self):
+        return self.accountNumber
+
+    def getUserBalance(self):
+        return self.userBalance
+
+    def getFullName(self):
+        return f"{self.firstName} {self.middleName} {self.lastName}"
+
+    def setFirstName(self, firstName):
+        if not is_valid_name(firstName):
+            raise ValueError("First Name is required (letters only)")
+        self.firstName = firstName
+
+    def setMiddleName(self, middleName):
+        if not is_valid_name(middleName):
+            raise ValueError("Middle Name is required (letters only)")
+        self.middleName = middleName
+
+    def setLastName(self, lastName):
+        if not is_valid_name(lastName):
+            raise ValueError("Last Name is required (letters only)")
+        self.lastName = lastName
+
+    def setAccountName(self, accountName):
+        trimmed_account_name = str(accountName).strip()
+        if trimmed_account_name == "":
+            raise ValueError("Account Name is required")
+        self.accountName = trimmed_account_name
+
+    def setAccountNumber(self, accountNumber):
+        accountNumberText = str(accountNumber)
+        if not is_positive_integer(accountNumberText):
+            raise ValueError("Account Number must be a positive whole number")
+        self.accountNumber = int(accountNumberText)
+
+    def deposit(self, depositAmount):
+        """Add a positive money amount to the balance, rounded to cents."""
+        if not is_positive_amount(depositAmount):
+            raise ValueError("Deposit must be a positive number")
+        self.userBalance = round(self.userBalance + float(depositAmount), 2)
+
+    def withdrawal(self, withdrawalAmount):
+        """Subtract a positive money amount, rounded to cents (may go negative)."""
+        if not is_positive_amount(withdrawalAmount):
+            raise ValueError("Withdrawal must be a positive number")
+        self.userBalance = round(self.userBalance - float(withdrawalAmount), 2)
+
+
+--- visLogic.py (full file after step 4) ---
+"""Event-handler logic for the bank account register (steps 2 through 4).
+
+Keystroke gates and button behavior live here; the Customer class (user.py)
+owns the account data, the validation rules, and the transaction math.
+"""
+
+import user
+
+STATUS_ERROR_COLOR = "#ff8a80"
+STATUS_SUCCESS_COLOR = "#9be89b"
+
+
+def letters_only_gate(proposed_text):
+    """Keystroke gate for name fields: letters, name punctuation, letter first."""
+    if proposed_text == "":
+        return True
+    if not proposed_text[0].isalpha():
+        return False
+    proposed_letters = user.name_letters_only(proposed_text)
+    return proposed_letters == "" or proposed_letters.isalpha()
+
+
+def digits_only_gate(proposed_text):
+    """Keystroke gate for whole-number fields: digits only."""
+    return proposed_text == "" or proposed_text.isdigit()
+
+
+def positive_amount_gate(proposed_text):
+    """Keystroke gate for money fields: money shape or empty while typing."""
+    return proposed_text == "" or user.has_money_shape(proposed_text)
+
+
+def format_as_money(amount):
+    """Format a number as dollars via whole cents; negatives show as -$x."""
+    cents_amount = round(amount * 100)
+    if cents_amount < 0:
+        return f"-${abs(cents_amount) / 100:,.2f}"
+    return f"${cents_amount / 100:,.2f}"
+
+
+class RegisterLogic:
+    """Button behavior for the register; the Customer object holds the data."""
+
+    NAME_FIELDS = (
+        ("First Name", "firstName"),
+        ("Middle Name", "middleName"),
+        ("Last Name", "lastName"),
+    )
+
+    def __init__(
+        self, customer_fields, transaction_fields, balance_variable, status_label
+    ):
+        self.customer_fields = customer_fields
+        self.transaction_fields = transaction_fields
+        self.balance_variable = balance_variable
+        self.status_label = status_label
+        self.customer = None
+
+    def on_update_pressed(self):
+        """Validate everything, apply one transaction, then clear the amounts."""
+        customer_information_error = self.find_customer_information_error()
+        if customer_information_error is not None:
+            self.report_error(customer_information_error)
+            return
+
+        deposit_text = self.transaction_fields["depositAmount"].get().strip()
+        withdrawal_text = self.transaction_fields["withdrawalAmount"].get().strip()
+
+        if deposit_text != "" and withdrawal_text != "":
+            self.report_error(
+                "Choose either a Deposit or a Withdrawal, not both at once"
+            )
+            return
+
+        if self.customer is None and not self.create_customer():
+            return
+
+        if deposit_text != "":
+            self.apply_deposit(deposit_text)
+        elif withdrawal_text != "":
+            self.apply_withdrawal(withdrawal_text)
+        else:
+            self.save_customer_information()
+
+    def on_reset_pressed(self):
+        """Reset button: clear the transaction amounts, same as after a transaction."""
+        self.clear_transaction_amounts()
+        self.report_success("Deposit and Withdrawal amounts cleared")
+
+    def find_customer_information_error(self):
+        """Return an error message for invalid basic info, or None when valid."""
+        for field_label, field_key in self.NAME_FIELDS:
+            if not user.is_valid_name(self.customer_fields[field_key].get()):
+                return f"{field_label} is required (letters only)"
+        if self.customer_fields["accountName"].get().strip() == "":
+            return "Account Name is required"
+        if not user.is_positive_integer(self.customer_fields["accountNumber"].get()):
+            return "Account Number must be a positive whole number"
+        if not user.is_positive_amount(self.customer_fields["initialBalance"].get()):
+            return "Initial Balance must be a positive number"
+        return None
+
+    def create_customer(self):
+        """Instantiate the Customer from the entered information.
+
+        Returns True when the object was created; False plus a red status
+        when the class rejected a value.
+        """
+        try:
+            self.customer = user.Customer(
+                self.customer_fields["firstName"].get(),
+                self.customer_fields["middleName"].get(),
+                self.customer_fields["lastName"].get(),
+                self.customer_fields["accountName"].get(),
+                self.customer_fields["accountNumber"].get(),
+                self.customer_fields["initialBalance"].get(),
+            )
+        except ValueError as customer_construction_error:
+            self.report_error(str(customer_construction_error))
+            return False
+        self.refresh_balance_display()
+        return True
+
+    def save_customer_information(self):
+        """Push the current basic info into the Customer through its setters."""
+        try:
+            self.customer.setFirstName(self.customer_fields["firstName"].get())
+            self.customer.setMiddleName(self.customer_fields["middleName"].get())
+            self.customer.setLastName(self.customer_fields["lastName"].get())
+            self.customer.setAccountName(self.customer_fields["accountName"].get())
+            self.customer.setAccountNumber(
+                self.customer_fields["accountNumber"].get()
+            )
+        except ValueError as customer_update_error:
+            self.report_error(str(customer_update_error))
+            return
+        self.report_success(
+            f"Account information saved for {self.customer.getFullName()}"
+        )
+
+    def apply_deposit(self, deposit_text):
+        """Apply a deposit through the Customer, then clear the amounts."""
+        try:
+            self.customer.deposit(deposit_text)
+        except ValueError as deposit_error:
+            self.report_error(str(deposit_error))
+            return
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Deposit of {format_as_money(float(deposit_text))} applied"
+            f" - balance {format_as_money(self.customer.getUserBalance())}"
+        )
+
+    def apply_withdrawal(self, withdrawal_text):
+        """Apply a withdrawal through the Customer, then clear the amounts."""
+        try:
+            self.customer.withdrawal(withdrawal_text)
+        except ValueError as withdrawal_error:
+            self.report_error(str(withdrawal_error))
+            return
+        self.clear_transaction_amounts()
+        self.refresh_balance_display()
+        self.report_success(
+            f"Withdrawal of {format_as_money(float(withdrawal_text))} applied"
+            f" - balance {format_as_money(self.customer.getUserBalance())}"
+        )
+
+    def clear_transaction_amounts(self):
+        """Clear the Deposit and Withdrawal entries for the next transaction."""
+        self.transaction_fields["depositAmount"].set("")
+        self.transaction_fields["withdrawalAmount"].set("")
+
+    def refresh_balance_display(self):
+        """Show the customer's balance, or the not-registered marker."""
+        if self.customer is None:
+            self.balance_variable.set("not registered")
+        else:
+            self.balance_variable.set(format_as_money(self.customer.getUserBalance()))
+
+    def report_error(self, message_text):
+        """Show an error message in red."""
+        self.status_label.config(text=message_text, foreground=STATUS_ERROR_COLOR)
+
+    def report_success(self, message_text):
+        """Show a success message in green."""
+        self.status_label.config(text=message_text, foreground=STATUS_SUCCESS_COLOR)
+
+
+--- vis.py, main.py: unchanged from step 3 ---
+
+
+=-=-=-=my prompt:
+
+
+=-=-=-=responce change from AI:
