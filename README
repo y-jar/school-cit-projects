@@ -25,10 +25,12 @@ Withdrawal, etc. must be cleared before the next transaction (with a Reset butto
 firstly my goal: 
 STEPS:
 1. set basic GUI app prototype.
-    - write the gui logic within vis.py and any sub functions nessesary in it.
+    - write the gui logic within vis.py and any sub functions nessesary 
+        in it.
     - GUI lib: use builtin: tkInter
     - input values for firstName, middleName, lastName varibles for a user. 
-    - input values accountName, accountNumber, initialBalence varibles for user too.
+    - input values accountName, accountNumber, initialBalence varibles 
+        for user too.
     - a separate island section from basic user information entering:
         - Deposit
         - Withdrawal
@@ -37,3 +39,11 @@ STEPS:
     - after all that wire up the vis.py using main.py
 2.  build event handlers for said inputs and buttons.
     - inside visLogic.py write event handler logic in here.
+    - set gates for user names to be set to letters only
+    - places where numbers would be entered would gate letters and 
+        special chars. 
+    - Only positive values for both Deposit and Withdrawals are 
+        to be allowed. 
+    - make it impossible for the user to do a Withdrawal and a 
+        Deposit at the same time.
+3. Class building for an user. 
