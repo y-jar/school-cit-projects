@@ -153,6 +153,25 @@ if __name__ == "__main__":
 
 
 =-=-=-=my prompt:
-
+alright looks good and simple for users to view. one thing, i would prefer if the background was darker. could you tint it a tad? 
+as for step 2:
+2.  build event handlers for said inputs and buttons.
+    - inside visLogic.py write event handler logic in here.
+    - set gates for user names to be set to letters only
+    - places where numbers would be entered would gate letters and 
+        special chars. 
+    - Only positive values for both Deposit and Withdrawals are 
+        to be allowed. 
+    - make it impossible for the user to do a Withdrawal and a 
+        Deposit at the same time.
+    - After each transaction (withdrawal or deposit) must
+         clear the ammounts for the next transaction. 
+         the reset button does this too. 
+again be sure to have sane varible names. 
+notes on code you have already made: 
+- instead of relying on gui for all. lets instantiate the user object when they enter their initial balence. and then store that data witin the object. (Make a note for step 3)
+- make sure the entry fields for basic user information canot be null
+- make sure that accountNumber, initialBalence, Deposit, and Withdrawl contain valid possitive numbers. 
+- make sure that the reset for a transaction happens AFTER the transaction :). the result of the reset should also repeat if pressing the reset button.
 
 =-=-=-=responce change from AI:
