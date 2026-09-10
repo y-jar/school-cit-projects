@@ -1,0 +1,14 @@
+=-=-=-=-=my prompt:
+1. set basic GUI app prototype.
+    - write the gui logic within vis.py and any sub functions nessesary in it.
+    - GUI lib: use builtin: tkInter
+    - input values for firstName, middleName, lastName varibles for a user. 
+    - input values accountName, accountNumber, initialBalence varibles for user too.
+    - a separate island section from basic user information entering:
+        - Deposit
+        - Withdrawal
+        - Update button.
+        - Reset button.
+    - after all that wire up the vis.py using main.py 
+
+=-=-=-=-=responce change from AI:
