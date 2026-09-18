@@ -2,7 +2,7 @@
 Version: 1.2 | Latest run: 2026-09-18 16:12 | Runner: `python3 test_bank.py` | **17/17 passed**
 
 v1.2 changes covered by this run: Customer Status radios (Existing User /
-New User) govern the main form — New User mode turns the balance box into an
+New User) govern the main form New User mode turns the balance box into an
 editable Initial Deposit, enables the inline Create Account button, and greys
 out the transaction section (type toggles, Amount field, Update button);
 creating the account keeps all typed data and auto-flips back to Existing
@@ -12,7 +12,7 @@ so the selected state is unmistakable. The GUI smoke test inside the project
 default states, New User greying, inline creation (account 1002 written to
 accounts.txt), auto-flip, and transaction unlocking all asserted live.
 
-## v1.2 run — 2026-09-18 16:12 (latest, 17/17 passed)
+## v1.2 run 2026-09-18 16:12 (latest, 17/17 passed)
 
 | Test Case | Input | Expected Result | Actual Result | Pass |
 |-----------|-------|-----------------|---------------|------|
@@ -25,7 +25,7 @@ accounts.txt), auto-flip, and transaction unlocking all asserted live.
 | 6.5 | Create account (park, h, j, +$100 initial) | Account created, balance 100 | Account 1001 created; record `1001,j,park,h,100.00` | PASS |
 | 7 | Reset button with a full form | All fields cleared for new customer | All 8 form fields blank (user_mode included, v1.2) | PASS |
 | 7.5 | After reset: deposit $2000 into account 1001 | Transaction processes normally | Balance 2100.00; log `1001,2000.00,Deposit,2100.00` | PASS |
-| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 — the float->Decimal proof | PASS |
+| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 the float->Decimal proof | PASS |
 | 9 | Extra: create account with name "J0hn" | Blocked, letters only in names | "First, Middle, and Last names are required (letters only)"; still only 2 records on file | PASS |
 | 10 | Extra: transaction on account 9999 | Account ID not found | "Account ID not found" | PASS |
 | 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero"; balance stayed 600.30 | PASS |
@@ -42,14 +42,14 @@ accounts.txt:                       transactions.txt (last entry):
 1002,Case,Smoke,Test,50.00
 ```
 
-### v1.2.1 visual patch — hover highlight (2026-09-18)
+### v1.2.1 visual patch hover highlight (2026-09-18)
 THEME["accent_active"] changed #8D99C4 -> #5E6A99: hovered buttons and
 toggle radios now go DARKER than their resting color (#7B87AE) instead of
 lighter, so the light text (#E7EAF4) keeps contrast on hover. Visual-only,
 no logic touched. Verification: suite re-run 17/17 passed; nix-shell smoke
 test re-run OK (all windows construct, mode-system assertions hold).
 
-## v1.1 run — 2026-09-18 12:52 (archived, 16/16 passed)
+## v1.1 run 2026-09-18 12:52 (archived, 16/16 passed)
 
 | Test Case | Input | Expected Result | Actual Result | Pass |
 |-----------|-------|-----------------|---------------|------|
@@ -62,7 +62,7 @@ test re-run OK (all windows construct, mode-system assertions hold).
 | 6.5 | Create account (park, h, j, +$100 initial) | Account created, balance 100 | Account 1001 created; record `1001,j,park,h,100.00` | PASS |
 | 7 | Reset button with a full form | All fields cleared for new customer | All 7 form fields blank | PASS |
 | 7.5 | After reset: deposit $2000 into account 1001 | Transaction processes normally | Balance 2100.00; log `1001,2000.00,Deposit,2100.00` | PASS |
-| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 — the float->Decimal proof (floats would drift to 600.3000000000001) | PASS |
+| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 the float->Decimal proof (floats would drift to 600.3000000000001) | PASS |
 | 9 | Extra: create account with name "J0hn" | Blocked, letters only in names | "First, Middle, and Last names are required (letters only)"; still only 2 records on file | PASS |
 | 10 | Extra: transaction on account 9999 | Account ID not found | "Account ID not found" | PASS |
 | 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero"; balance stayed 600.30 | PASS |
@@ -97,7 +97,7 @@ transactions.txt:
   lookup search ran live against account 1000. Manual clicking/screenshots
   still needed for the CherryTree node.
 
-## v1.0 run — 2026-09-18 12:09 (archived, 13/13 passed)
+## v1.0 run 2026-09-18 12:09 (archived, 13/13 passed)
 
 | Test Case | Input | Expected Result | Actual Result | Pass |
 |-----------|-------|-----------------|---------------|------|
@@ -124,7 +124,7 @@ transactions.txt:
   (per PDS section 9 pseudocode). Insufficient-funds errors are shown to the
   user but not logged (matches the PDS pseudocode).
 - The runner deletes and recreates accounts.txt / transactions.txt first so
-  expected account numbers (1000, 1001) are reproducible on every run — this
+  expected account numbers (1000, 1001) are reproducible on every run this
   also wipes any manually created accounts (the smoke test then adds 1002).
 - Manual flip from New User to Existing with no loaded account blanks the
   balance display (a draft initial deposit is not a real balance); names are

@@ -27,29 +27,29 @@ that is all, same as before with everything.
 
 Plan result: 
 All decisions locked. Final plan for v1.1:
-v1.1 Plan — SimpleBankOrderly
-1. customer.py v1.1 — Decimal migration
+v1.1 Plan SimpleBankOrderly
+1. customer.py v1.1 Decimal migration
 - from decimal import Decimal, InvalidOperation; new notable constant MONEY_QUANTUM = Decimal("0.01")
 - parse_positive_amount() → returns quantized Decimal; rejects non-numeric (InvalidOperation) and non-finite (NaN/Infinity) input
-- Customer: balance stored as Decimal, every deposit/withdraw result quantized to 2 places — no float ever touches money
-2. bank_store.py v1.1 — search + signature change
-- New BankService.search_accounts(search_text) — pure ranked matching, headless-testable. Scoring (case-insensitive): exact ID 100 > ID prefix 85 > exact full name 90… final order: exact ID 100, exact full name 90, ID prefix 85, exact last 80, exact first 70, exact middle 60, full-name starts-with 50, full-name contains 40, component starts-with 30, component contains 20; ties → lower account number first. No match → excluded.
-- process_transaction(account_number, transaction_type, amount_text) — single amount parameter (two-field mutual exclusion is now structurally impossible); validation otherwise unchanged
+- Customer: balance stored as Decimal, every deposit/withdraw result quantized to 2 places no float ever touches money
+2. bank_store.py v1.1 search + signature change
+- New BankService.search_accounts(search_text) pure ranked matching, headless-testable. Scoring (case-insensitive): exact ID 100 > ID prefix 85 > exact full name 90… final order: exact ID 100, exact full name 90, ID prefix 85, exact last 80, exact first 70, exact middle 60, full-name starts-with 50, full-name contains 40, component starts-with 30, component contains 20; ties → lower account number first. No match → excluded.
+- process_transaction(account_number, transaction_type, amount_text) single amount parameter (two-field mutual exclusion is now structurally impossible); validation otherwise unchanged
 - AccountStore reads balances back as Decimal
-3. bank_gui.py v1.1 — UI overhaul
+3. bank_gui.py v1.1 UI overhaul
 - CustomerLookupDialog (side menu "Customer Lookup"): themed Toplevel with Account ID + Name entries, Search button (+ Enter key). Account ID filled → ID wins; results in a Listbox, best first (1000 | John A Doe | $600.00); double-click or "Load Account" fills the main form
 - TransactionHistoryDialog ("Transaction History"): themed Toplevel, Account ID entry only (+ Enter), log entries shown in a readonly results pane inside the popup; not-found shown inline
 - Single "Amount ($)" entry replaces the two deposit/withdrawal boxes; radio still picks direction; FORM_FIELD_NAMES uses transaction_amount; Clear blanks just that field
 - Exit moved to side menu (packed at bottom), removed from the button row
 - Theme: THEME dict constant (#4F587E base, #7B87AE accent buttons, #E9EBF5 fields with dark text, #E7EAF4 light text, #3A4262 history/results panes) + reusable make_styled_button() / widget styling helpers so all four windows (main, creation, lookup, history) share one look
 - Ignored per your instructions: balance display behavior, account type planning
-4. test_bank.py v1.1 — suite updates
+4. test_bank.py v1.1 suite updates
 - All transaction tests adapted to the single-amount signature; form tests use transaction_amount
 - Test 8 (simultaneous deposit+withdraw) obsolete → replaced with a Decimal precision proof: deposit 0.10 then 0.20 into account 1000 → exactly 600.30 on file (would fail with float)
 - New search-ranking tests: "Doe" ranks 1000 first, "1001"/"park" find 1001, "zzz" returns no matches
 5. Verification (execution phase)
-1. python3 test_bank.py — all pass (fresh-slate reset as before)
-2. GUI smoke test inside your shell.nix: nix-shell shell.nix --run a script that builds the themed main window + all three dialogs, auto-destroys after ~1.5s — proves they construct cleanly with tkinter (I can't click a GUI; you take the real screenshots as before)
+1. python3 test_bank.py all pass (fresh-slate reset as before)
+2. GUI smoke test inside your shell.nix: nix-shell shell.nix --run a script that builds the themed main window + all three dialogs, auto-destroys after ~1.5s proves they construct cleanly with tkinter (I can't click a GUI; you take the real screenshots as before)
 3. results.md v1.1 run section appended (table + notes); devdocbin/prompts.md gets this prompt + Result filled
 4. Final response: review, limitations, implementation notes (AIREADTHIS.md rules)
 
@@ -69,25 +69,25 @@ that is it.
 
 plan result:
 All three locked. Here's the v1.2 plan:
-v1.2 Plan — Mode-based Main Window
-bank_gui.py v1.2 (the only app file changing — customer.py/bank_store.py stay v1.1, the service layer is reused as-is)
+v1.2 Plan Mode-based Main Window
+bank_gui.py v1.2 (the only app file changing customer.py/bank_store.py stay v1.1, the service layer is reused as-is)
 1. Radio interactivity fix (all radios)
-- New make_toggle_radiobutton() factory: indicatoron=0 flat button look — selected = light #E9EBF5 with dark text (clearly "pressed"), unselected = dark base with light text; applied to user-mode, Deposit/Withdrawal, and creation-window account-type radios
-- NOTABLE implementation detail: a trace_add on each radio's variable refreshes the look — traces fire on programmatic set() too, which the auto-switch after creation needs (a radio's command= only fires on real clicks)
+- New make_toggle_radiobutton() factory: indicatoron=0 flat button look selected = light #E9EBF5 with dark text (clearly "pressed"), unselected = dark base with light text; applied to user-mode, Deposit/Withdrawal, and creation-window account-type radios
+- NOTABLE implementation detail: a trace_add on each radio's variable refreshes the look traces fire on programmatic set() too, which the auto-switch after creation needs (a radio's command= only fires on real clicks)
 2. Existing User / New User mode
 - New constants EXISTING_USER_MODE / NEW_USER_MODE; toggle radios at row 0 of Customer Information
 - New pure function resolve_widget_states(user_mode) (headless-testable): New User → balance editable + Create button enabled + transaction section disabled; Existing User → inverse. The GUI handler just applies this dict to widgets
 - Balance label swaps dynamically: "Initial Deposit ($)" in New User mode / "Current Balance ($)" in Existing mode
-- "Create Account" button below Balance (row 6): calls the same BankService.create_account; on success keeps all typed data, populates the new account number + balance, then sets the radio to Existing User — the trace auto-ungreys the transaction section. On failure: error box, stays in New User mode, fields kept for fixing
+- "Create Account" button below Balance (row 6): calls the same BankService.create_account; on success keeps all typed data, populates the new account number + balance, then sets the radio to Existing User the trace auto-ungreys the transaction section. On failure: error box, stays in New User mode, fields kept for fixing
 - Manual flip to Existing with no loaded account: balance display blanks (a draft initial deposit isn't a real balance); names are kept so nothing is re-typed
 3. Transaction greying
 - _set_transaction_section_enabled(enabled) walks the Transaction frame (type radios, Amount label, Amount entry) plus the Update button: disabled state gets muted colors (disabledbackground, muted text via new THEME entries) so it looks greyed, not just dead. Clear/Reset/side menu/Exit stay active (your call)
 - _load_customer (lookup popup + creation Toplevel) now also lands the app in Existing User mode; _on_reset resets mode to Existing too
 test_bank.py v1.2
 - FORM_FIELD_NAMES gains user_mode (test 7's all-fields-blank check covers it automatically)
-- New test 15: resolve_widget_states mapping for both modes — suite becomes 17 tests
+- New test 15: resolve_widget_states mapping for both modes suite becomes 17 tests
 Verification
-1. python3 test_bank.py — expect 17/17
+1. python3 test_bank.py expect 17/17
 2. Extended nix-shell smoke test with introspection instead of clicking: patch out messageboxes, then programmatically select New User → assert amount entry disabled / balance editable / create button enabled; run the inline create → assert account 1002 written, mode auto-flipped, transaction section re-enabled
 3. results.md v1.2 section; prompts.md prompt4 + Result; final review with limitations (AIREADTHIS.md rules)
 Not touching: account type (ignored per you), account editing (later per you), the separate creation window (kept per you), PDS, git.
