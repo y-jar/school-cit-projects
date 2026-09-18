@@ -68,3 +68,29 @@ ok things to work on:
 that is it. 
 
 plan result:
+All three locked. Here's the v1.2 plan:
+v1.2 Plan — Mode-based Main Window
+bank_gui.py v1.2 (the only app file changing — customer.py/bank_store.py stay v1.1, the service layer is reused as-is)
+1. Radio interactivity fix (all radios)
+- New make_toggle_radiobutton() factory: indicatoron=0 flat button look — selected = light #E9EBF5 with dark text (clearly "pressed"), unselected = dark base with light text; applied to user-mode, Deposit/Withdrawal, and creation-window account-type radios
+- NOTABLE implementation detail: a trace_add on each radio's variable refreshes the look — traces fire on programmatic set() too, which the auto-switch after creation needs (a radio's command= only fires on real clicks)
+2. Existing User / New User mode
+- New constants EXISTING_USER_MODE / NEW_USER_MODE; toggle radios at row 0 of Customer Information
+- New pure function resolve_widget_states(user_mode) (headless-testable): New User → balance editable + Create button enabled + transaction section disabled; Existing User → inverse. The GUI handler just applies this dict to widgets
+- Balance label swaps dynamically: "Initial Deposit ($)" in New User mode / "Current Balance ($)" in Existing mode
+- "Create Account" button below Balance (row 6): calls the same BankService.create_account; on success keeps all typed data, populates the new account number + balance, then sets the radio to Existing User — the trace auto-ungreys the transaction section. On failure: error box, stays in New User mode, fields kept for fixing
+- Manual flip to Existing with no loaded account: balance display blanks (a draft initial deposit isn't a real balance); names are kept so nothing is re-typed
+3. Transaction greying
+- _set_transaction_section_enabled(enabled) walks the Transaction frame (type radios, Amount label, Amount entry) plus the Update button: disabled state gets muted colors (disabledbackground, muted text via new THEME entries) so it looks greyed, not just dead. Clear/Reset/side menu/Exit stay active (your call)
+- _load_customer (lookup popup + creation Toplevel) now also lands the app in Existing User mode; _on_reset resets mode to Existing too
+test_bank.py v1.2
+- FORM_FIELD_NAMES gains user_mode (test 7's all-fields-blank check covers it automatically)
+- New test 15: resolve_widget_states mapping for both modes — suite becomes 17 tests
+Verification
+1. python3 test_bank.py — expect 17/17
+2. Extended nix-shell smoke test with introspection instead of clicking: patch out messageboxes, then programmatically select New User → assert amount entry disabled / balance editable / create button enabled; run the inline create → assert account 1002 written, mode auto-flipped, transaction section re-enabled
+3. results.md v1.2 section; prompts.md prompt4 + Result; final review with limitations (AIREADTHIS.md rules)
+Not touching: account type (ignored per you), account editing (later per you), the separate creation window (kept per you), PDS, git.
+Say "go" and I'll build it.
+
+code Result:
