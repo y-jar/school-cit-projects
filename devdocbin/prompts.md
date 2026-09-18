@@ -58,7 +58,7 @@ Built v1.1 across customer.py / bank_store.py / bank_gui.py / test_bank.py. Mone
 
 ----------------------------
 
-Prompt:
+prompt4:
 ok things to work on:
 - the radio buttons dont give a interative feel, user cant see if they clicked it. 
 - same thing applys for user entering current balence, i know this is due to the function being partally non editable, lets impliment this:
@@ -94,3 +94,15 @@ Not touching: account type (ignored per you), account editing (later per you), t
 Say "go" and I'll build it.
 
 code Result:
+Built v1.2 in bank_gui.py + test_bank.py (customer.py / bank_store.py untouched at v1.1 - the inline flow reuses BankService.create_account). All radios are now button-style toggles (make_toggle_radiobutton + refresh_toggle_radiobutton_look): selected = light #E9EBF5 with dark text, unselected = dark with light text; a trace_add on each radio variable drives the refresh so programmatic flips (the auto-switch) restyle too. New Customer Status radios (Existing User / New User, constants EXISTING_USER_MODE/NEW_USER_MODE) at the top of Customer Information; the pure function resolve_widget_states(user_mode) holds the mode rule set (New User -> balance editable + Create button on + transaction section off; Existing -> inverse) and _on_user_mode_change only applies it. Balance label swaps dynamically (Initial Deposit vs Current Balance); New User mode greys the transaction section (type toggles, Amount field, Update button - muted colors via new THEME entries) while Clear/Reset/side menu stay live. The new Create Account button below the balance creates the account, KEEPS all typed data, populates the account number + balance, and auto-flips the radio to Existing User, which ungreys transactions via the trace. Lookup/Toplevel creation now land the form in Existing mode; Reset restores default mode. Tests: 17/17 (new test 15 covers the mode mapping; user_mode added to the form fields). nix-shell smoke test now verifies the whole system live by widget-state introspection: default states, New User greying, inline creation (account 1002,Case,Smoke,Test,50.00 written), auto-flip, and unlock all asserted. results.md updated with the v1.2 run.
+
+----------------------------
+
+prompt5:
+could you adjust the hilight on hover to not be the same as the text? it can be a bit weird to view at times. make it a bit darker
+Result:
+v1.2.1 (bank_gui.py only): THEME["accent_active"] #8D99C4 -> #5E6A99 - one line, since both make_styled_button and make_toggle_radiobutton read it for activebackground. Hover is now darker than the resting button (#7B87AE) instead of lighter, so the light text (#E7EAF4) keeps readable contrast on every button and radio. Visual-only change: suite re-run 17/17, nix-shell smoke test re-run OK, results.md noted.
+
+-------------------------
+
+Prompt5:

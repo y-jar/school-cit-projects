@@ -1,34 +1,33 @@
 """
 SimpleBankOrderly - Automated test runner for the PDS section 15 test plan.
-Version: 1.1
+Version: 1.2
 
 Replicates every PDS test case (1 through 7.5) against the headless logic
 layers (Customer, AccountStore, TransactionLog, BankService, and the pure
 form helpers in bank_gui), plus extra "try to break it" cases the professor
 asked for. GUI cosmetics are not coverable here - see results.md notes.
 
-v1.1 changes:
-    - calls use the single-amount process_transaction signature
-    - old test 8 (both amount boxes filled) is obsolete: the GUI now has ONE
-      amount field, so a simultaneous deposit+withdrawal is impossible by
-      design. Replaced with a Decimal precision proof.
-    - new search-ranking tests for BankService.search_accounts (feeds the
-      Customer Lookup popup).
+v1.2 changes:
+    - FORM_FIELD_NAMES gains user_mode (reset test covers it automatically)
+    - new test 15 checks resolve_widget_states: the pure rule set behind the
+      Existing User / New Customer Status radios (New User greys the
+      transaction section and unlocks inline creation; Existing reverses).
 
 Run from the wk4 project folder:  python3 test_bank.py
 The runner resets accounts.txt and transactions.txt first so the account
 numbers in the expected results (1000, 1001) are reproducible.
 """
 
-__version__ = "1.1"
+__version__ = "1.2"
 
 import os
 import sys
 from datetime import datetime
 from decimal import Decimal
 
-from bank_gui import (FORM_FIELD_NAMES, clear_transaction_fields,
-                      new_blank_form, reset_form_fields)
+from bank_gui import (EXISTING_USER_MODE, FORM_FIELD_NAMES, NEW_USER_MODE,
+                      clear_transaction_fields, new_blank_form,
+                      reset_form_fields, resolve_widget_states)
 from bank_store import BankService
 from customer import ACCOUNT_FILE_NAME, LOG_FILE_NAME
 
@@ -125,7 +124,8 @@ def test_6_5_create_account_park(service):
 
 def test_7_reset_button():
     """Test 7: Reset button -> every form field blank for the next customer."""
-    filled_form = {"first_name": "park", "middle_name": "h", "last_name": "j",
+    filled_form = {"user_mode": "New User",
+                   "first_name": "park", "middle_name": "h", "last_name": "j",
                    "account_number": "1001", "current_balance": "100.00",
                    "transaction_type": "Deposit", "transaction_amount": "2000"}
     reset_form = reset_form_fields(filled_form)
@@ -214,6 +214,26 @@ def test_14_search_no_match(service):
     return passed, "'zzz' -> []; blank query -> []"
 
 
+# ------------------------- v1.2 user-mode cases (Customer Status radios) -------------------------
+def test_15_user_mode_widget_states():
+    """Extra: Existing/New User mode mapping (v1.2).
+
+    NOTABLE: resolve_widget_states is the pure rule set the GUI applies -
+    New User greys the transaction section and enables inline creation;
+    Existing User reverses both and shows the balance as a display.
+    """
+    new_user_states = resolve_widget_states(NEW_USER_MODE)
+    existing_user_states = resolve_widget_states(EXISTING_USER_MODE)
+    passed = (new_user_states == {"balance_editable": True,
+                                  "create_button_enabled": True,
+                                  "transaction_section_enabled": False}
+              and existing_user_states == {"balance_editable": False,
+                                           "create_button_enabled": False,
+                                           "transaction_section_enabled": True})
+    return passed, (f"New User -> {new_user_states}; "
+                    f"Existing -> {existing_user_states}")
+
+
 def main():
     """Fresh slate, run every case in PDS order, print the results table."""
     for data_file_path in (ACCOUNT_FILE_NAME, LOG_FILE_NAME):
@@ -254,6 +274,9 @@ def main():
          "Account 1001 on top (exact ID / exact first name)", test_13_search_by_id_and_first_name),
         ("14", "Extra: search 'zzz' and a blank query",
          "Empty result lists, nothing crashes", test_14_search_no_match),
+        ("15", "Extra: Customer Status mode mapping (v1.2)",
+         "New User greys transactions + enables Create; Existing reverses",
+         test_15_user_mode_widget_states),
     ]
 
     run_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

@@ -208,9 +208,15 @@ Testing: Yes; Tested edge cases and error handling.
 17. Reflection
 Answer after the program is completed.
 What worked well?
-
+- getting it to run was easeir than last time. finding things in nix that made it easier.
+- navigation was nice. better than  the older one, and loading users is a bit better.
+- tons of options added.
 
 What problems did you encounter?
-
+- finding things i didnt plan for (condencing the history menu as an example)
+-  issues with theming. theming was a bit inconsistent in terms of some things vs my os.
 
 What would you improve?
+- QOL
+- core functionality expanded apon.
+- leaves open with more features yet to be added.
