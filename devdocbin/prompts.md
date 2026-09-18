@@ -12,7 +12,7 @@ Built v1.0: customer.py (Customer class + constants + validators), bank_store.py
 
 ----------------------------
 
-prompt2:
+prompt3:
 Alright new tasks to tackle:
 - when the user clicks the side bar widgets [_on_lookup, _on_show_history] these show an error: Account ID not Found. what i need from you is to change the inital click to open a popup prompting user with these fields: Account id OR Name. when enter show results best matching, top being best low being not likely.
 - same error applies for the show history thing, just prompt the user for Account ID only though.
@@ -54,3 +54,17 @@ v1.1 Plan — SimpleBankOrderly
 4. Final response: review, limitations, implementation notes (AIREADTHIS.md rules)
 
 code Result:
+Built v1.1 across customer.py / bank_store.py / bank_gui.py / test_bank.py. Money is decimal.Decimal end to end (new MONEY_QUANTUM constant, as_money() helper, NaN/Infinity rejected). BankService.search_accounts() ranks Account-ID-or-name queries (exact ID 100, exact full name 90, ID prefix 85, exact last 80, exact first 70, exact middle 60, then starts-with/contains tiers) - the Customer Lookup popup shows results best-first and double-click loads the account; the Transaction History popup prompts for Account ID only and renders entries inside itself. The two amount boxes became ONE Amount ($) field (radio picks direction, so simultaneous deposit+withdrawal is impossible by design; process_transaction signature now takes a single amount_text). Exit moved to the bottom of the side menu. Whole UI themed dark cloud blue #4F587E via a THEME dict + reusable styled-widget factories shared by all four windows. Test suite updated: 16/16 passed (old both-boxes test retired, Decimal precision proof + 3 search-ranking tests added); results in ./results.md. GUI smoke test ran inside the project shell.nix - main, creation, lookup, and history windows all constructed cleanly. Note: the test runner's fresh-slate reset wiped the manually created demo account 1002.
+
+----------------------------
+
+Prompt:
+ok things to work on:
+- the radio buttons dont give a interative feel, user cant see if they clicked it. 
+- same thing applys for user entering current balence, i know this is due to the function being partally non editable, lets impliment this:
+- add a bool widget radio buttons where user picks existing user or new user. 
+- IF new user same data fields but with the added button below balence where it makes a new user, then it moves the boolian buttons to existing user so the user can enter transactions. 
+- for the new user entering within the Transaction menu: grey out the transaction section when the bool for new user menu is active and when it is complete it will ungrey due to the handler switching the radio button to the other. be sure to keep the new user data so they dont have to re enter it. also existing users dont need to enter their balence, just have the balence show it rather than allow the user to enter it. (we can add functionality where we can edit accounts later) 
+that is it. 
+
+plan result:
