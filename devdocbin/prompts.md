@@ -103,6 +103,11 @@ could you adjust the hilight on hover to not be the same as the text? it can be 
 Result:
 v1.2.1 (bank_gui.py only): THEME["accent_active"] #8D99C4 -> #5E6A99 - one line, since both make_styled_button and make_toggle_radiobutton read it for activebackground. Hover is now darker than the resting button (#7B87AE) instead of lighter, so the light text (#E7EAF4) keeps readable contrast on every button and radio. Visual-only change: suite re-run 17/17, nix-shell smoke test re-run OK, results.md noted.
 
--------------------------
+----------------------------
 
-Prompt5:
+prompt6:
+- ok thanks, now small thing lets diviate from the psd, lets make the middle name optional. this should be simple.
+Result:
+v1.3 (all four files aligned to one release number). customer.py: full_name now joins only non-empty parts ("Ann Lee", no double space) and new is_valid_optional_name() accepts blank OR alphabetic. bank_store.py: create_account requires First + Last (is_valid_name) while the middle runs through is_valid_optional_name - blank passes, "X0" rejected with "Middle name is optional but must be letters only"; the record keeps its 5-field layout with an empty middlename (`1002,Lee,Ann,,75.00`). bank_gui.py: labels now say "Middle Name (optional):" in the main window and creation window - no GUI logic changed since validation lives in the service. test_bank.py: new test 16 (blank middle -> account 1002 "Ann Lee", empty-field record, search "Ann Lee" matches, "X0" middle rejected); suite 18/18. Smoke test updated with dynamic account numbers and verified the blank-middle inline creation live: `1003,Case,Smoke,,50.00`. Deliberate PDS section 8 deviation, logged; PDS update handled by me.
+
+-------------------------

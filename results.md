@@ -1,18 +1,48 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.2 | Latest run: 2026-09-18 16:12 | Runner: `python3 test_bank.py` | **17/17 passed**
+Version: 1.3 | Latest run: 2026-09-18 17:12 | Runner: `python3 test_bank.py` | **18/18 passed**
 
-v1.2 changes covered by this run: Customer Status radios (Existing User /
-New User) govern the main form New User mode turns the balance box into an
-editable Initial Deposit, enables the inline Create Account button, and greys
-out the transaction section (type toggles, Amount field, Update button);
-creating the account keeps all typed data and auto-flips back to Existing
-User, unlocking transactions. All radios now render as button-style toggles
-so the selected state is unmistakable. The GUI smoke test inside the project
-`shell.nix` now VERIFIES the mode system by widget-state introspection:
-default states, New User greying, inline creation (account 1002 written to
-accounts.txt), auto-flip, and transaction unlocking all asserted live.
+v1.3 change covered by this run: the middle name is now OPTIONAL (deliberate
+PDS section 8 deviation) - First and Last stay required, a provided middle
+must still be letters only, a blank middle stores an empty field in the
+5-field record (`1002,Lee,Ann,,75.00`), and full_name collapses blank parts
+("Ann Lee", never a double space). Labels say "Middle Name (optional):".
+The nix-shell smoke test verified the path live: the GUI's inline creation
+with a blank middle wrote `1003,Case,Smoke,,50.00` and the mode system
+assertions all held.
 
-## v1.2 run 2026-09-18 16:12 (latest, 17/17 passed)
+## v1.3 run - 2026-09-18 17:12 (latest, 18/18 passed)
+
+| Test Case | Input | Expected Result | Actual Result | Pass |
+|-----------|-------|-----------------|---------------|------|
+| 1 | Create account (John, A, Doe, +$500 initial) | Recorded in accounts.txt with ID 1000 | Account 1000 created; record `1000,Doe,John,A,500.00` | PASS |
+| 2 | "abc" in the amount field | Error message + transaction blocked | "Please enter numeric values only"; balance stayed 500.00 | PASS |
+| 3 | Withdrawal of -$50 | Error message + transaction blocked | "Amount must be greater than zero"; balance stayed 500.00 | PASS |
+| 4 | Deposit $100 into account 1000 | Balance reflects +$100 | Balance 600.00 in accounts.txt; log `1000,100.00,Deposit,600.00` | PASS |
+| 5 | Withdraw $1000 from account 1000 (balance $600) | Insufficient funds error | "Insufficient funds available"; balance stayed 600.00 | PASS |
+| 6 | Clear button with 50 in the amount field | Amount field cleared, others kept | Amount field blank; First Name kept (Clear is targeted) | PASS |
+| 6.5 | Create account (park, h, j, +$100 initial) | Account created, balance 100 | Account 1001 created; record `1001,j,park,h,100.00` | PASS |
+| 7 | Reset button with a full form | All fields cleared for new customer | All 8 form fields blank (user_mode included) | PASS |
+| 7.5 | After reset: deposit $2000 into account 1001 | Transaction processes normally | Balance 2100.00; log `1001,2000.00,Deposit,2100.00` | PASS |
+| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 - the float->Decimal proof | PASS |
+| 9 | Extra: create account with name "J0hn" | Blocked, letters only in names | "First and Last names are required (letters only)"; still only 2 records on file | PASS |
+| 10 | Extra: transaction on account 9999 | Account ID not found | "Account ID not found" | PASS |
+| 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero"; balance stayed 600.30 | PASS |
+| 12 | Extra: search "Doe" (lookup popup logic) | Account 1000 ranked first | Top match account 1000, score 80 (exact last name) | PASS |
+| 13 | Extra: search "1001" and "park" | Account 1001 on top | "1001" -> account 1001 (score 100); "park" -> account 1001 (score 70) | PASS |
+| 14 | Extra: search "zzz" and a blank query | Empty result lists, nothing crashes | Both queries returned empty lists | PASS |
+| 15 | Extra: Customer Status mode mapping (v1.2) | New User greys transactions + enables Create; Existing reverses | New User -> balance editable, Create on, transactions off; Existing -> exact inverse | PASS |
+| 16 | Extra: create account with NO middle name (v1.3) | Created with empty middle field; provided middles still letters-only | Account 1002 "Ann Lee" created; record `1002,Lee,Ann,,75.00`; search "Ann Lee" finds it; middle "X0" rejected ("Middle name is optional but must be letters only") | PASS |
+
+### Data file state after the v1.3 run + smoke test
+```
+accounts.txt:                       transactions.txt (last entries):
+1000,Doe,John,A,600.30              1002,75.00,Deposit,75.00,2026-09-18 17:12:44  (test 16)
+1001,j,park,h,2100.00               1003,50.00,Deposit,50.00,2026-09-18 17:13:12  (smoke test,
+1002,Lee,Ann,,75.00                     blank middle via inline creation)
+1003,Case,Smoke,,50.00
+```
+
+## v1.2 run - 2026-09-18 16:12 (archived, 17/17 passed)
 
 | Test Case | Input | Expected Result | Actual Result | Pass |
 |-----------|-------|-----------------|---------------|------|

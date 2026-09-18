@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - File persistence and service module.
-Version: 1.1
+Version: 1.3
 
 Three classes, layered so the GUI never touches file I/O directly:
     AccountStore   -> reads/writes accounts.txt (one record per line)
@@ -17,12 +17,17 @@ v1.1 changes:
     - new search_accounts(): ranked Account-ID-or-name matching that the
       Customer Lookup popup displays best-match-first
 
+v1.3 change: middle name is optional in create_account (deliberate PDS
+section 8 deviation) - first and last stay required, a provided middle
+must still be letters only, and the file record keeps its 5-field layout
+with an empty middlename field when blank.
+
 File layouts (PDS section 13):
     accounts.txt:     account_number,lastname,firstname,middlename,current_balance
     transactions.txt: account_number,amount,type,current_balance,timestamp
 """
 
-__version__ = "1.1"
+__version__ = "1.3"
 
 import os
 from datetime import datetime
@@ -30,7 +35,7 @@ from decimal import Decimal
 
 from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, STARTING_ACCOUNT_NUMBER,
                       Customer, DEFAULT_ACCOUNT_TYPE, as_money, is_valid_name,
-                      parse_positive_amount)
+                      is_valid_optional_name, parse_positive_amount)
 
 # NOTABLE: shared timestamp format - the log file and the GUI history line
 # both use it, and tests parse it back out of the files.
@@ -154,9 +159,12 @@ class BankService:
                        initial_deposit_text, account_type=DEFAULT_ACCOUNT_TYPE):
         """Validate and write a new account (PDS section 9, Create branch).
         Returns (customer_or_None, message)."""
-        if not (is_valid_name(first_name) and is_valid_name(middle_name)
-                and is_valid_name(last_name)):
-            return None, "First, Middle, and Last names are required (letters only)"
+        # v1.3: middle name is optional (PDS deviation) - first and last stay
+        # required; a provided middle must still be letters only.
+        if not (is_valid_name(first_name) and is_valid_name(last_name)):
+            return None, "First and Last names are required (letters only)"
+        if not is_valid_optional_name(middle_name):
+            return None, "Middle name is optional but must be letters only"
         initial_deposit, error_message = parse_positive_amount(initial_deposit_text)
         if error_message:
             return None, error_message

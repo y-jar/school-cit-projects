@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - tkinter GUI module.
-Version: 1.2.1
+Version: 1.3
 
 Windows:
     Main window          - Customer Status radios (Existing User / New User,
@@ -25,13 +25,16 @@ window reads from the THEME dict so all four stay cohesive. Radios render
 as button-style toggles (v1.2) so the selected state is unmistakable.
 v1.2.1: the hover highlight is darkened (#5E6A99) instead of lightened, so
 hovered buttons keep readable light-on-dark text.
+v1.3: middle name is optional (deliberate PDS section 8 deviation) - the
+labels say "(optional)" and the rule itself lives in
+BankService.create_account, so every creation path gets it for free.
 
 NOTABLE: tkinter is imported inside a try/except so this module can still be
 imported on machines without tkinter (lets the headless test runner reuse the
 pure form helpers below). The GUI itself only starts from main().
 """
 
-__version__ = "1.2.1"
+__version__ = "1.3"
 
 from datetime import datetime
 
@@ -364,7 +367,7 @@ class AccountCreationWindow:
         info_frame.pack(padx=10, pady=10, fill="both", expand=True)
 
         field_labels = (("First Name:", self.first_name_var),
-                        ("Middle Name:", self.middle_name_var),
+                        ("Middle Name (optional):", self.middle_name_var),
                         ("Last Name:", self.last_name_var),
                         ("Initial Deposit ($):", self.initial_deposit_var))
         for row_index, (label_text, field_var) in enumerate(field_labels):
@@ -489,9 +492,10 @@ class SimpleBankApp:
             mode_radio.grid(row=0, column=1 + column_index, sticky="w", padx=(0, 8))
             self.user_mode_radios.append(mode_radio)
 
-        # Rows 1-4: name components (PDS section 3 - names stay split)
+        # Rows 1-4: name components (PDS section 3 - names stay split;
+        # v1.3: middle is optional, first/last stay required)
         info_fields = (("First Name:", self.first_name_var),
-                       ("Middle Name:", self.middle_name_var),
+                       ("Middle Name (optional):", self.middle_name_var),
                        ("Last Name:", self.last_name_var),
                        ("Account Number:", self.account_number_var))
         for row_index, (label_text, field_var) in enumerate(info_fields, start=1):

@@ -220,3 +220,5 @@ What would you improve?
 - QOL
 - core functionality expanded apon.
 - leaves open with more features yet to be added.
+- diviated from the psd to make the middle name optional. (sleepy me kinda wasnt being considerate of people without a middle name.. im sorry) but at least i did fallow my plan mostly.
+- visuals being more accurate, i did do it well before mainly due to me making ascii art for the ai to use as a reference i was too lazy to do it this time...

@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Customer domain module.
-Version: 1.1
+Version: 1.3
 
 Holds the Customer class (the business logic for a single bank account,
 per the professor's requirement that business logic live apart from the
@@ -10,9 +10,13 @@ every other module.
 v1.1 change: all money is decimal.Decimal, never float - balances and
 amounts are quantized to MONEY_QUANTUM (two decimal places) so file
 records and arithmetic stay exact.
+
+v1.3 change: middle name is optional (deliberate PDS section 8 deviation)
+- full_name skips blank parts, and is_valid_optional_name accepts blank OR
+alphabetic input.
 """
 
-__version__ = "1.1"
+__version__ = "1.3"
 
 from decimal import Decimal, InvalidOperation
 
@@ -48,9 +52,13 @@ class Customer:
 
     # NOTABLE: full_name is a computed property, never stored - the PDS keeps
     # names split into components so files stay searchable field-by-field.
+    # v1.3: blank parts are skipped so a missing middle name never renders a
+    # double space ("Ann Lee", not "Ann  Lee").
     @property
     def full_name(self):
-        return f"{self.first_name} {self.middle_name} {self.last_name}"
+        return " ".join(name_part for name_part in
+                        (self.first_name, self.middle_name, self.last_name)
+                        if name_part)
 
     def deposit(self, amount):
         """Add a strictly positive amount to the balance.
@@ -75,6 +83,13 @@ def is_valid_name(name_text):
     """True when a name field is non-blank and alphabetic only (PDS section 8)."""
     cleaned_name = (name_text or "").strip()
     return bool(cleaned_name) and cleaned_name.isalpha()
+
+
+def is_valid_optional_name(name_text):
+    """True when a name field is blank OR alphabetic (v1.3: the middle name
+    is optional - blank passes, but anything typed must still be letters)."""
+    cleaned_name = (name_text or "").strip()
+    return not cleaned_name or cleaned_name.isalpha()
 
 
 def parse_positive_amount(amount_text):

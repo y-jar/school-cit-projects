@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Automated test runner for the PDS section 15 test plan.
-Version: 1.2
+Version: 1.3
 
 Replicates every PDS test case (1 through 7.5) against the headless logic
 layers (Customer, AccountStore, TransactionLog, BankService, and the pure
@@ -13,12 +13,17 @@ v1.2 changes:
       Existing User / New Customer Status radios (New User greys the
       transaction section and unlocks inline creation; Existing reverses).
 
+v1.3 change: middle name is optional (deliberate PDS section 8 deviation)
+- new test 16 creates an account with a blank middle and confirms the
+empty-field record, the collapsed full_name, and search; a middle with
+digits is still rejected.
+
 Run from the wk4 project folder:  python3 test_bank.py
 The runner resets accounts.txt and transactions.txt first so the account
 numbers in the expected results (1000, 1001) are reproducible.
 """
 
-__version__ = "1.2"
+__version__ = "1.3"
 
 import os
 import sys
@@ -234,6 +239,30 @@ def test_15_user_mode_widget_states():
                     f"Existing -> {existing_user_states}")
 
 
+# ------------------------- v1.3 optional-middle-name case -------------------------
+def test_16_optional_middle_name(service):
+    """Extra: middle name optional (v1.3, deliberate PDS section 8 deviation).
+
+    NOTABLE: a blank middle stores an EMPTY field (the record keeps its
+    5-field layout), full_name collapses to "Ann Lee" (no double space),
+    and search still matches the full name; a provided middle must still
+    be letters only.
+    """
+    new_customer, result_message = service.create_account("Ann", "", "Lee", "75")
+    account_records = read_file_lines(ACCOUNT_FILE_NAME)
+    rejected_customer, reject_message = service.create_account("Bad", "X0", "Name", "10")
+    search_matches = service.search_accounts("Ann Lee")
+    passed = (new_customer is not None
+              and new_customer.account_number == 1002
+              and new_customer.full_name == "Ann Lee"
+              and account_records[-1] == "1002,Lee,Ann,,75.00"
+              and search_matches[0][0].account_number == 1002
+              and rejected_customer is None)
+    return passed, (f"{result_message}; record -> {account_records[-1]}; "
+                    f"search 'Ann Lee' -> account {search_matches[0][0].account_number}; "
+                    f"middle 'X0' rejected: '{reject_message}'")
+
+
 def main():
     """Fresh slate, run every case in PDS order, print the results table."""
     for data_file_path in (ACCOUNT_FILE_NAME, LOG_FILE_NAME):
@@ -277,6 +306,9 @@ def main():
         ("15", "Extra: Customer Status mode mapping (v1.2)",
          "New User greys transactions + enables Create; Existing reverses",
          test_15_user_mode_widget_states),
+        ("16", "Extra: create account with NO middle name (v1.3)",
+         "Created with empty middle field; provided middles still letters-only",
+         test_16_optional_middle_name),
     ]
 
     run_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
