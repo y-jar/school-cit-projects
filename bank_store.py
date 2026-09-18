@@ -1,25 +1,35 @@
 """
 SimpleBankOrderly - File persistence and service module.
-Version: 1.0
+Version: 1.1
 
 Three classes, layered so the GUI never touches file I/O directly:
     AccountStore   -> reads/writes accounts.txt (one record per line)
     TransactionLog -> appends audit entries to transactions.txt
     BankService    -> orchestration the GUI calls: account creation,
-                      transaction processing, lookup, and history.
+                      transaction processing, lookup, ranked search,
+                      and history.
+
+v1.1 changes:
+    - money is decimal.Decimal end to end (balances read back as Decimal)
+    - process_transaction takes ONE amount text (the GUI now has a single
+      Amount field, so a simultaneous deposit+withdrawal is impossible
+      by design instead of by validation)
+    - new search_accounts(): ranked Account-ID-or-name matching that the
+      Customer Lookup popup displays best-match-first
 
 File layouts (PDS section 13):
     accounts.txt:     account_number,lastname,firstname,middlename,current_balance
     transactions.txt: account_number,amount,type,current_balance,timestamp
 """
 
-__version__ = "1.0"
+__version__ = "1.1"
 
 import os
 from datetime import datetime
+from decimal import Decimal
 
 from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, STARTING_ACCOUNT_NUMBER,
-                      Customer, DEFAULT_ACCOUNT_TYPE, is_valid_name,
+                      Customer, DEFAULT_ACCOUNT_TYPE, as_money, is_valid_name,
                       parse_positive_amount)
 
 # NOTABLE: shared timestamp format - the log file and the GUI history line
@@ -52,7 +62,7 @@ class AccountStore:
                     middle_name=record_fields[3],
                     last_name=record_fields[1],
                     account_number=int(record_fields[0]),
-                    current_balance=float(record_fields[4]),
+                    current_balance=Decimal(record_fields[4]),
                 ))
         return customers
 
@@ -81,6 +91,7 @@ class AccountStore:
 
     def update_balance(self, account_number, new_balance):
         """Rewrite accounts.txt with one balance changed; record order preserved."""
+        quantized_balance = as_money(new_balance)
         updated_lines = []
         with open(self.account_file_path, "r", encoding="utf-8") as account_file:
             for record_line in account_file:
@@ -88,7 +99,7 @@ class AccountStore:
                 if record_fields and record_fields[0] == str(account_number):
                     updated_lines.append(
                         f"{account_number},{record_fields[1]},{record_fields[2]},"
-                        f"{record_fields[3]},{round(float(new_balance), 2):.2f}\n")
+                        f"{record_fields[3]},{quantized_balance:.2f}\n")
                 else:
                     updated_lines.append(record_line)
         with open(self.account_file_path, "w", encoding="utf-8") as account_file:
@@ -109,8 +120,8 @@ class TransactionLog:
     def append_entry(self, account_number, amount, transaction_type, current_balance):
         """Append one entry: account_number,amount,type,current_balance,timestamp."""
         timestamp_text = datetime.now().strftime(TIMESTAMP_FORMAT)
-        log_entry = (f"{account_number},{round(float(amount), 2):.2f},"
-                     f"{transaction_type},{round(float(current_balance), 2):.2f},"
+        log_entry = (f"{account_number},{as_money(amount):.2f},"
+                     f"{transaction_type},{as_money(current_balance):.2f},"
                      f"{timestamp_text}\n")
         with open(self.log_file_path, "a", encoding="utf-8") as log_file:
             log_file.write(log_entry)
@@ -159,24 +170,17 @@ class BankService:
                                           "Deposit", initial_deposit)
         return new_customer, f"Account {new_account_number} created for {new_customer.full_name}"
 
-    def process_transaction(self, account_number, transaction_type,
-                            deposit_amount_text, withdrawal_amount_text):
-        """Apply ONE deposit or withdrawal (PDS section 9, Update branch).
+    def process_transaction(self, account_number, transaction_type, amount_text):
+        """Apply ONE deposit or withdrawal from a single amount field
+        (PDS section 9, Update branch; v1.1 single-field signature).
         Returns (success: bool, message: str, customer_or_None)."""
         customer = self.lookup_account(account_number)
         if customer is None:
             return False, "Account ID not found", None
-
-        deposit_text = (deposit_amount_text or "").strip()
-        withdrawal_text = (withdrawal_amount_text or "").strip()
-
-        # Mutual exclusion: a deposit and a withdrawal may never run together.
-        if deposit_text and withdrawal_text:
-            return False, "Cannot process a deposit and withdrawal at the same time", customer
         if transaction_type not in ("Deposit", "Withdrawal"):
             return False, "Select Deposit or Withdrawal first", customer
 
-        selected_amount_text = deposit_text if transaction_type == "Deposit" else withdrawal_text
+        selected_amount_text = (amount_text or "").strip()
         if not selected_amount_text:
             self._log_invalid_attempt(customer)
             return False, "Enter an amount before updating", customer
@@ -206,6 +210,63 @@ class BankService:
         except ValueError:
             return None
         return self.account_store.find_account(numeric_account_number)
+
+    def search_accounts(self, search_text):
+        """Rank accounts by how well they match an Account ID or name query.
+
+        NOTABLE: pure ranking logic (no GUI, no files written) so the lookup
+        popup stays thin and the ranking is unit-testable headless.
+        Returns [(customer, match_score)] best match first; equal scores
+        fall back to lower account number first.
+        """
+        query_text = str(search_text).strip().lower()
+        if not query_text:
+            return []
+        ranked_matches = []
+        for customer in self.account_store.read_all_accounts():
+            match_score = self._score_customer_match(customer, query_text)
+            if match_score > 0:
+                ranked_matches.append((customer, match_score))
+        ranked_matches.sort(key=lambda match: (-match[1], match[0].account_number))
+        return ranked_matches
+
+    # NOTABLE: match strength, strongest first - the lookup popup shows the
+    # best match at the top and weaker guesses below ("top being best,
+    # low being not likely").
+    #   100 exact Account ID      90 exact full name      85 Account ID prefix
+    #    80 exact last name       70 exact first name     60 exact middle name
+    #    50 full name starts-with 40 full name contains
+    #    30 name part starts-with 20 name part contains
+    @staticmethod
+    def _score_customer_match(customer, query_text):
+        account_number_text = str(customer.account_number)
+        if query_text == account_number_text:
+            return 100
+        full_name_text = customer.full_name.lower()
+        name_parts = (customer.first_name.lower(),
+                      customer.middle_name.lower(),
+                      customer.last_name.lower())
+        if query_text == full_name_text:
+            return 90
+        if account_number_text.startswith(query_text):
+            return 85
+        if query_text == name_parts[2]:
+            return 80
+        if query_text == name_parts[0]:
+            return 70
+        if query_text == name_parts[1]:
+            return 60
+        if full_name_text.startswith(query_text):
+            return 50
+        if query_text in full_name_text:
+            return 40
+        for name_part in name_parts:
+            if name_part.startswith(query_text):
+                return 30
+        for name_part in name_parts:
+            if query_text in name_part:
+                return 20
+        return 0
 
     def get_history(self, account_number=None):
         """Transaction log lines for one account (or all when None)."""

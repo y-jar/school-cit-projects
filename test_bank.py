@@ -1,22 +1,31 @@
 """
 SimpleBankOrderly - Automated test runner for the PDS section 15 test plan.
-Version: 1.0
+Version: 1.1
 
 Replicates every PDS test case (1 through 7.5) against the headless logic
 layers (Customer, AccountStore, TransactionLog, BankService, and the pure
 form helpers in bank_gui), plus extra "try to break it" cases the professor
 asked for. GUI cosmetics are not coverable here - see results.md notes.
 
+v1.1 changes:
+    - calls use the single-amount process_transaction signature
+    - old test 8 (both amount boxes filled) is obsolete: the GUI now has ONE
+      amount field, so a simultaneous deposit+withdrawal is impossible by
+      design. Replaced with a Decimal precision proof.
+    - new search-ranking tests for BankService.search_accounts (feeds the
+      Customer Lookup popup).
+
 Run from the wk4 project folder:  python3 test_bank.py
 The runner resets accounts.txt and transactions.txt first so the account
 numbers in the expected results (1000, 1001) are reproducible.
 """
 
-__version__ = "1.0"
+__version__ = "1.1"
 
 import os
 import sys
 from datetime import datetime
+from decimal import Decimal
 
 from bank_gui import (FORM_FIELD_NAMES, clear_transaction_fields,
                       new_blank_form, reset_form_fields)
@@ -31,11 +40,11 @@ def read_file_lines(file_path):
 
 
 def stored_balance(account_number):
-    """Current balance for an account as written in accounts.txt."""
+    """Current balance for an account as written in accounts.txt (Decimal)."""
     for record_line in read_file_lines(ACCOUNT_FILE_NAME):
         record_fields = record_line.split(",")
         if record_fields[0] == str(account_number):
-            return float(record_fields[4])
+            return Decimal(record_fields[4])
     return None
 
 
@@ -57,19 +66,19 @@ def test_1_create_account_john(service):
 
 
 def test_2_nonnumeric_deposit(service):
-    """Test 2: 'abc' in deposit field -> error + transaction blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "abc", "")
+    """Test 2: 'abc' in the amount field -> error + transaction blocked."""
+    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "abc")
     passed = (not succeeded and "numeric" in result_message.lower()
-              and stored_balance(1000) == 500.00)
+              and stored_balance(1000) == Decimal("500.00"))
     return passed, (f"Rejected: '{result_message}'; balance stayed "
                     f"{stored_balance(1000):.2f}; log -> {last_log_entry()}")
 
 
 def test_3_negative_withdrawal(service):
     """Test 3: -$50 withdrawal -> error + transaction blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "", "-50")
+    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "-50")
     passed = (not succeeded and "greater than zero" in result_message.lower()
-              and stored_balance(1000) == 500.00)
+              and stored_balance(1000) == Decimal("500.00"))
     return passed, (f"Rejected: '{result_message}'; balance stayed "
                     f"{stored_balance(1000):.2f}")
 
@@ -77,9 +86,9 @@ def test_3_negative_withdrawal(service):
 def test_4_deposit_100(service):
     """Test 4: Deposit $100 into account 1000 -> balance rises to $600."""
     succeeded, result_message, updated_customer = service.process_transaction(
-        1000, "Deposit", "100", "")
-    passed = (succeeded and updated_customer.current_balance == 600.00
-              and stored_balance(1000) == 600.00
+        1000, "Deposit", "100")
+    passed = (succeeded and updated_customer.current_balance == Decimal("600.00")
+              and stored_balance(1000) == Decimal("600.00")
               and last_log_entry().split(",")[:4] == ["1000", "100.00", "Deposit", "600.00"])
     return passed, (f"{result_message}; file balance {stored_balance(1000):.2f}; "
                     f"log -> {last_log_entry()}")
@@ -87,21 +96,20 @@ def test_4_deposit_100(service):
 
 def test_5_overdraft(service):
     """Test 5: Withdraw $1000 from account 1000 (balance $600) -> blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "", "1000")
+    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "1000")
     passed = (not succeeded and "insufficient" in result_message.lower()
-              and stored_balance(1000) == 600.00)
+              and stored_balance(1000) == Decimal("600.00"))
     return passed, f"Rejected: '{result_message}'; balance stayed {stored_balance(1000):.2f}"
 
 
 def test_6_clear_button():
-    """Test 6: Clear button with '50' in deposit field -> deposit field blank."""
+    """Test 6: Clear button with '50' in the amount field -> amount field blank."""
     filled_form = dict(new_blank_form(),
-                       first_name="John", account_number="1000", deposit_amount="50")
+                       first_name="John", account_number="1000", transaction_amount="50")
     cleared_form = clear_transaction_fields(filled_form)
-    passed = (cleared_form["deposit_amount"] == ""
-              and cleared_form["withdrawal_amount"] == ""
+    passed = (cleared_form["transaction_amount"] == ""
               and cleared_form["first_name"] == "John")  # Clear leaves other fields alone
-    return passed, f"deposit_amount after Clear -> '{cleared_form['deposit_amount']}'"
+    return passed, f"transaction_amount after Clear -> '{cleared_form['transaction_amount']}'"
 
 
 def test_6_5_create_account_park(service):
@@ -110,7 +118,7 @@ def test_6_5_create_account_park(service):
     account_records = read_file_lines(ACCOUNT_FILE_NAME)
     passed = (new_customer is not None
               and new_customer.account_number == 1001
-              and new_customer.current_balance == 100.00
+              and new_customer.current_balance == Decimal("100.00")
               and account_records[-1] == "1001,j,park,h,100.00")
     return passed, f"{result_message}; last record -> {account_records[-1]}"
 
@@ -119,8 +127,7 @@ def test_7_reset_button():
     """Test 7: Reset button -> every form field blank for the next customer."""
     filled_form = {"first_name": "park", "middle_name": "h", "last_name": "j",
                    "account_number": "1001", "current_balance": "100.00",
-                   "transaction_type": "Deposit", "deposit_amount": "2000",
-                   "withdrawal_amount": ""}
+                   "transaction_type": "Deposit", "transaction_amount": "2000"}
     reset_form = reset_form_fields(filled_form)
     passed = all(reset_form[field_name] == "" for field_name in FORM_FIELD_NAMES)
     return passed, f"fields after Reset -> {reset_form}"
@@ -129,21 +136,28 @@ def test_7_reset_button():
 def test_7_5_deposit_after_reset(service):
     """Test 7.5: After reset, deposit $2000 into account 1001 -> processes normally."""
     succeeded, result_message, updated_customer = service.process_transaction(
-        1001, "Deposit", "2000", "")
-    passed = (succeeded and updated_customer.current_balance == 2100.00
-              and stored_balance(1001) == 2100.00
+        1001, "Deposit", "2000")
+    passed = (succeeded and updated_customer.current_balance == Decimal("2100.00")
+              and stored_balance(1001) == Decimal("2100.00")
               and last_log_entry().split(",")[:4] == ["1001", "2000.00", "Deposit", "2100.00"])
     return passed, (f"{result_message}; file balance {stored_balance(1001):.2f}; "
                     f"log -> {last_log_entry()}")
 
 
 # ------------------------- Extra "try to break it" cases -------------------------
-def test_8_simultaneous_deposit_and_withdrawal(service):
-    """Extra: both amount boxes filled -> blocked (no simultaneous transactions)."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "10", "20")
-    passed = (not succeeded and "same time" in result_message.lower()
-              and stored_balance(1000) == 600.00)
-    return passed, f"Rejected: '{result_message}'"
+def test_8_decimal_precision(service):
+    """Extra: $0.10 then $0.20 deposits land on EXACTLY $600.30 (Decimal, not float).
+
+    NOTABLE: this is the v1.1 float->Decimal migration proof - with floats
+    600 + 0.10 + 0.20 would drift to 600.3000000000001 and fail this test.
+    """
+    succeeded_first, _, _ = service.process_transaction(1000, "Deposit", "0.10")
+    succeeded_second, result_message, _ = service.process_transaction(1000, "Deposit", "0.20")
+    final_balance = stored_balance(1000)
+    passed = (succeeded_first and succeeded_second
+              and final_balance == Decimal("600.30")
+              and read_file_lines(ACCOUNT_FILE_NAME)[0].endswith("600.30"))
+    return passed, f"{result_message}; file balance -> {final_balance}"
 
 
 def test_9_invalid_name_on_creation(service):
@@ -158,7 +172,7 @@ def test_9_invalid_name_on_creation(service):
 def test_10_unknown_account(service):
     """Extra: transaction on account 9999 -> Account ID not found."""
     succeeded, result_message, found_customer = service.process_transaction(
-        9999, "Deposit", "10", "")
+        9999, "Deposit", "10")
     passed = (not succeeded and result_message == "Account ID not found"
               and found_customer is None)
     return passed, f"Rejected: '{result_message}'"
@@ -166,10 +180,38 @@ def test_10_unknown_account(service):
 
 def test_11_zero_deposit(service):
     """Extra: $0 deposit -> blocked (only positive values allowed)."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "0", "")
+    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "0")
     passed = (not succeeded and "greater than zero" in result_message.lower()
-              and stored_balance(1000) == 600.00)
+              and stored_balance(1000) == Decimal("600.30"))
     return passed, f"Rejected: '{result_message}'"
+
+
+# ------------------------- v1.1 search-ranking cases (Customer Lookup popup) -------------------------
+def test_12_search_by_last_name(service):
+    """Extra: 'Doe' search -> account 1000 ranked first (exact last name)."""
+    ranked_matches = service.search_accounts("Doe")
+    top_customer, top_match_score = ranked_matches[0]
+    passed = (top_customer.account_number == 1000 and top_match_score == 80)
+    return passed, f"top match -> account {top_customer.account_number} (score {top_match_score})"
+
+
+def test_13_search_by_id_and_first_name(service):
+    """Extra: '1001' and 'park' searches both put account 1001 on top."""
+    id_matches = service.search_accounts("1001")
+    name_matches = service.search_accounts("park")
+    passed = (id_matches[0][0].account_number == 1001 and id_matches[0][1] == 100
+              and name_matches[0][0].account_number == 1001)
+    return passed, (f"'1001' -> account {id_matches[0][0].account_number} "
+                    f"(score {id_matches[0][1]}); 'park' -> account "
+                    f"{name_matches[0][0].account_number} (score {name_matches[0][1]})")
+
+
+def test_14_search_no_match(service):
+    """Extra: 'zzz' and blank searches return an empty result list."""
+    no_match_results = service.search_accounts("zzz")
+    blank_query_results = service.search_accounts("   ")
+    passed = (no_match_results == [] and blank_query_results == [])
+    return passed, "'zzz' -> []; blank query -> []"
 
 
 def main():
@@ -182,30 +224,36 @@ def main():
     test_suite = [
         ("1", "Create account (John, A, Doe, +$500 initial)",
          "Recorded in accounts.txt with ID 1000", test_1_create_account_john),
-        ("2", "Enter 'abc' in deposit field",
+        ("2", "Enter 'abc' in the amount field",
          "Error message + transaction blocked", test_2_nonnumeric_deposit),
-        ("3", "Enter -$50 in withdrawal field",
+        ("3", "Withdrawal of -$50",
          "Error message + transaction blocked", test_3_negative_withdrawal),
         ("4", "Deposit $100 into account 1000",
          "Balance reflects +$100 (600.00)", test_4_deposit_100),
         ("5", "Withdraw $1000 from account 1000 (balance $600)",
          "Insufficient funds, balance unchanged", test_5_overdraft),
-        ("6", "Clear button with 50 in deposit field",
-         "Deposit field cleared, other fields kept", test_6_clear_button),
+        ("6", "Clear button with 50 in the amount field",
+         "Amount field cleared, other fields kept", test_6_clear_button),
         ("6.5", "Create account (park, h, j, +$100 initial)",
          "Account created, balance 100.00", test_6_5_create_account_park),
         ("7", "Reset button with full form",
          "All fields blank for a new customer", test_7_reset_button),
         ("7.5", "After reset, deposit $2000 into account 1001",
          "Processed normally, balance 2100.00", test_7_5_deposit_after_reset),
-        ("8", "Extra: fill BOTH deposit and withdrawal boxes",
-         "Blocked - no simultaneous deposit/withdrawal", test_8_simultaneous_deposit_and_withdrawal),
+        ("8", "Extra: deposit $0.10 then $0.20 into account 1000",
+         "Exactly 600.30 on file (Decimal precision)", test_8_decimal_precision),
         ("9", "Extra: create account with name 'J0hn'",
          "Blocked - letters only in name fields", test_9_invalid_name_on_creation),
         ("10", "Extra: transaction on account 9999",
          "Blocked - Account ID not found", test_10_unknown_account),
         ("11", "Extra: $0 deposit",
          "Blocked - amount must be greater than zero", test_11_zero_deposit),
+        ("12", "Extra: search 'Doe' in the lookup popup logic",
+         "Account 1000 ranked first (exact last name)", test_12_search_by_last_name),
+        ("13", "Extra: search '1001' and 'park'",
+         "Account 1001 on top (exact ID / exact first name)", test_13_search_by_id_and_first_name),
+        ("14", "Extra: search 'zzz' and a blank query",
+         "Empty result lists, nothing crashes", test_14_search_no_match),
     ]
 
     run_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
