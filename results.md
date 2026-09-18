@@ -1,7 +1,54 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.3 | Latest run: 2026-09-18 17:12 | Runner: `python3 test_bank.py` | **18/18 passed**
+Version: 1.3.1 | Latest run: 2026-09-18 18:32 | Runner: `python3 test_bank.py` | **20/20 passed**
 
-v1.3 change covered by this run: the middle name is now OPTIONAL (deliberate
+v1.3.1 changes covered by this run (logic-audit hardening across all four
+files): amounts too large to quantize within the decimal context's 28-digit
+precision ("1e999", 30+ digit numbers) are now a clean "Amount is too large
+to process" rejection instead of an uncaught InvalidOperation crashing the
+button callback; sub-cent amounts ("0.001") that round to $0.00 are rejected
+up front with "Minimum amount is $0.01" instead of being mislabeled "must be
+greater than zero" by the Customer layer - and both failed attempts now land
+in the transaction log; Customer.deposit/withdraw guard their arithmetic
+against the same overflow; the GUI's transaction type radios get an explicit
+initial styling call (the default-selected Deposit toggle used to render
+light-text-on-light-selectcolor on first paint); TIMESTAMP_FORMAT and
+TRANSACTION_TYPES are shared constants instead of duplicated literals
+across modules.
+
+## v1.3.1 run - 2026-09-18 18:32 (latest, 20/20 passed)
+
+| Test Case | Input | Expected Result | Actual Result | Pass |
+|-----------|-------|-----------------|---------------|------|
+| 1 | Create account (John, A, Doe, +$500 initial) | Recorded in accounts.txt with ID 1000 | Account 1000 created; record `1000,Doe,John,A,500.00` | PASS |
+| 2 | "abc" in the amount field | Error message + transaction blocked | "Please enter numeric values only"; balance stayed 500.00 | PASS |
+| 3 | Withdrawal of -$50 | Error message + transaction blocked | "Amount must be greater than zero"; balance stayed 500.00 | PASS |
+| 4 | Deposit $100 into account 1000 | Balance reflects +$100 | Balance 600.00 in accounts.txt; log `1000,100.00,Deposit,600.00` | PASS |
+| 5 | Withdraw $1000 from account 1000 (balance $600) | Insufficient funds error | "Insufficient funds available"; balance stayed 600.00 | PASS |
+| 6 | Clear button with 50 in the amount field | Amount field cleared, others kept | Amount field blank; First Name kept (Clear is targeted) | PASS |
+| 6.5 | Create account (park, h, j, +$100 initial) | Account created, balance 100 | Account 1001 created; record `1001,j,park,h,100.00` | PASS |
+| 7 | Reset button with a full form | All fields cleared for new customer | All 8 form fields blank (user_mode included) | PASS |
+| 7.5 | After reset: deposit $2000 into account 1001 | Transaction processes normally | Balance 2100.00; log `1001,2000.00,Deposit,2100.00` | PASS |
+| 8 | Extra: deposit $0.10 then $0.20 into account 1000 | Exactly 600.30 on file (Decimal precision) | File balance exactly 600.30 - the float->Decimal proof | PASS |
+| 9 | Extra: create account with name "J0hn" | Blocked, letters only in names | "First and Last names are required (letters only)"; still only 2 records on file | PASS |
+| 10 | Extra: transaction on account 9999 | Account ID not found | "Account ID not found" | PASS |
+| 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero"; balance stayed 600.30 | PASS |
+| 12 | Extra: search "Doe" (lookup popup logic) | Account 1000 ranked first | Top match account 1000, score 80 (exact last name) | PASS |
+| 13 | Extra: search "1001" and "park" | Account 1001 on top | "1001" -> account 1001 (score 100); "park" -> account 1001 (score 70) | PASS |
+| 14 | Extra: search "zzz" and a blank query | Empty result lists, nothing crashes | Both queries returned empty lists | PASS |
+| 15 | Extra: Customer Status mode mapping (v1.2) | New User greys transactions + enables Create; Existing reverses | New User -> balance editable, Create on, transactions off; Existing -> exact inverse | PASS |
+| 16 | Extra: create account with NO middle name (v1.3) | Created with empty middle field; provided middles still letters-only | Account 1002 "Ann Lee" created; record `1002,Lee,Ann,,75.00`; search "Ann Lee" finds it; middle "X0" rejected | PASS |
+| 17 | Extra: "1e999" in the amount field (v1.3.1) | Clean rejection, balance unchanged, attempt logged | "Amount is too large to process"; balance stayed 600.30; log `1000,0.00,Invalid Transaction,600.30` | PASS |
+| 18 | Extra: "0.001" in the amount field (v1.3.1) | Clean rejection, balance unchanged, attempt logged | "Minimum amount is $0.01"; balance stayed 600.30; log `1000,0.00,Invalid Transaction,600.30` | PASS |
+
+### Data file state after the v1.3.1 run
+```
+accounts.txt:                       transactions.txt (last entries):
+1000,Doe,John,A,600.30              1002,75.00,Deposit,75.00,2026-09-18 18:32:05     (test 16)
+1001,j,park,h,2100.00               1000,0.00,Invalid Transaction,600.30,18:32:05   (test 17 "1e999")
+1002,Lee,Ann,,75.00                 1000,0.00,Invalid Transaction,600.30,18:32:05   (test 18 "0.001")
+```
+
+v1.3 change covered by that run: the middle name is now OPTIONAL (deliberate
 PDS section 8 deviation) - First and Last stay required, a provided middle
 must still be letters only, a blank middle stores an empty field in the
 5-field record (`1002,Lee,Ann,,75.00`), and full_name collapses blank parts
@@ -10,7 +57,7 @@ The nix-shell smoke test verified the path live: the GUI's inline creation
 with a blank middle wrote `1003,Case,Smoke,,50.00` and the mode system
 assertions all held.
 
-## v1.3 run - 2026-09-18 17:12 (latest, 18/18 passed)
+## v1.3 run - 2026-09-18 17:12 (archived, 18/18 passed)
 
 | Test Case | Input | Expected Result | Actual Result | Pass |
 |-----------|-------|-----------------|---------------|------|
@@ -154,8 +201,15 @@ transactions.txt:
   (per PDS section 9 pseudocode). Insufficient-funds errors are shown to the
   user but not logged (matches the PDS pseudocode).
 - The runner deletes and recreates accounts.txt / transactions.txt first so
-  expected account numbers (1000, 1001) are reproducible on every run this
-  also wipes any manually created accounts (the smoke test then adds 1002).
+  expected account numbers (1000, 1001) are reproducible on every run - this
+  also wipes any manually created accounts (the smoke test then creates the
+  next available account with its dynamic numbering).
+- v1.3.1's two new error messages ("Amount is too large to process",
+  "Minimum amount is $0.01") are not yet in PSD section 14's error table -
+  add them during the pending PSD update.
+- The v1.3.1 radio-startup fix (explicit initial refresh call) is verified
+  by code path; a visual/nix-shell smoke pass should confirm the first-paint
+  look of the default-selected Deposit toggle.
 - Manual flip from New User to Existing with no loaded account blanks the
   balance display (a draft initial deposit is not a real balance); names are
   kept so nothing is re-typed.

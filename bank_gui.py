@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - tkinter GUI module.
-Version: 1.3
+Version: 1.3.1
 
 Windows:
     Main window          - Customer Status radios (Existing User / New User,
@@ -28,18 +28,27 @@ hovered buttons keep readable light-on-dark text.
 v1.3: middle name is optional (deliberate PDS section 8 deviation) - the
 labels say "(optional)" and the rule itself lives in
 BankService.create_account, so every creation path gets it for free.
+v1.3.1 (logic-audit fixes): the transaction type radios get an explicit
+initial refresh_toggle_radiobutton_look() call (the trace only fires on
+writes AFTER registration, so the default-selected Deposit toggle used
+to render light-text-on-light-selectcolor on first paint); the history
+timestamp uses bank_store.TIMESTAMP_FORMAT and the type radios and
+their defaults are built from customer.TRANSACTION_TYPES instead of
+duplicated literals; amount validation edge cases ("1e999", sub-cent)
+are hardened in customer.py v1.3.1 so no input can raise out of a
+button callback.
 
 NOTABLE: tkinter is imported inside a try/except so this module can still be
 imported on machines without tkinter (lets the headless test runner reuse the
 pure form helpers below). The GUI itself only starts from main().
 """
 
-__version__ = "1.3"
+__version__ = "1.3.1"
 
 from datetime import datetime
 
-from bank_store import BankService
-from customer import ACCOUNT_TYPES, DEFAULT_ACCOUNT_TYPE
+from bank_store import BankService, TIMESTAMP_FORMAT
+from customer import ACCOUNT_TYPES, DEFAULT_ACCOUNT_TYPE, TRANSACTION_TYPES
 
 try:
     import tkinter as tk
@@ -114,7 +123,8 @@ def resolve_widget_states(user_mode):
 def format_history_line(timestamp_text, transaction_type, amount_text, succeeded, message):
     """PDS section 4 output row: (DATE)-TRANSACTIONTYPE-AMOUNT-COMPLETED||FAILED."""
     status_text = "COMPLETED" if succeeded else "FAILED"
-    displayed_amount = amount_text.strip() if amount_text.strip() else "0.00"
+    cleaned_amount_text = amount_text.strip()
+    displayed_amount = cleaned_amount_text if cleaned_amount_text else "0.00"
     return f"{timestamp_text}-{transaction_type}-{displayed_amount}-{status_text} | {message}"
 
 
@@ -431,7 +441,7 @@ class SimpleBankApp:
         self.last_name_var = tk.StringVar()
         self.account_number_var = tk.StringVar()
         self.current_balance_var = tk.StringVar()
-        self.transaction_type_var = tk.StringVar(value="Deposit")  # radio default
+        self.transaction_type_var = tk.StringVar(value=TRANSACTION_TYPES[0])  # radio default
         self.transaction_amount_var = tk.StringVar()  # the ONE amount field
         # NOTABLE: tracks which real account is loaded in the form - a draft
         # initial deposit typed in New User mode is NOT a real balance.
@@ -447,6 +457,13 @@ class SimpleBankApp:
             "write", lambda *_: refresh_toggle_radiobutton_look(
                 self.transaction_type_radios, self.transaction_type_var))
         self._on_user_mode_change()  # apply the default Existing User states
+        # NOTABLE (v1.3.1): the trace above only fires on writes AFTER this
+        # point, and transaction_type_var was born holding its default - so
+        # the default-selected Deposit toggle needs this explicit call or it
+        # renders light-text-on-light-selectcolor until the first click
+        # (the creation window does the same after building its radios).
+        refresh_toggle_radiobutton_look(self.transaction_type_radios,
+                                        self.transaction_type_var)
 
         self._append_history_line("SimpleBankOrderly ready. accounts.txt and transactions.txt verified.")
 
@@ -525,7 +542,7 @@ class SimpleBankApp:
         self.transaction_type_label = make_styled_label(self.transaction_frame, "Type:")
         self.transaction_type_label.grid(row=0, column=0, sticky="w")
         self.transaction_type_radios = []
-        for column_index, transaction_type in enumerate(("Deposit", "Withdrawal")):
+        for column_index, transaction_type in enumerate(TRANSACTION_TYPES):
             type_radio = make_toggle_radiobutton(self.transaction_frame, transaction_type,
                                                  self.transaction_type_var, transaction_type)
             type_radio.grid(row=0, column=1 + column_index, sticky="w", padx=(0, 8))
@@ -625,7 +642,7 @@ class SimpleBankApp:
             self.account_number_var.get(), self.transaction_type_var.get(),
             self.transaction_amount_var.get())
         attempted_amount_text = self.transaction_amount_var.get()
-        timestamp_text = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        timestamp_text = datetime.now().strftime(TIMESTAMP_FORMAT)
         self._append_history_line(format_history_line(
             timestamp_text, self.transaction_type_var.get(), attempted_amount_text,
             succeeded, result_message))
@@ -648,7 +665,7 @@ class SimpleBankApp:
         self.last_name_var.set("")
         self.account_number_var.set("")
         self.current_balance_var.set("")
-        self.transaction_type_var.set("Deposit")
+        self.transaction_type_var.set(TRANSACTION_TYPES[0])
         self._clear_transaction_inputs()
         self.loaded_account_number = None
         self.user_mode_var.set(EXISTING_USER_MODE)

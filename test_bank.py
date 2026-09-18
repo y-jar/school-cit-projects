@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Automated test runner for the PDS section 15 test plan.
-Version: 1.3
+Version: 1.3.1
 
 Replicates every PDS test case (1 through 7.5) against the headless logic
 layers (Customer, AccountStore, TransactionLog, BankService, and the pure
@@ -18,12 +18,23 @@ v1.3 change: middle name is optional (deliberate PDS section 8 deviation)
 empty-field record, the collapsed full_name, and search; a middle with
 digits is still rejected.
 
+v1.3.1 changes (logic-audit break-it cases):
+    - new test 17: "1e999" amount - v1.3 and earlier raised an uncaught
+      InvalidOperation (quantize past the 28-digit decimal context);
+      must now be a clean "too large" rejection, balance untouched, and
+      an Invalid Transaction log entry.
+    - new test 18: "0.001" amount - v1.3 and earlier let it parse then
+      mislabeled the rejection; must now be "Minimum amount is $0.01",
+      balance untouched, attempt logged.
+    - run timestamp uses bank_store.TIMESTAMP_FORMAT (was a second
+      hardcoded copy of the same literal).
+
 Run from the wk4 project folder:  python3 test_bank.py
 The runner resets accounts.txt and transactions.txt first so the account
 numbers in the expected results (1000, 1001) are reproducible.
 """
 
-__version__ = "1.3"
+__version__ = "1.3.1"
 
 import os
 import sys
@@ -33,7 +44,7 @@ from decimal import Decimal
 from bank_gui import (EXISTING_USER_MODE, FORM_FIELD_NAMES, NEW_USER_MODE,
                       clear_transaction_fields, new_blank_form,
                       reset_form_fields, resolve_widget_states)
-from bank_store import BankService
+from bank_store import BankService, TIMESTAMP_FORMAT
 from customer import ACCOUNT_FILE_NAME, LOG_FILE_NAME
 
 
@@ -263,6 +274,41 @@ def test_16_optional_middle_name(service):
                     f"middle 'X0' rejected: '{reject_message}'")
 
 
+# ------------------------- v1.3.1 audit break-it cases (validator hardening) -------------------------
+def test_17_huge_amount(service):
+    """Extra: '1e999' in the amount field -> clean rejection, not a crash.
+
+    NOTABLE: v1.3 and earlier raised an uncaught InvalidOperation here -
+    the value is finite and positive, but quantizing it blows past the
+    decimal context's 28-digit precision. customer.py v1.3.1 turns it
+    into a normal (False, message) rejection, and the failed attempt
+    must still land in the transaction log (PDS section 9 trail).
+    """
+    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "1e999")
+    passed = (not succeeded
+              and result_message == "Amount is too large to process"
+              and stored_balance(1000) == Decimal("600.30")
+              and last_log_entry().split(",")[2] == "Invalid Transaction")
+    return passed, (f"Rejected: '{result_message}'; balance stayed "
+                    f"{stored_balance(1000):.2f}; log -> {last_log_entry()}")
+
+
+def test_18_sub_cent_amount(service):
+    """Extra: '0.001' passes the positive check but rounds to $0.00.
+
+    NOTABLE: v1.3 and earlier let it through parsing and the Customer
+    layer then mislabeled the rejection "must be greater than zero"
+    without logging it. v1.3.1 rejects at the validator with "Minimum
+    amount is $0.01" and the attempt is logged.
+    """
+    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "0.001")
+    passed = (not succeeded
+              and result_message == "Minimum amount is $0.01"
+              and stored_balance(1000) == Decimal("600.30")
+              and last_log_entry().split(",")[2] == "Invalid Transaction")
+    return passed, f"Rejected: '{result_message}'; balance stayed {stored_balance(1000):.2f}"
+
+
 def main():
     """Fresh slate, run every case in PDS order, print the results table."""
     for data_file_path in (ACCOUNT_FILE_NAME, LOG_FILE_NAME):
@@ -309,9 +355,15 @@ def main():
         ("16", "Extra: create account with NO middle name (v1.3)",
          "Created with empty middle field; provided middles still letters-only",
          test_16_optional_middle_name),
+        ("17", "Extra: '1e999' in the amount field (v1.3.1)",
+         "Clean rejection - too large, balance unchanged, attempt logged",
+         test_17_huge_amount),
+        ("18", "Extra: '0.001' in the amount field (v1.3.1)",
+         "Clean rejection - minimum $0.01, balance unchanged, attempt logged",
+         test_18_sub_cent_amount),
     ]
 
-    run_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    run_timestamp = datetime.now().strftime(TIMESTAMP_FORMAT)
     print("=" * 72)
     print(f"SimpleBankOrderly automated test run (PDS section 15) - v{__version__}")
     print(f"Run: {run_timestamp} | Fresh slate: accounts.txt and transactions.txt reset")

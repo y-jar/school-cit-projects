@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Customer domain module.
-Version: 1.3
+Version: 1.3.1
 
 Holds the Customer class (the business logic for a single bank account,
 per the professor's requirement that business logic live apart from the
@@ -11,12 +11,22 @@ v1.1 change: all money is decimal.Decimal, never float - balances and
 amounts are quantized to MONEY_QUANTUM (two decimal places) so file
 records and arithmetic stay exact.
 
-v1.3 change: middle name is optional (deliberate PDS section 8 deviation)
-- full_name skips blank parts, and is_valid_optional_name accepts blank OR
-alphabetic input.
+v1.3.1 changes (logic-audit fixes):
+    - parse_positive_amount survives absurd input: values too large to
+      quantize within the decimal context's 28-digit precision ("1e999",
+      30+ digit numbers) are rejected with "Amount is too large to
+      process" instead of raising InvalidOperation out of the validator,
+      and sub-cent values that round to $0.00 are rejected up front with
+      "Minimum amount is $0.01" instead of being mislabeled by the
+      Customer layer as "must be greater than zero".
+    - Customer.deposit/withdraw guard their arithmetic against the same
+      quantize overflow, so no money math can ever raise out of the
+      domain layer.
+    - new TRANSACTION_TYPES constant: the one tuple the service layer's
+      type check and the GUI's radio row are both built from.
 """
 
-__version__ = "1.3"
+__version__ = "1.3.1"
 
 from decimal import Decimal, InvalidOperation
 
@@ -26,6 +36,11 @@ ACCOUNT_FILE_NAME = "accounts.txt"    # One record per line: number,lastname,fir
 LOG_FILE_NAME = "transactions.txt"    # Audit entries: number,amount,type,balance,timestamp
 DEFAULT_ACCOUNT_TYPE = "Checking"     # Only account type supported right now
 ACCOUNT_TYPES = (DEFAULT_ACCOUNT_TYPE,)  # Radio buttons are built from this tuple
+
+# NOTABLE (v1.3.1): the only transaction directions the app accepts - the
+# service layer's type check and the GUI's Deposit/Withdrawal radios are
+# both built from this tuple so the two can never drift apart.
+TRANSACTION_TYPES = ("Deposit", "Withdrawal")
 
 # NOTABLE: every money value in the app is a Decimal quantized to this -
 # the single source of truth for "two decimal places, always".
@@ -65,7 +80,13 @@ class Customer:
         Returns (success: bool, message: str) so callers can report results."""
         if amount <= 0:
             return False, "Amount must be greater than zero"
-        self.current_balance = (self.current_balance + as_money(amount)).quantize(MONEY_QUANTUM)
+        try:
+            new_balance = (self.current_balance + as_money(amount)).quantize(MONEY_QUANTUM)
+        except InvalidOperation:
+            # NOTABLE (v1.3.1): a sum past the decimal context's 28-digit
+            # limit would raise - reject instead of crashing the caller.
+            return False, "Amount is too large to process"
+        self.current_balance = new_balance
         return True, f"Deposit of ${amount:.2f} completed"
 
     def withdraw(self, amount):
@@ -75,7 +96,14 @@ class Customer:
             return False, "Amount must be greater than zero"
         if amount > self.current_balance:
             return False, "Insufficient funds available"
-        self.current_balance = (self.current_balance - as_money(amount)).quantize(MONEY_QUANTUM)
+        try:
+            new_balance = (self.current_balance - as_money(amount)).quantize(MONEY_QUANTUM)
+        except InvalidOperation:
+            # NOTABLE (v1.3.1): defensive twin of deposit's overflow guard -
+            # unreachable through the validated call path today, but the
+            # domain layer never trusts its inputs enough to raise.
+            return False, "Amount is too large to process"
+        self.current_balance = new_balance
         return True, f"Withdrawal of ${amount:.2f} completed"
 
 
@@ -111,4 +139,18 @@ def parse_positive_amount(amount_text):
         return None, "Please enter numeric values only"  # rejects "NaN" / "Infinity"
     if amount_value <= 0:
         return None, "Amount must be greater than zero"
-    return amount_value.quantize(MONEY_QUANTUM), None
+    try:
+        money_value = amount_value.quantize(MONEY_QUANTUM)
+    except InvalidOperation:
+        # NOTABLE (v1.3.1): "1e999" or a 30+ digit number is finite and
+        # positive, but quantizing it blows past the decimal context's
+        # 28-digit precision - reject instead of raising out of the
+        # validator into a GUI callback.
+        return None, "Amount is too large to process"
+    if money_value <= 0:
+        # NOTABLE (v1.3.1): sub-cent input ("0.001") passes the positive
+        # check but rounds to $0.00 - a silent no-op transaction. Reject
+        # it here with the real reason instead of letting the Customer
+        # layer mislabel it "must be greater than zero".
+        return None, "Minimum amount is $0.01"
+    return money_value, None

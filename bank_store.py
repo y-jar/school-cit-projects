@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - File persistence and service module.
-Version: 1.3
+Version: 1.3.1
 
 Three classes, layered so the GUI never touches file I/O directly:
     AccountStore   -> reads/writes accounts.txt (one record per line)
@@ -22,20 +22,25 @@ section 8 deviation) - first and last stay required, a provided middle
 must still be letters only, and the file record keeps its 5-field layout
 with an empty middlename field when blank.
 
+v1.3.1 change (logic-audit fix): the transaction type check uses the
+shared TRANSACTION_TYPES constant from customer.py - the GUI's radio row
+is built from the same tuple, so the accepted set lives in exactly one
+place.
+
 File layouts (PDS section 13):
     accounts.txt:     account_number,lastname,firstname,middlename,current_balance
     transactions.txt: account_number,amount,type,current_balance,timestamp
 """
 
-__version__ = "1.3"
+__version__ = "1.3.1"
 
 import os
 from datetime import datetime
 from decimal import Decimal
 
 from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, STARTING_ACCOUNT_NUMBER,
-                      Customer, DEFAULT_ACCOUNT_TYPE, as_money, is_valid_name,
-                      is_valid_optional_name, parse_positive_amount)
+                      TRANSACTION_TYPES, Customer, DEFAULT_ACCOUNT_TYPE, as_money,
+                      is_valid_name, is_valid_optional_name, parse_positive_amount)
 
 # NOTABLE: shared timestamp format - the log file and the GUI history line
 # both use it, and tests parse it back out of the files.
@@ -185,7 +190,7 @@ class BankService:
         customer = self.lookup_account(account_number)
         if customer is None:
             return False, "Account ID not found", None
-        if transaction_type not in ("Deposit", "Withdrawal"):
+        if transaction_type not in TRANSACTION_TYPES:
             return False, "Select Deposit or Withdrawal first", customer
 
         selected_amount_text = (amount_text or "").strip()
