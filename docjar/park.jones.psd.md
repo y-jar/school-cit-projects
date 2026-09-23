@@ -29,8 +29,7 @@ AccountID
 AccountBalance
 Transaction Type
 Ammout
-		
-		
+
 
 ________________________________________
 4. Outputs

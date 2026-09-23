@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - tkinter GUI module.
-Version: 1.3.1
+Version: 1.4.0
 
 Windows:
     Main window          - Customer Status radios (Existing User / New User,
@@ -38,23 +38,35 @@ duplicated literals; amount validation edge cases ("1e999", sub-cent)
 are hardened in customer.py v1.3.1 so no input can raise out of a
 button callback.
 
+v1.4.0 (testability pass): SimpleBankApp is now a PASSIVE VIEW over
+BankFormController (bank_controller.py). The StringVars are only a widget
+projection of controller.state - all button logic, the New/Existing mode
+rules, timestamping, and error decisions live in the controller and are
+unit-tested headless. The pure form helpers that used to live in this file
+(FORM_FIELD_NAMES, new_blank_form, clear_transaction_fields,
+reset_form_fields, resolve_widget_states, format_history_line) moved to
+bank_controller and are re-imported here for backwards compatibility.
+
 NOTABLE: tkinter is imported inside a try/except so this module can still be
 imported on machines without tkinter (lets the headless test runner reuse the
-pure form helpers below). The GUI itself only starts from main().
+pure form helpers re-exported below). The GUI itself only starts from main().
 """
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 
-from datetime import datetime
-
-from bank_store import BankService, TIMESTAMP_FORMAT
+from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
+                             NEW_USER_MODE, USER_MODES, BankFormController,
+                             clear_transaction_fields, format_history_line,
+                             new_blank_form, reset_form_fields,
+                             resolve_widget_states)
+from bank_store import BankService
 from customer import ACCOUNT_TYPES, DEFAULT_ACCOUNT_TYPE, TRANSACTION_TYPES
 
 try:
     import tkinter as tk
     from tkinter import messagebox, scrolledtext
     TKINTER_AVAILABLE = True
-except ImportError:  # headless machine: helpers below still work
+except ImportError:  # headless machine: helpers above still work
     TKINTER_AVAILABLE = False
 
 # ------------------------- Theme: dark cloud blue -------------------------
@@ -71,62 +83,12 @@ THEME = {
     "muted_field_bg": "#C7CCDE", # v1.2: disabled entry background
 }
 
-# ------------------------- User-mode constants (v1.2) -------------------------
-EXISTING_USER_MODE = "Existing User"
-NEW_USER_MODE = "New User"
-USER_MODES = (EXISTING_USER_MODE, NEW_USER_MODE)
-
-# ------------------------- Pure form helpers (headless-testable) -------------------------
-# NOTABLE: Clear and Reset are pure functions over a plain dict so the PDS
-# section 15 button tests can run without a display. v1.2 adds user_mode.
-
-FORM_FIELD_NAMES = ("user_mode", "first_name", "middle_name", "last_name",
-                    "account_number", "current_balance", "transaction_type",
-                    "transaction_amount")
-
-
-def new_blank_form():
-    """Blank form template used by the Reset button."""
-    return {field_name: "" for field_name in FORM_FIELD_NAMES}
-
-
-def clear_transaction_fields(form):
-    """Clear button: blank only the transaction amount field."""
-    updated_form = dict(form)
-    updated_form["transaction_amount"] = ""
-    return updated_form
-
-
-def reset_form_fields(form):
-    """Reset button: blank every field (including user mode), ready for a
-    new customer."""
-    return new_blank_form()
-
-
-def resolve_widget_states(user_mode):
-    """Pure mapping from the Customer Status radio to widget states (v1.2).
-
-    NOTABLE: headless-testable - the GUI's _on_user_mode_change only APPLIES
-    this dict, so every mode rule lives in one obvious place:
-        New User     -> balance editable, Create button on, transactions off
-        Existing User -> balance readonly display, Create button off,
-                         transactions on
-    """
-    is_new_user = user_mode == NEW_USER_MODE
-    return {
-        "balance_editable": is_new_user,
-        "create_button_enabled": is_new_user,
-        "transaction_section_enabled": not is_new_user,
-    }
-
-
-def format_history_line(timestamp_text, transaction_type, amount_text, succeeded, message):
-    """PDS section 4 output row: (DATE)-TRANSACTIONTYPE-AMOUNT-COMPLETED||FAILED."""
-    status_text = "COMPLETED" if succeeded else "FAILED"
-    cleaned_amount_text = amount_text.strip()
-    displayed_amount = cleaned_amount_text if cleaned_amount_text else "0.00"
-    return f"{timestamp_text}-{transaction_type}-{displayed_amount}-{status_text} | {message}"
-
+# ------------------------- Re-exported user-mode values and form helpers -------------------------
+# NOTABLE (v1.4.0): EXISTING_USER_MODE, NEW_USER_MODE, USER_MODES,
+# FORM_FIELD_NAMES and the pure form helpers now live in bank_controller and
+# are imported at the top of this file. They are intentionally NOT redefined
+# here - the import above is the re-export, so existing callers/tests that do
+# `from bank_gui import resolve_widget_states` keep working unchanged.
 
 # ------------------------- Themed widget factories (reusable across windows) -------------------------
 def make_styled_label(parent_window, label_text):
@@ -421,31 +383,35 @@ class AccountCreationWindow:
 
 
 class SimpleBankApp:
-    """Main window: everything except account creation lives here.
+    """Main window - a PASSIVE VIEW over BankFormController (v1.4.0).
 
-    v1.2: the Customer Status radios (Existing/New User) drive the form -
-    see resolve_widget_states for the rule set and _on_user_mode_change for
-    how they get applied.
+    This class no longer makes decisions. Button handlers read the widgets
+    into `controller.state`, call one controller intent method, push the
+    resulting state back into the widgets, and show the ViewUpdate message
+    if there is one. The mode rules, timestamping, and error branch all live
+    in the controller and are tested headless.
     """
 
-    def __init__(self, root_window, bank_service=None):
+    def __init__(self, root_window, bank_service=None, controller=None):
         self.bank_service = bank_service or BankService()
+        # NOTABLE (v1.4.0): a controller may be injected (tests/smoke runs);
+        # otherwise we build one over the same service.
+        self.controller = controller or BankFormController(self.bank_service)
         self.root_window = root_window
         self.root_window.title("SimpleBankOrderly - Main Window")
         self.root_window.configure(bg=THEME["base"])
         self.root_window.minsize(width=560, height=560)
 
-        self.user_mode_var = tk.StringVar(value=EXISTING_USER_MODE)
+        # StringVars are now just a projection of controller.state - they
+        # exist so tkinter widgets have something to bind to.
+        self.user_mode_var = tk.StringVar(value=self.controller.state.user_mode)
         self.first_name_var = tk.StringVar()
         self.middle_name_var = tk.StringVar()
         self.last_name_var = tk.StringVar()
         self.account_number_var = tk.StringVar()
         self.current_balance_var = tk.StringVar()
-        self.transaction_type_var = tk.StringVar(value=TRANSACTION_TYPES[0])  # radio default
+        self.transaction_type_var = tk.StringVar(value=self.controller.state.transaction_type)
         self.transaction_amount_var = tk.StringVar()  # the ONE amount field
-        # NOTABLE: tracks which real account is loaded in the form - a draft
-        # initial deposit typed in New User mode is NOT a real balance.
-        self.loaded_account_number = None
 
         self._build_side_menu()
         self._build_main_area()
@@ -584,39 +550,39 @@ class SimpleBankApp:
                              on_account_selected=self._load_customer)
 
     def _on_create_inline_account(self):
-        """New User mode: build the account from the form, KEEP the typed
-        data, and flip to Existing User so transactions unlock (v1.2)."""
-        new_customer, result_message = self.bank_service.create_account(
-            self.first_name_var.get(), self.middle_name_var.get(),
-            self.last_name_var.get(), self.current_balance_var.get())
-        if new_customer is None:
-            messagebox.showerror("Account Creation Failed", result_message,
+        """New User mode: delegate to the controller, then show its result."""
+        self._read_form_into_state()
+        update = self.controller.create_inline_account()
+        self._write_state_into_form()
+        if update.error:
+            messagebox.showerror("Account Creation Failed", update.error,
                                  parent=self.root_window)
-            return  # stay in New User mode; fields kept so the user can fix them
-        self.loaded_account_number = new_customer.account_number
-        self.account_number_var.set(str(new_customer.account_number))
-        self.current_balance_var.set(f"{new_customer.current_balance:.2f}")
-        # Auto-switch: the trace runs _on_user_mode_change, which ungreys the
-        # transaction section and turns the balance back into a display.
-        self.user_mode_var.set(EXISTING_USER_MODE)
-        messagebox.showinfo("Account Created", result_message, parent=self.root_window)
+        elif update.info:
+            messagebox.showinfo("Account Created", update.info, parent=self.root_window)
 
     def _on_user_mode_change(self):
-        """Apply resolve_widget_states to the form whenever the mode radio
-        changes (clicks AND programmatic flips both land here)."""
-        widget_states = resolve_widget_states(self.user_mode_var.get())
+        """Customer Status changed (click or programmatic flip): let the
+        controller apply its rule, then re-render the widgets from state.
+
+        NOTABLE: this does NOT call _write_state_into_form - that method sets
+        user_mode_var, which would re-fire this very trace and recurse. The
+        only state field set_user_mode can change is current_balance, so it is
+        the only one refreshed here.
+        """
+        self.controller.set_user_mode(self.user_mode_var.get())
+        self.current_balance_var.set(self.controller.state.current_balance)
+        self._apply_widget_states()
         refresh_toggle_radiobutton_look(self.user_mode_radios, self.user_mode_var)
 
+    def _apply_widget_states(self):
+        """Render the controller's pure mode rules onto the widgets."""
+        widget_states = self.controller.widget_states()
         if widget_states["balance_editable"]:
             self.balance_label.configure(text="Initial Deposit ($):")
             self.balance_entry.configure(state="normal")
         else:
             self.balance_label.configure(text="Current Balance ($):")
             self.balance_entry.configure(state="readonly")
-            if self.loaded_account_number is None:
-                # a draft initial deposit is not a real balance - blank it
-                self.current_balance_var.set("")
-
         set_button_enabled(self.create_account_button,
                            widget_states["create_button_enabled"])
         self._set_transaction_section_enabled(
@@ -637,38 +603,28 @@ class SimpleBankApp:
         self.amount_label.configure(fg=caption_color)
 
     def _on_update(self):
-        """Update button: one deposit OR one withdrawal, then auto-clear the amount."""
-        succeeded, result_message, customer = self.bank_service.process_transaction(
-            self.account_number_var.get(), self.transaction_type_var.get(),
-            self.transaction_amount_var.get())
-        attempted_amount_text = self.transaction_amount_var.get()
-        timestamp_text = datetime.now().strftime(TIMESTAMP_FORMAT)
-        self._append_history_line(format_history_line(
-            timestamp_text, self.transaction_type_var.get(), attempted_amount_text,
-            succeeded, result_message))
-        if succeeded:
-            self.current_balance_var.set(f"{customer.current_balance:.2f}")
-        else:
-            messagebox.showerror("Transaction Failed", result_message, parent=self.root_window)
-        # PDS section 9: the amount is cleared after every transaction attempt
-        self._clear_transaction_inputs()
+        """Update button: run the controller's transaction intent, then render."""
+        self._read_form_into_state()
+        update = self.controller.update_transaction()
+        self._write_state_into_form()
+        if update.history_line:
+            self._append_history_line(update.history_line)
+        if update.info:
+            messagebox.showinfo("Transaction", update.info, parent=self.root_window)
+        if update.error:
+            messagebox.showerror("Transaction Failed", update.error,
+                                 parent=self.root_window)
 
     def _on_clear(self):
         """Clear button: the amount field only."""
-        self._clear_transaction_inputs()
+        self.controller.clear_amount()
+        self._write_state_into_form()
 
     def _on_reset(self):
         """Reset button: every box cleared for the next customer, back to
         Existing User mode (v1.2)."""
-        self.first_name_var.set("")
-        self.middle_name_var.set("")
-        self.last_name_var.set("")
-        self.account_number_var.set("")
-        self.current_balance_var.set("")
-        self.transaction_type_var.set(TRANSACTION_TYPES[0])
-        self._clear_transaction_inputs()
-        self.loaded_account_number = None
-        self.user_mode_var.set(EXISTING_USER_MODE)
+        self.controller.reset()
+        self._write_state_into_form()
 
     def _on_show_history(self):
         """Side menu history: opens the Account ID prompt popup."""
@@ -677,22 +633,41 @@ class SimpleBankApp:
     def _on_exit(self):
         self.root_window.destroy()  # every change is already saved to file
 
-    # ------------------------- Internal helpers -------------------------
-    def _clear_transaction_inputs(self):
-        self.transaction_amount_var.set("")
+    # ------------------------- View <-> state sync (v1.4.0) -------------------------
+    # NOTABLE: these two methods are the ONLY place the view touches the
+    # controller's state, so the widget/state mapping is auditable in one spot.
+    def _read_form_into_state(self):
+        """Copy the widgets into controller.state before an intent call."""
+        state = self.controller.state
+        state.user_mode = self.user_mode_var.get()
+        state.first_name = self.first_name_var.get()
+        state.middle_name = self.middle_name_var.get()
+        state.last_name = self.last_name_var.get()
+        state.account_number = self.account_number_var.get()
+        state.current_balance = self.current_balance_var.get()
+        state.transaction_type = self.transaction_type_var.get()
+        state.transaction_amount = self.transaction_amount_var.get()
+
+    def _write_state_into_form(self):
+        """Project controller.state back onto the widgets.
+
+        NOTABLE: user_mode is set LAST - its trace re-applies the mode rules
+        once every other field is already in place.
+        """
+        state = self.controller.state
+        self.first_name_var.set(state.first_name)
+        self.middle_name_var.set(state.middle_name)
+        self.last_name_var.set(state.last_name)
+        self.account_number_var.set(state.account_number)
+        self.current_balance_var.set(state.current_balance)
+        self.transaction_type_var.set(state.transaction_type)
+        self.transaction_amount_var.set(state.transaction_amount)
+        self.user_mode_var.set(state.user_mode)
 
     def _load_customer(self, customer):
-        """Fill the form after a lookup search or any account creation.
-        v1.2: loading a real account always lands the form in Existing User
-        mode with the balance shown as a readonly display."""
-        self.first_name_var.set(customer.first_name)
-        self.middle_name_var.set(customer.middle_name)
-        self.last_name_var.set(customer.last_name)
-        self.account_number_var.set(str(customer.account_number))
-        self.current_balance_var.set(f"{customer.current_balance:.2f}")
-        self.loaded_account_number = customer.account_number
-        if self.user_mode_var.get() != EXISTING_USER_MODE:
-            self.user_mode_var.set(EXISTING_USER_MODE)
+        """Fill the form after a lookup search or any account creation."""
+        self.controller.load_customer(customer)
+        self._write_state_into_form()
 
     def _append_history_line(self, display_line):
         self.history_text.configure(state="normal")

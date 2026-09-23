@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - File persistence and service module.
-Version: 1.3.1
+Version: 1.4.0
 
 Three classes, layered so the GUI never touches file I/O directly:
     AccountStore   -> reads/writes accounts.txt (one record per line)
@@ -27,19 +27,31 @@ shared TRANSACTION_TYPES constant from customer.py - the GUI's radio row
 is built from the same tuple, so the accepted set lives in exactly one
 place.
 
+v1.4.0 changes (test-driven design - whole-project testability pass):
+    - the clock is now an INJECTED dependency (TransactionLog and
+      BankService both take `clock=datetime.now`), so timestamps in
+      transactions.txt are deterministic under test instead of hidden
+      calls to datetime.now() deep in append_entry.
+    - create_account and process_transaction enforce
+      MAX_TRANSACTION_AMOUNT and append the CTR note from
+      customer.describe_reporting() when an amount hits $10,000.
+    - constructors no longer touch the working directory when a test
+      supplies its own AccountStore/TransactionLog (tmp_path fixtures).
+
 File layouts (PDS section 13):
     accounts.txt:     account_number,lastname,firstname,middlename,current_balance
     transactions.txt: account_number,amount,type,current_balance,timestamp
 """
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 
 import os
 from datetime import datetime
 from decimal import Decimal
 
-from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, STARTING_ACCOUNT_NUMBER,
-                      TRANSACTION_TYPES, Customer, DEFAULT_ACCOUNT_TYPE, as_money,
+from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, MAX_TRANSACTION_AMOUNT,
+                      STARTING_ACCOUNT_NUMBER, TRANSACTION_TYPES, Customer,
+                      DEFAULT_ACCOUNT_TYPE, as_money, describe_reporting,
                       is_valid_name, is_valid_optional_name, parse_positive_amount)
 
 # NOTABLE: shared timestamp format - the log file and the GUI history line
@@ -119,8 +131,11 @@ class AccountStore:
 class TransactionLog:
     """Appends and reads audit entries in transactions.txt."""
 
-    def __init__(self, log_file_path=LOG_FILE_NAME):
+    # NOTABLE (v1.4.0): `clock` is injected (defaults to datetime.now) so
+    # tests can freeze time and assert the exact timestamp written to file.
+    def __init__(self, log_file_path=LOG_FILE_NAME, clock=datetime.now):
         self.log_file_path = log_file_path
+        self.clock = clock
 
     def ensure_file_exists(self):
         """Startup behavior (PDS section 12): create the file when missing."""
@@ -129,7 +144,7 @@ class TransactionLog:
 
     def append_entry(self, account_number, amount, transaction_type, current_balance):
         """Append one entry: account_number,amount,type,current_balance,timestamp."""
-        timestamp_text = datetime.now().strftime(TIMESTAMP_FORMAT)
+        timestamp_text = self.clock().strftime(TIMESTAMP_FORMAT)
         log_entry = (f"{account_number},{as_money(amount):.2f},"
                      f"{transaction_type},{as_money(current_balance):.2f},"
                      f"{timestamp_text}\n")
@@ -150,9 +165,14 @@ class BankService:
     """Orchestration layer the GUI talks to. Encodes PDS sections 8 and 9
     so the GUI stays free of business rules."""
 
-    def __init__(self, account_store=None, transaction_log=None):
+    # NOTABLE (v1.4.0): the injected clock flows into the default
+    # TransactionLog so a test that passes only a clock still gets
+    # deterministic log timestamps. A caller-supplied transaction_log
+    # wins, so fully-wired tests can pass both.
+    def __init__(self, account_store=None, transaction_log=None,
+                 clock=datetime.now):
         self.account_store = account_store or AccountStore()
-        self.transaction_log = transaction_log or TransactionLog()
+        self.transaction_log = transaction_log or TransactionLog(clock=clock)
         self.startup()
 
     def startup(self):
@@ -170,7 +190,10 @@ class BankService:
             return None, "First and Last names are required (letters only)"
         if not is_valid_optional_name(middle_name):
             return None, "Middle name is optional but must be letters only"
-        initial_deposit, error_message = parse_positive_amount(initial_deposit_text)
+        # v1.4.0: the initial deposit obeys the same single-amount ceiling
+        # as any later transaction.
+        initial_deposit, error_message = parse_positive_amount(
+            initial_deposit_text, maximum=MAX_TRANSACTION_AMOUNT)
         if error_message:
             return None, error_message
         new_account_number = self.account_store.next_account_number()
@@ -181,7 +204,9 @@ class BankService:
         # The initial deposit is also the account's first logged transaction.
         self.transaction_log.append_entry(new_account_number, initial_deposit,
                                           "Deposit", initial_deposit)
-        return new_customer, f"Account {new_account_number} created for {new_customer.full_name}"
+        created_message = (f"Account {new_account_number} created for "
+                           f"{new_customer.full_name}")
+        return new_customer, created_message + describe_reporting(initial_deposit)
 
     def process_transaction(self, account_number, transaction_type, amount_text):
         """Apply ONE deposit or withdrawal from a single amount field
@@ -198,7 +223,10 @@ class BankService:
             self._log_invalid_attempt(customer)
             return False, "Enter an amount before updating", customer
 
-        transaction_amount, error_message = parse_positive_amount(selected_amount_text)
+        # v1.4.0: same ceiling as account creation - an over-limit amount is
+        # a validation failure, so it follows the invalid-attempt path.
+        transaction_amount, error_message = parse_positive_amount(
+            selected_amount_text, maximum=MAX_TRANSACTION_AMOUNT)
         if error_message:
             self._log_invalid_attempt(customer)
             return False, error_message, customer
@@ -214,6 +242,8 @@ class BankService:
             self.transaction_log.append_entry(customer.account_number,
                                               transaction_amount, transaction_type,
                                               customer.current_balance)
+            # v1.4.0: a $10,000 transaction triggers the CTR reporting note.
+            message += describe_reporting(transaction_amount)
         return succeeded, message, customer
 
     def lookup_account(self, account_number):

@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Customer domain module.
-Version: 1.3.1
+Version: 1.4.0
 
 Holds the Customer class (the business logic for a single bank account,
 per the professor's requirement that business logic live apart from the
@@ -24,9 +24,19 @@ v1.3.1 changes (logic-audit fixes):
       domain layer.
     - new TRANSACTION_TYPES constant: the one tuple the service layer's
       type check and the GUI's radio row are both built from.
+
+v1.4.0 changes (input limits - PDS section 5 + professor's $10k note):
+    - MAX_TRANSACTION_AMOUNT caps any single deposit/withdrawal/initial
+      deposit; parse_positive_amount accepts an optional `maximum` so the
+      same validator enforces it everywhere.
+    - REPORTING_THRESHOLD ($10,000.00): a transaction at or above this
+      amount is flagged as requiring a Currency Transaction Report (CTR).
+      is_reportable() is the single pure predicate both layers share.
+    - format_money() is the one place money is rendered for humans, so
+      error messages and the CTR note read identically across the app.
 """
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 
 from decimal import Decimal, InvalidOperation
 
@@ -46,10 +56,44 @@ TRANSACTION_TYPES = ("Deposit", "Withdrawal")
 # the single source of truth for "two decimal places, always".
 MONEY_QUANTUM = Decimal("0.01")
 
+# ------------------------- Input limits (v1.4.0) -------------------------
+# NOTABLE (v1.4.0): the largest single amount the app will accept. This is
+# the "reasonable input limit" from the assignment - no single deposit or
+# withdrawal may exceed it, so a typo like 100000 cannot silently move a
+# life-changing sum through the file layer.
+MAX_TRANSACTION_AMOUNT = Decimal("10000.00")
+
+# NOTABLE (v1.4.0): at or above this amount a Currency Transaction Report
+# (CTR) is required. The value matches MAX_TRANSACTION_AMOUNT on purpose:
+# a single transaction may be at most $10,000, and hitting that ceiling is
+# exactly the event that must be reported.
+REPORTING_THRESHOLD = Decimal("10000.00")
+
+# NOTABLE (v1.4.0): the exact note appended to any result that needs a CTR.
+# It is a constant, not a literal, so the service, the controller, and the
+# tests all agree on the one string that means "reporting process required".
+CTR_NOTE = " | Currency Transaction Report (CTR) required"
+
 
 def as_money(value):
     """Coerce str/int/Decimal into a 2-place Decimal (never float math)."""
     return Decimal(str(value)).quantize(MONEY_QUANTUM)
+
+
+def format_money(value):
+    """Render a money value as e.g. $10,000.00 - the one human format used
+    in every error message and the CTR note."""
+    return f"${as_money(value):,.2f}"
+
+
+def exceeds_transaction_limit(amount):
+    """True when a single amount is over MAX_TRANSACTION_AMOUNT."""
+    return as_money(amount) > MAX_TRANSACTION_AMOUNT
+
+
+def is_reportable(amount):
+    """True when an amount requires a Currency Transaction Report (CTR)."""
+    return as_money(amount) >= REPORTING_THRESHOLD
 
 
 class Customer:
@@ -120,12 +164,14 @@ def is_valid_optional_name(name_text):
     return not cleaned_name or cleaned_name.isalpha()
 
 
-def parse_positive_amount(amount_text):
+def parse_positive_amount(amount_text, maximum=None):
     """Convert text into a positive Decimal money value.
 
     NOTABLE: single validator reused by initial deposits, deposits, and
     withdrawals so every numeric field obeys the same rules. Decimal
     parsing also rejects NaN/Infinity strings that float() would accept.
+    v1.4.0: pass `maximum` (a Decimal) to also enforce the single-amount
+    ceiling; the caller supplies the rule, the validator enforces it.
     Returns (value, None) on success or (None, error_message) on failure.
     """
     cleaned_text = str(amount_text).strip()
@@ -153,4 +199,22 @@ def parse_positive_amount(amount_text):
         # it here with the real reason instead of letting the Customer
         # layer mislabel it "must be greater than zero".
         return None, "Minimum amount is $0.01"
+    if maximum is not None and money_value > maximum:
+        # NOTABLE (v1.4.0): the single-amount ceiling - checked after
+        # quantization so a value that rounds up to the limit is judged
+        # on what will actually be stored.
+        return None, (f"Amount exceeds the maximum transaction limit of "
+                      f"{format_money(maximum)}")
     return money_value, None
+
+
+# ------------------------- Convenience aliases (v1.4.0) -------------------------
+def describe_reporting(amount):
+    """Human note appended to a result when an amount needs a CTR, else "".
+
+    NOTABLE: the service layer and its tests share this exact string, so the
+    "$10,000 triggers a reporting process" rule lives in one place.
+    """
+    if is_reportable(amount):
+        return CTR_NOTE
+    return ""

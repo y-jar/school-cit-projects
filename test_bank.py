@@ -1,392 +1,550 @@
 """
-SimpleBankOrderly - Automated test runner for the PDS section 15 test plan.
-Version: 1.3.1
+SimpleBankOrderly - pytest suite (PDS section 15 + edge cases).
+Version: 1.4.0
 
-Replicates every PDS test case (1 through 7.5) against the headless logic
-layers (Customer, AccountStore, TransactionLog, BankService, and the pure
-form helpers in bank_gui), plus extra "try to break it" cases the professor
-asked for. GUI cosmetics are not coverable here - see results.md notes.
+v1.4.0 rewrote the old hand-rolled runner as a real pytest suite:
 
-v1.2 changes:
-    - FORM_FIELD_NAMES gains user_mode (reset test covers it automatically)
-    - new test 15 checks resolve_widget_states: the pure rule set behind the
-      Existing User / New Customer Status radios (New User greys the
-      transaction section and unlocks inline creation; Existing reverses).
+    run with:   pytest test_bank.py -v
+    or:         python3 test_bank.py        (calls pytest.main on itself)
 
-v1.3 change: middle name is optional (deliberate PDS section 8 deviation)
-- new test 16 creates an account with a blank middle and confirms the
-empty-field record, the collapsed full_name, and search; a middle with
-digits is still rejected.
+Testability changes this suite demonstrates:
+    - every test is isolated: a `bank` fixture builds AccountStore and
+      TransactionLog over pytest's tmp_path, so no test touches the repo's
+      accounts.txt / transactions.txt and no state leaks between tests.
+    - time is frozen with FakeClock, so the timestamp written to the log is
+      asserted exactly instead of being "whatever the wall clock says".
+    - the GUI button logic is exercised through BankFormController with no
+      tkinter and no display.
+    - one optional smoke test builds the real window and SKIPS when there is
+      no display (so the suite is green on a headless box).
 
-v1.3.1 changes (logic-audit break-it cases):
-    - new test 17: "1e999" amount - v1.3 and earlier raised an uncaught
-      InvalidOperation (quantize past the 28-digit decimal context);
-      must now be a clean "too large" rejection, balance untouched, and
-      an Invalid Transaction log entry.
-    - new test 18: "0.001" amount - v1.3 and earlier let it parse then
-      mislabeled the rejection; must now be "Minimum amount is $0.01",
-      balance untouched, attempt logged.
-    - run timestamp uses bank_store.TIMESTAMP_FORMAT (was a second
-      hardcoded copy of the same literal).
-
-Run from the wk4 project folder:  python3 test_bank.py
-The runner resets accounts.txt and transactions.txt first so the account
-numbers in the expected results (1000, 1001) are reproducible.
+PDS test numbers 1-7.5 are kept in the test names. Tests 8+ are the extra
+"try to break it" / edge cases the professor asked us to call out.
 """
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 
-import os
-import sys
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from bank_gui import (EXISTING_USER_MODE, FORM_FIELD_NAMES, NEW_USER_MODE,
-                      clear_transaction_fields, new_blank_form,
-                      reset_form_fields, resolve_widget_states)
-from bank_store import BankService, TIMESTAMP_FORMAT
-from customer import ACCOUNT_FILE_NAME, LOG_FILE_NAME
+import pytest
+
+from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
+                             NEW_USER_MODE, BankFormController,
+                             clear_transaction_fields, format_history_line,
+                             new_blank_form, reset_form_fields,
+                             resolve_widget_states)
+from bank_store import AccountStore, BankService, TransactionLog
+from customer import CTR_NOTE, parse_positive_amount
+
+# ------------------------- Test doubles / fixtures -------------------------
+# NOTABLE: a frozen clock makes every timestamp assertion exact and removes
+# the last hidden datetime.now() dependency from the test path.
+FIXED_TIME = datetime(2026, 1, 2, 3, 4, 5)
 
 
+class FakeClock:
+    """Deterministic stand-in for datetime.now (callable, like the real one)."""
+
+    def __init__(self, fixed_time=FIXED_TIME):
+        self.fixed_time = fixed_time
+
+    def __call__(self):
+        return self.fixed_time
+
+
+@dataclass
+class BankHarness:
+    """Everything a test needs to inspect one isolated bank."""
+
+    service: BankService
+    account_file: object
+    log_file: object
+    clock: FakeClock
+
+
+@pytest.fixture
+def bank(tmp_path):
+    """Fresh, isolated BankService writing to tmp_path with a frozen clock."""
+    clock = FakeClock()
+    account_file = tmp_path / "accounts.txt"
+    log_file = tmp_path / "transactions.txt"
+    service = BankService(AccountStore(account_file),
+                          TransactionLog(log_file, clock=clock))
+    return BankHarness(service, account_file, log_file, clock)
+
+
+@pytest.fixture
+def john(bank):
+    """PDS baseline: account 1000 for John A Doe with a $500.00 balance."""
+    bank.service.create_account("John", "A", "Doe", "500")
+    return bank
+
+
+@pytest.fixture
+def seeded(john):
+    """PDS baseline plus account 1001 for park h j with $100.00."""
+    john.service.create_account("park", "h", "j", "100")
+    return john
+
+
+@pytest.fixture
+def controller(bank):
+    """Headless controller over the fresh bank and the same frozen clock."""
+    return BankFormController(bank.service, clock=bank.clock)
+
+
+@pytest.fixture
+def john_controller(john):
+    """Headless controller with account 1000 really loaded into the form."""
+    form = BankFormController(john.service, clock=john.clock)
+    form.load_customer(john.service.lookup_account(1000))
+    return form
+
+
+# ------------------------- File inspection helpers -------------------------
 def read_file_lines(file_path):
     """Non-blank lines of a data file, newline-stripped."""
     with open(file_path, "r", encoding="utf-8") as data_file:
         return [line.rstrip("\n") for line in data_file if line.strip()]
 
 
-def stored_balance(account_number):
+def stored_balance(harness, account_number):
     """Current balance for an account as written in accounts.txt (Decimal)."""
-    for record_line in read_file_lines(ACCOUNT_FILE_NAME):
+    for record_line in read_file_lines(harness.account_file):
         record_fields = record_line.split(",")
         if record_fields[0] == str(account_number):
             return Decimal(record_fields[4])
     return None
 
 
-def last_log_entry():
+def last_log_entry(harness):
     """Most recent transactions.txt entry, or empty string."""
-    log_lines = read_file_lines(LOG_FILE_NAME)
+    log_lines = read_file_lines(harness.log_file)
     return log_lines[-1] if log_lines else ""
 
 
-# ------------------------- PDS section 15 test cases -------------------------
-def test_1_create_account_john(service):
+# =========================================================================
+# PDS section 15 test cases
+# =========================================================================
+def test_1_create_account_john(bank):
     """Test 1: Create account (John, A, Doe, +$500) -> ID 1000 on file."""
-    new_customer, result_message = service.create_account("John", "A", "Doe", "500")
-    account_records = read_file_lines(ACCOUNT_FILE_NAME)
-    passed = (new_customer is not None
-              and new_customer.account_number == 1000
-              and account_records == ["1000,Doe,John,A,500.00"])
-    return passed, f"{result_message}; accounts.txt -> {account_records}"
+    new_customer, _message = bank.service.create_account("John", "A", "Doe", "500")
+    assert new_customer is not None
+    assert new_customer.account_number == 1000
+    assert read_file_lines(bank.account_file) == ["1000,Doe,John,A,500.00"]
 
 
-def test_2_nonnumeric_deposit(service):
+def test_2_nonnumeric_deposit(john):
     """Test 2: 'abc' in the amount field -> error + transaction blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "abc")
-    passed = (not succeeded and "numeric" in result_message.lower()
-              and stored_balance(1000) == Decimal("500.00"))
-    return passed, (f"Rejected: '{result_message}'; balance stayed "
-                    f"{stored_balance(1000):.2f}; log -> {last_log_entry()}")
+    succeeded, message, _ = john.service.process_transaction(1000, "Deposit", "abc")
+    assert succeeded is False
+    assert "numeric" in message.lower()
+    assert stored_balance(john, 1000) == Decimal("500.00")
 
 
-def test_3_negative_withdrawal(service):
+def test_3_negative_withdrawal(john):
     """Test 3: -$50 withdrawal -> error + transaction blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "-50")
-    passed = (not succeeded and "greater than zero" in result_message.lower()
-              and stored_balance(1000) == Decimal("500.00"))
-    return passed, (f"Rejected: '{result_message}'; balance stayed "
-                    f"{stored_balance(1000):.2f}")
+    succeeded, message, _ = john.service.process_transaction(1000, "Withdrawal", "-50")
+    assert succeeded is False
+    assert "greater than zero" in message.lower()
+    assert stored_balance(john, 1000) == Decimal("500.00")
 
 
-def test_4_deposit_100(service):
+def test_4_deposit_100(john):
     """Test 4: Deposit $100 into account 1000 -> balance rises to $600."""
-    succeeded, result_message, updated_customer = service.process_transaction(
+    succeeded, _message, updated_customer = john.service.process_transaction(
         1000, "Deposit", "100")
-    passed = (succeeded and updated_customer.current_balance == Decimal("600.00")
-              and stored_balance(1000) == Decimal("600.00")
-              and last_log_entry().split(",")[:4] == ["1000", "100.00", "Deposit", "600.00"])
-    return passed, (f"{result_message}; file balance {stored_balance(1000):.2f}; "
-                    f"log -> {last_log_entry()}")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("600.00")
+    assert stored_balance(john, 1000) == Decimal("600.00")
+    assert last_log_entry(john).split(",")[:4] == ["1000", "100.00", "Deposit", "600.00"]
 
 
-def test_5_overdraft(service):
+def test_5_overdraft(john):
     """Test 5: Withdraw $1000 from account 1000 (balance $600) -> blocked."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Withdrawal", "1000")
-    passed = (not succeeded and "insufficient" in result_message.lower()
-              and stored_balance(1000) == Decimal("600.00"))
-    return passed, f"Rejected: '{result_message}'; balance stayed {stored_balance(1000):.2f}"
+    john.service.process_transaction(1000, "Deposit", "100")  # bring to 600
+    succeeded, message, _ = john.service.process_transaction(1000, "Withdrawal", "1000")
+    assert succeeded is False
+    assert "insufficient" in message.lower()
+    assert stored_balance(john, 1000) == Decimal("600.00")
 
 
 def test_6_clear_button():
-    """Test 6: Clear button with '50' in the amount field -> amount field blank."""
-    filled_form = dict(new_blank_form(),
-                       first_name="John", account_number="1000", transaction_amount="50")
-    cleared_form = clear_transaction_fields(filled_form)
-    passed = (cleared_form["transaction_amount"] == ""
-              and cleared_form["first_name"] == "John")  # Clear leaves other fields alone
-    return passed, f"transaction_amount after Clear -> '{cleared_form['transaction_amount']}'"
+    """Test 6: Clear button with '50' in the amount -> amount field blank."""
+    form = new_blank_form()
+    form.first_name = "John"
+    form.account_number = "1000"
+    form.transaction_amount = "50"
+    cleared_form = clear_transaction_fields(form)
+    assert cleared_form.transaction_amount == ""
+    assert cleared_form.first_name == "John"  # Clear leaves other fields alone
 
 
-def test_6_5_create_account_park(service):
+def test_6_5_create_account_park(seeded):
     """Test 6.5: Create account (park, h, j, +$100) -> created with $100."""
-    new_customer, result_message = service.create_account("park", "h", "j", "100")
-    account_records = read_file_lines(ACCOUNT_FILE_NAME)
-    passed = (new_customer is not None
-              and new_customer.account_number == 1001
-              and new_customer.current_balance == Decimal("100.00")
-              and account_records[-1] == "1001,j,park,h,100.00")
-    return passed, f"{result_message}; last record -> {account_records[-1]}"
+    account_records = read_file_lines(seeded.account_file)
+    assert account_records[-1] == "1001,j,park,h,100.00"
+    assert stored_balance(seeded, 1001) == Decimal("100.00")
 
 
 def test_7_reset_button():
     """Test 7: Reset button -> every form field blank for the next customer."""
-    filled_form = {"user_mode": "New User",
-                   "first_name": "park", "middle_name": "h", "last_name": "j",
-                   "account_number": "1001", "current_balance": "100.00",
-                   "transaction_type": "Deposit", "transaction_amount": "2000"}
-    reset_form = reset_form_fields(filled_form)
-    passed = all(reset_form[field_name] == "" for field_name in FORM_FIELD_NAMES)
-    return passed, f"fields after Reset -> {reset_form}"
+    form = new_blank_form()
+    form.user_mode = NEW_USER_MODE
+    form.first_name = "park"
+    form.middle_name = "h"
+    form.last_name = "j"
+    form.account_number = "1001"
+    form.current_balance = "100.00"
+    form.transaction_type = "Deposit"
+    form.transaction_amount = "2000"
+    reset_form = reset_form_fields(form)
+    assert all(getattr(reset_form, field_name) == "" for field_name in FORM_FIELD_NAMES)
+    assert reset_form.loaded_account_number is None
+    # the two radios return to their defaults, not to a blank state
+    assert reset_form.user_mode == EXISTING_USER_MODE
+    assert reset_form.transaction_type == "Deposit"
 
 
-def test_7_5_deposit_after_reset(service):
-    """Test 7.5: After reset, deposit $2000 into account 1001 -> processes normally."""
-    succeeded, result_message, updated_customer = service.process_transaction(
+def test_7_5_deposit_after_reset(seeded):
+    """Test 7.5: After reset, deposit $2000 into account 1001 -> processes."""
+    succeeded, _message, updated_customer = seeded.service.process_transaction(
         1001, "Deposit", "2000")
-    passed = (succeeded and updated_customer.current_balance == Decimal("2100.00")
-              and stored_balance(1001) == Decimal("2100.00")
-              and last_log_entry().split(",")[:4] == ["1001", "2000.00", "Deposit", "2100.00"])
-    return passed, (f"{result_message}; file balance {stored_balance(1001):.2f}; "
-                    f"log -> {last_log_entry()}")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("2100.00")
+    assert stored_balance(seeded, 1001) == Decimal("2100.00")
+    assert last_log_entry(seeded).split(",")[:4] == ["1001", "2000.00", "Deposit", "2100.00"]
 
 
-# ------------------------- Extra "try to break it" cases -------------------------
-def test_8_decimal_precision(service):
-    """Extra: $0.10 then $0.20 deposits land on EXACTLY $600.30 (Decimal, not float).
-
-    NOTABLE: this is the v1.1 float->Decimal migration proof - with floats
-    600 + 0.10 + 0.20 would drift to 600.3000000000001 and fail this test.
-    """
-    succeeded_first, _, _ = service.process_transaction(1000, "Deposit", "0.10")
-    succeeded_second, result_message, _ = service.process_transaction(1000, "Deposit", "0.20")
-    final_balance = stored_balance(1000)
-    passed = (succeeded_first and succeeded_second
-              and final_balance == Decimal("600.30")
-              and read_file_lines(ACCOUNT_FILE_NAME)[0].endswith("600.30"))
-    return passed, f"{result_message}; file balance -> {final_balance}"
+# =========================================================================
+# Extra "try to break it" / edge cases
+# =========================================================================
+def test_8_decimal_precision(john):
+    """Edge: $0.10 then $0.20 deposits land on EXACTLY $600.30 (not float)."""
+    john.service.process_transaction(1000, "Deposit", "100")   # 500 -> 600
+    assert john.service.process_transaction(1000, "Deposit", "0.10")[0] is True
+    assert john.service.process_transaction(1000, "Deposit", "0.20")[0] is True
+    assert stored_balance(john, 1000) == Decimal("600.30")
 
 
-def test_9_invalid_name_on_creation(service):
-    """Extra: name 'J0hn' contains digits -> account creation blocked."""
-    rejected_customer, result_message = service.create_account("J0hn", "A", "Doe", "50")
-    record_count = len(read_file_lines(ACCOUNT_FILE_NAME))
-    passed = (rejected_customer is None and "names" in result_message.lower()
-              and record_count == 2)  # still only accounts 1000 and 1001
-    return passed, f"Rejected: '{result_message}'; records on file -> {record_count}"
+def test_9_invalid_name_on_creation(john):
+    """Edge: name 'J0hn' contains digits -> account creation blocked."""
+    rejected_customer, message = john.service.create_account("J0hn", "A", "Doe", "50")
+    assert rejected_customer is None
+    assert "names" in message.lower()
+    assert len(read_file_lines(john.account_file)) == 1  # still only account 1000
 
 
-def test_10_unknown_account(service):
-    """Extra: transaction on account 9999 -> Account ID not found."""
-    succeeded, result_message, found_customer = service.process_transaction(
+def test_10_unknown_account(john):
+    """Edge: transaction on account 9999 -> Account ID not found."""
+    succeeded, message, found_customer = john.service.process_transaction(
         9999, "Deposit", "10")
-    passed = (not succeeded and result_message == "Account ID not found"
-              and found_customer is None)
-    return passed, f"Rejected: '{result_message}'"
+    assert succeeded is False
+    assert message == "Account ID not found"
+    assert found_customer is None
 
 
-def test_11_zero_deposit(service):
-    """Extra: $0 deposit -> blocked (only positive values allowed)."""
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "0")
-    passed = (not succeeded and "greater than zero" in result_message.lower()
-              and stored_balance(1000) == Decimal("600.30"))
-    return passed, f"Rejected: '{result_message}'"
+def test_11_zero_deposit(john):
+    """Edge: $0 deposit -> blocked (only positive values allowed)."""
+    succeeded, message, _ = john.service.process_transaction(1000, "Deposit", "0")
+    assert succeeded is False
+    assert "greater than zero" in message.lower()
+    assert stored_balance(john, 1000) == Decimal("500.00")
 
 
-# ------------------------- v1.1 search-ranking cases (Customer Lookup popup) -------------------------
-def test_12_search_by_last_name(service):
-    """Extra: 'Doe' search -> account 1000 ranked first (exact last name)."""
-    ranked_matches = service.search_accounts("Doe")
-    top_customer, top_match_score = ranked_matches[0]
-    passed = (top_customer.account_number == 1000 and top_match_score == 80)
-    return passed, f"top match -> account {top_customer.account_number} (score {top_match_score})"
+def test_12_search_by_last_name(seeded):
+    """Edge: 'Doe' search -> account 1000 ranked first (exact last name)."""
+    top_customer, top_score = seeded.service.search_accounts("Doe")[0]
+    assert top_customer.account_number == 1000
+    assert top_score == 80
 
 
-def test_13_search_by_id_and_first_name(service):
-    """Extra: '1001' and 'park' searches both put account 1001 on top."""
-    id_matches = service.search_accounts("1001")
-    name_matches = service.search_accounts("park")
-    passed = (id_matches[0][0].account_number == 1001 and id_matches[0][1] == 100
-              and name_matches[0][0].account_number == 1001)
-    return passed, (f"'1001' -> account {id_matches[0][0].account_number} "
-                    f"(score {id_matches[0][1]}); 'park' -> account "
-                    f"{name_matches[0][0].account_number} (score {name_matches[0][1]})")
+def test_13_search_by_id_and_first_name(seeded):
+    """Edge: '1001' and 'park' searches both put account 1001 on top."""
+    id_matches = seeded.service.search_accounts("1001")
+    name_matches = seeded.service.search_accounts("park")
+    assert id_matches[0][0].account_number == 1001
+    assert id_matches[0][1] == 100
+    assert name_matches[0][0].account_number == 1001
 
 
-def test_14_search_no_match(service):
-    """Extra: 'zzz' and blank searches return an empty result list."""
-    no_match_results = service.search_accounts("zzz")
-    blank_query_results = service.search_accounts("   ")
-    passed = (no_match_results == [] and blank_query_results == [])
-    return passed, "'zzz' -> []; blank query -> []"
+def test_14_search_no_match(seeded):
+    """Edge: 'zzz' and blank searches return an empty result list."""
+    assert seeded.service.search_accounts("zzz") == []
+    assert seeded.service.search_accounts("   ") == []
 
 
-# ------------------------- v1.2 user-mode cases (Customer Status radios) -------------------------
 def test_15_user_mode_widget_states():
-    """Extra: Existing/New User mode mapping (v1.2).
+    """Edge: Existing/New User mode mapping (the pure rule set)."""
+    assert resolve_widget_states(NEW_USER_MODE) == {
+        "balance_editable": True,
+        "create_button_enabled": True,
+        "transaction_section_enabled": False,
+    }
+    assert resolve_widget_states(EXISTING_USER_MODE) == {
+        "balance_editable": False,
+        "create_button_enabled": False,
+        "transaction_section_enabled": True,
+    }
 
-    NOTABLE: resolve_widget_states is the pure rule set the GUI applies -
-    New User greys the transaction section and enables inline creation;
-    Existing User reverses both and shows the balance as a display.
+
+def test_16_optional_middle_name(seeded):
+    """Edge: blank middle stores an empty field; digits still rejected."""
+    new_customer, _message = seeded.service.create_account("Ann", "", "Lee", "75")
+    assert new_customer.account_number == 1002
+    assert new_customer.full_name == "Ann Lee"  # no double space
+    assert read_file_lines(seeded.account_file)[-1] == "1002,Lee,Ann,,75.00"
+    assert seeded.service.search_accounts("Ann Lee")[0][0].account_number == 1002
+    rejected_customer, _ = seeded.service.create_account("Bad", "X0", "Name", "10")
+    assert rejected_customer is None
+
+
+def test_17_huge_amount(john):
+    """Edge: '1e999' -> clean 'too large' rejection, never a crash."""
+    succeeded, message, _ = john.service.process_transaction(1000, "Deposit", "1e999")
+    assert succeeded is False
+    assert message == "Amount is too large to process"
+    assert stored_balance(john, 1000) == Decimal("500.00")
+    assert last_log_entry(john).split(",")[2] == "Invalid Transaction"
+
+
+def test_18_sub_cent_amount(john):
+    """Edge: '0.001' rounds to $0.00 -> 'Minimum amount is $0.01', logged."""
+    succeeded, message, _ = john.service.process_transaction(1000, "Deposit", "0.001")
+    assert succeeded is False
+    assert message == "Minimum amount is $0.01"
+    assert stored_balance(john, 1000) == Decimal("500.00")
+    assert last_log_entry(john).split(",")[2] == "Invalid Transaction"
+
+
+# ------------------------- v1.4.0 input-limit / reporting edge cases -------------------------
+def test_19_single_transaction_over_limit(john):
+    """Edge (v1.4.0): $10,000.01 single deposit is over the limit -> blocked.
+
+    NOTABLE: this is the "reasonable input limit" rule - no single amount
+    may exceed MAX_TRANSACTION_AMOUNT, so a slipped decimal point can't move
+    an enormous sum. The attempt is logged as an Invalid Transaction.
     """
-    new_user_states = resolve_widget_states(NEW_USER_MODE)
-    existing_user_states = resolve_widget_states(EXISTING_USER_MODE)
-    passed = (new_user_states == {"balance_editable": True,
-                                  "create_button_enabled": True,
-                                  "transaction_section_enabled": False}
-              and existing_user_states == {"balance_editable": False,
-                                           "create_button_enabled": False,
-                                           "transaction_section_enabled": True})
-    return passed, (f"New User -> {new_user_states}; "
-                    f"Existing -> {existing_user_states}")
+    succeeded, message, _ = john.service.process_transaction(1000, "Deposit", "10000.01")
+    assert succeeded is False
+    assert "maximum transaction limit" in message.lower()
+    assert "$10,000.00" in message
+    assert stored_balance(john, 1000) == Decimal("500.00")
+    assert last_log_entry(john).split(",")[2] == "Invalid Transaction"
 
 
-# ------------------------- v1.3 optional-middle-name case -------------------------
-def test_16_optional_middle_name(service):
-    """Extra: middle name optional (v1.3, deliberate PDS section 8 deviation).
+def test_20_reporting_threshold_triggers_ctr(john):
+    """Edge (v1.4.0): exactly $10,000 -> allowed AND flagged for a CTR.
 
-    NOTABLE: a blank middle stores an EMPTY field (the record keeps its
-    5-field layout), full_name collapses to "Ann Lee" (no double space),
-    and search still matches the full name; a provided middle must still
-    be letters only.
+    NOTABLE: the assignment note - a $10,000 transaction triggers a
+    reporting process. The transaction succeeds and the result message plus
+    the stored log line carry the Currency Transaction Report note.
     """
-    new_customer, result_message = service.create_account("Ann", "", "Lee", "75")
-    account_records = read_file_lines(ACCOUNT_FILE_NAME)
-    rejected_customer, reject_message = service.create_account("Bad", "X0", "Name", "10")
-    search_matches = service.search_accounts("Ann Lee")
-    passed = (new_customer is not None
-              and new_customer.account_number == 1002
-              and new_customer.full_name == "Ann Lee"
-              and account_records[-1] == "1002,Lee,Ann,,75.00"
-              and search_matches[0][0].account_number == 1002
-              and rejected_customer is None)
-    return passed, (f"{result_message}; record -> {account_records[-1]}; "
-                    f"search 'Ann Lee' -> account {search_matches[0][0].account_number}; "
-                    f"middle 'X0' rejected: '{reject_message}'")
+    succeeded, message, updated_customer = john.service.process_transaction(
+        1000, "Deposit", "10000")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("10500.00")
+    assert message.endswith(CTR_NOTE)
+    assert stored_balance(john, 1000) == Decimal("10500.00")
+    assert "10000.00,Deposit,10500.00" in last_log_entry(john)
 
 
-# ------------------------- v1.3.1 audit break-it cases (validator hardening) -------------------------
-def test_17_huge_amount(service):
-    """Extra: '1e999' in the amount field -> clean rejection, not a crash.
+def test_21_initial_deposit_over_limit(bank):
+    """Edge (v1.4.0): account creation with a $10,000.01 initial is blocked."""
+    new_customer, message = bank.service.create_account("Rich", "R", "Name", "10000.01")
+    assert new_customer is None
+    assert "maximum transaction limit" in message.lower()
+    assert read_file_lines(bank.account_file) == []  # nothing written
 
-    NOTABLE: v1.3 and earlier raised an uncaught InvalidOperation here -
-    the value is finite and positive, but quantizing it blows past the
-    decimal context's 28-digit precision. customer.py v1.3.1 turns it
-    into a normal (False, message) rejection, and the failed attempt
-    must still land in the transaction log (PDS section 9 trail).
+
+def test_22_initial_deposit_at_limit_reports(bank):
+    """Edge (v1.4.0): a $10,000 initial deposit succeeds and notes the CTR."""
+    new_customer, message = bank.service.create_account("Rich", "R", "Name", "10000")
+    assert new_customer is not None
+    assert message.endswith(CTR_NOTE)
+    assert stored_balance(bank, 1000) == Decimal("10000.00")
+
+
+def test_23_injected_clock_is_used(bank):
+    """Edge (v1.4.0): the injected clock, not datetime.now, stamps the log."""
+    bank.service.create_account("John", "A", "Doe", "500")
+    assert last_log_entry(bank).endswith("2026-01-02 03:04:05")
+
+
+def test_24_whitespace_amount_is_trimmed(john):
+    """Edge: '  100  ' is accepted and processed as $100."""
+    succeeded, _message, updated_customer = john.service.process_transaction(
+        1000, "Deposit", "  100  ")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("600.00")
+
+
+def test_25_withdraw_exact_balance_allowed(john):
+    """Edge: withdrawing exactly the balance is allowed (balance -> $0.00)."""
+    succeeded, _message, updated_customer = john.service.process_transaction(
+        1000, "Withdrawal", "500")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("0.00")
+
+
+def test_26_case_insensitive_search(seeded):
+    """Edge: 'dOe' matches as well as 'Doe'."""
+    assert seeded.service.search_accounts("dOe")[0][0].account_number == 1000
+
+
+# =========================================================================
+# BankFormController - the button logic, tested with NO tkinter
+# =========================================================================
+def test_27_controller_update_transaction(john_controller):
+    """Controller: a successful update writes history, updates balance, clears."""
+    john_controller.state.transaction_type = "Deposit"
+    john_controller.state.transaction_amount = "100"
+    update = john_controller.update_transaction()
+    assert update.error is None
+    assert "2026-01-02 03:04:05-Deposit-100-COMPLETED" in update.history_line
+    assert john_controller.state.current_balance == "600.00"
+    assert john_controller.state.transaction_amount == ""  # PDS section 9
+
+
+def test_28_controller_update_error(john_controller):
+    """Controller: an empty amount returns an error and a FAILED history row."""
+    john_controller.state.transaction_amount = ""
+    update = john_controller.update_transaction()
+    assert update.error == "Enter an amount before updating"
+    assert update.history_line.endswith("FAILED | Enter an amount before updating")
+    assert john_controller.state.transaction_amount == ""
+
+
+def test_29_controller_create_inline_account(controller):
+    """Controller: inline creation keeps data and flips to Existing User."""
+    controller.state.user_mode = NEW_USER_MODE
+    controller.state.first_name = "Ann"
+    controller.state.middle_name = ""
+    controller.state.last_name = "Lee"
+    controller.state.current_balance = "250"
+    update = controller.create_inline_account()
+    assert update.error is None
+    assert "Account 1000 created" in update.info
+    assert controller.state.user_mode == EXISTING_USER_MODE
+    assert controller.state.account_number == "1000"
+    assert controller.state.current_balance == "250.00"
+    assert controller.state.loaded_account_number == 1000
+
+
+def test_30_controller_create_inline_account_error(controller):
+    """Controller: invalid names return an error and stay in New User mode."""
+    controller.state.user_mode = NEW_USER_MODE
+    controller.state.first_name = "J0hn"
+    controller.state.last_name = "Doe"
+    controller.state.current_balance = "50"
+    update = controller.create_inline_account()
+    assert update.error is not None
+    assert controller.state.user_mode == NEW_USER_MODE
+
+
+def test_31_controller_set_user_mode_blanks_draft_balance(controller):
+    """Controller: leaving New User with no loaded account blanks the draft."""
+    controller.set_user_mode(NEW_USER_MODE)
+    controller.state.current_balance = "50"
+    controller.set_user_mode(EXISTING_USER_MODE)
+    assert controller.state.current_balance == ""
+
+
+def test_32_controller_set_user_mode_keeps_loaded_balance(john_controller):
+    """Controller: a loaded account's real balance is never blanked."""
+    john_controller.set_user_mode(NEW_USER_MODE)
+    john_controller.set_user_mode(EXISTING_USER_MODE)
+    assert john_controller.state.current_balance == "500.00"  # loaded earlier
+
+
+def test_33_controller_clear_and_reset(john_controller):
+    """Controller: Clear blanks only the amount; Reset blanks everything."""
+    john_controller.state.transaction_amount = "50"
+    cleared = john_controller.clear_amount()
+    assert cleared.error is None
+    assert john_controller.state.transaction_amount == ""
+    assert john_controller.state.first_name == "John"  # Clear is targeted
+    john_controller.reset()
+    assert all(getattr(john_controller.state, name) == "" for name in FORM_FIELD_NAMES)
+    assert john_controller.state.loaded_account_number is None
+    assert john_controller.state.user_mode == EXISTING_USER_MODE
+    assert john_controller.state.transaction_type == "Deposit"
+
+
+def test_34_controller_load_customer(controller):
+    """Controller: loading a real account fills the form in Existing mode."""
+    created_customer, _ = controller.bank_service.create_account(
+        "John", "A", "Doe", "500")
+    controller.load_customer(created_customer)
+    assert controller.state.user_mode == EXISTING_USER_MODE
+    assert controller.state.first_name == "John"
+    assert controller.state.account_number == "1000"
+    assert controller.state.current_balance == "500.00"
+    assert controller.state.loaded_account_number == 1000
+
+
+# =========================================================================
+# Pure functions and backwards-compatibility
+# =========================================================================
+def test_35_format_history_line():
+    """Pure: the PDS section 4 row format, including the blank-amount case."""
+    line = format_history_line("2026-01-02 03:04:05", "Deposit", "100", True, "ok")
+    assert line == "2026-01-02 03:04:05-Deposit-100-COMPLETED | ok"
+    blank = format_history_line("ts", "Deposit", "   ", False, "bad")
+    assert blank == "ts-Deposit-0.00-FAILED | bad"
+
+
+def test_36_parse_positive_amount_limit():
+    """Pure: the validator enforces the optional ceiling passed by callers."""
+    value, error = parse_positive_amount("10000", maximum=Decimal("10000.00"))
+    assert value == Decimal("10000.00") and error is None
+    value, error = parse_positive_amount("10000.01", maximum=Decimal("10000.00"))
+    assert value is None and "maximum" in error.lower()
+
+
+def test_37_bank_gui_reexports_helpers():
+    """Compat: bank_gui still exports the moved helpers (imports headless)."""
+    import bank_gui
+    assert bank_gui.EXISTING_USER_MODE == EXISTING_USER_MODE
+    assert bank_gui.NEW_USER_MODE == NEW_USER_MODE
+    assert bank_gui.resolve_widget_states(NEW_USER_MODE)["balance_editable"] is True
+    assert bank_gui.FORM_FIELD_NAMES == FORM_FIELD_NAMES
+
+
+def test_38_tests_write_to_tmp_not_repo(bank, tmp_path):
+    """Isolation: each test's data files live under pytest's tmp_path.
+
+    NOTABLE: this is the fix for the old runner deleting the repo's own
+    accounts.txt / transactions.txt before every run.
     """
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "1e999")
-    passed = (not succeeded
-              and result_message == "Amount is too large to process"
-              and stored_balance(1000) == Decimal("600.30")
-              and last_log_entry().split(",")[2] == "Invalid Transaction")
-    return passed, (f"Rejected: '{result_message}'; balance stayed "
-                    f"{stored_balance(1000):.2f}; log -> {last_log_entry()}")
+    bank.service.create_account("John", "A", "Doe", "500")
+    assert bank.account_file.exists()
+    assert bank.account_file.parent == tmp_path
+    assert bank.log_file.parent == tmp_path
 
 
-def test_18_sub_cent_amount(service):
-    """Extra: '0.001' passes the positive check but rounds to $0.00.
+def test_39_gui_view_constructs(bank):
+    """Smoke: the real window builds over an injected service, or SKIP.
 
-    NOTABLE: v1.3 and earlier let it through parsing and the Customer
-    layer then mislabeled the rejection "must be greater than zero"
-    without logging it. v1.3.1 rejects at the validator with "Minimum
-    amount is $0.01" and the attempt is logged.
+    NOTABLE: pytest.importorskip + a TclError guard keep this green on a
+    headless machine (no tkinter / no DISPLAY), where the rest of the suite
+    already covers the logic.
     """
-    succeeded, result_message, _ = service.process_transaction(1000, "Deposit", "0.001")
-    passed = (not succeeded
-              and result_message == "Minimum amount is $0.01"
-              and stored_balance(1000) == Decimal("600.30")
-              and last_log_entry().split(",")[2] == "Invalid Transaction")
-    return passed, f"Rejected: '{result_message}'; balance stayed {stored_balance(1000):.2f}"
-
-
-def main():
-    """Fresh slate, run every case in PDS order, print the results table."""
-    for data_file_path in (ACCOUNT_FILE_NAME, LOG_FILE_NAME):
-        if os.path.exists(data_file_path):
-            os.remove(data_file_path)
-    service = BankService()  # startup() recreates both files (PDS section 12)
-
-    test_suite = [
-        ("1", "Create account (John, A, Doe, +$500 initial)",
-         "Recorded in accounts.txt with ID 1000", test_1_create_account_john),
-        ("2", "Enter 'abc' in the amount field",
-         "Error message + transaction blocked", test_2_nonnumeric_deposit),
-        ("3", "Withdrawal of -$50",
-         "Error message + transaction blocked", test_3_negative_withdrawal),
-        ("4", "Deposit $100 into account 1000",
-         "Balance reflects +$100 (600.00)", test_4_deposit_100),
-        ("5", "Withdraw $1000 from account 1000 (balance $600)",
-         "Insufficient funds, balance unchanged", test_5_overdraft),
-        ("6", "Clear button with 50 in the amount field",
-         "Amount field cleared, other fields kept", test_6_clear_button),
-        ("6.5", "Create account (park, h, j, +$100 initial)",
-         "Account created, balance 100.00", test_6_5_create_account_park),
-        ("7", "Reset button with full form",
-         "All fields blank for a new customer", test_7_reset_button),
-        ("7.5", "After reset, deposit $2000 into account 1001",
-         "Processed normally, balance 2100.00", test_7_5_deposit_after_reset),
-        ("8", "Extra: deposit $0.10 then $0.20 into account 1000",
-         "Exactly 600.30 on file (Decimal precision)", test_8_decimal_precision),
-        ("9", "Extra: create account with name 'J0hn'",
-         "Blocked - letters only in name fields", test_9_invalid_name_on_creation),
-        ("10", "Extra: transaction on account 9999",
-         "Blocked - Account ID not found", test_10_unknown_account),
-        ("11", "Extra: $0 deposit",
-         "Blocked - amount must be greater than zero", test_11_zero_deposit),
-        ("12", "Extra: search 'Doe' in the lookup popup logic",
-         "Account 1000 ranked first (exact last name)", test_12_search_by_last_name),
-        ("13", "Extra: search '1001' and 'park'",
-         "Account 1001 on top (exact ID / exact first name)", test_13_search_by_id_and_first_name),
-        ("14", "Extra: search 'zzz' and a blank query",
-         "Empty result lists, nothing crashes", test_14_search_no_match),
-        ("15", "Extra: Customer Status mode mapping (v1.2)",
-         "New User greys transactions + enables Create; Existing reverses",
-         test_15_user_mode_widget_states),
-        ("16", "Extra: create account with NO middle name (v1.3)",
-         "Created with empty middle field; provided middles still letters-only",
-         test_16_optional_middle_name),
-        ("17", "Extra: '1e999' in the amount field (v1.3.1)",
-         "Clean rejection - too large, balance unchanged, attempt logged",
-         test_17_huge_amount),
-        ("18", "Extra: '0.001' in the amount field (v1.3.1)",
-         "Clean rejection - minimum $0.01, balance unchanged, attempt logged",
-         test_18_sub_cent_amount),
-    ]
-
-    run_timestamp = datetime.now().strftime(TIMESTAMP_FORMAT)
-    print("=" * 72)
-    print(f"SimpleBankOrderly automated test run (PDS section 15) - v{__version__}")
-    print(f"Run: {run_timestamp} | Fresh slate: accounts.txt and transactions.txt reset")
-    print("=" * 72)
-    print(f"| {'Test':<5} | {'Action':<44} | {'Result':<6} |")
-    print(f"|{'-' * 7}|{'-' * 46}|{'-' * 8}|")
-
-    passed_count = 0
-    for test_number, test_action, expected_text, test_function in test_suite:
-        if test_function.__code__.co_argcount > 0:
-            test_passed, actual_summary = test_function(service)
-        else:
-            test_passed, actual_summary = test_function()
-        passed_count += int(test_passed)
-        result_marker = "PASS" if test_passed else "FAIL"
-        print(f"| {test_number:<5} | {test_action:<44} | {result_marker:<6} |")
-        print(f"|       |   expected: {expected_text}")
-        print(f"|       |   actual:   {actual_summary}")
-
-    print("=" * 72)
-    print(f"SUMMARY: {passed_count}/{len(test_suite)} tests passed")
-    return 0 if passed_count == len(test_suite) else 1
+    tk = pytest.importorskip("tkinter")
+    from bank_gui import SimpleBankApp
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip("no display available for tkinter")
+    root.withdraw()
+    app = SimpleBankApp(root, bank_service=bank.service)
+    assert app.controller is not None
+    assert app.controller.state.user_mode == EXISTING_USER_MODE
+    root.destroy()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import sys
+    sys.exit(pytest.main([__file__, "-v"]))

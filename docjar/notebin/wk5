@@ -1,0 +1,6 @@
+things i didnt think of:
+- tmp_path handling
+- adding a cap or something similar to the user transactions. might want to
+    impliment from the other class where i research for a project before.
+- adding a controller for things. I mean i probably should have done this but i would've taken me a bit.
+-
