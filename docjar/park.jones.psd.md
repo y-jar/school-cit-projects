@@ -20,15 +20,16 @@ User is happy
 ________________________________________
 3. Inputs
 What information must the user provide?
-Input	Data Type	Example
-They must enter:
-Firstname
-MiddleName
-LastName
-AccountID
-AccountBalance
-Transaction Type
-Ammout
+- Input	Data Type	Example
+- They must enter:
+- Firstname
+- MiddleName
+- LastName
+- AccountID
+- AccountBalance
+- Transaction Type
+- Ammout
+- User must be limited to 10000 max. which is also the reporting threshold.
 
 
 ________________________________________

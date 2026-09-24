@@ -1,0 +1,64 @@
+things i didnt think of:
+- tmp_path handling
+- adding a cap or something similar to the user transactions. might want to
+    impliment from the other class where i research for a project before.
+- adding a controller for things. I mean i probably should have done this
+    but i would've taken me a bit.
+- how clean this is(i'll admit, this is pretty kool):
+```shell output
+    ======================================= test session starts =======================================
+    platform linux -- Python 3.13.15, pytest-9.0.3, pluggy-1.6.0 -- /nix/store/xqnbm0vgqcq9b1b54c80qj9s0qhbwa08-python3-3.13.15/bin/python3
+    cachedir: .pytest_cache
+    rootdir: /home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk5
+    collected 41 items
+
+    test_bank.py::test_1_create_account_john PASSED                                             [  2%]
+    test_bank.py::test_2_nonnumeric_deposit PASSED                                              [  4%]
+    test_bank.py::test_3_negative_withdrawal PASSED                                             [  7%]
+    test_bank.py::test_4_deposit_100 PASSED                                                     [  9%]
+    test_bank.py::test_5_overdraft PASSED                                                       [ 12%]
+    test_bank.py::test_6_clear_button PASSED                                                    [ 14%]
+    test_bank.py::test_6_5_create_account_park PASSED                                           [ 17%]
+    test_bank.py::test_7_reset_button PASSED                                                    [ 19%]
+    test_bank.py::test_7_5_deposit_after_reset PASSED                                           [ 21%]
+    test_bank.py::test_8_decimal_precision PASSED                                               [ 24%]
+    test_bank.py::test_9_invalid_name_on_creation PASSED                                        [ 26%]
+    test_bank.py::test_10_unknown_account PASSED                                                [ 29%]
+    test_bank.py::test_11_zero_deposit PASSED                                                   [ 31%]
+    test_bank.py::test_12_search_by_last_name PASSED                                            [ 34%]
+    test_bank.py::test_13_search_by_id_and_first_name PASSED                                    [ 36%]
+    test_bank.py::test_14_search_no_match PASSED                                                [ 39%]
+    test_bank.py::test_15_user_mode_widget_states PASSED                                        [ 41%]
+    test_bank.py::test_16_optional_middle_name PASSED                                           [ 43%]
+    test_bank.py::test_17_huge_amount PASSED                                                    [ 46%]
+    test_bank.py::test_18_sub_cent_amount PASSED                                                [ 48%]
+    test_bank.py::test_19_single_transaction_over_limit PASSED                                  [ 51%]
+    test_bank.py::test_20_reporting_threshold_triggers_ctr PASSED                               [ 53%]
+    test_bank.py::test_21_initial_deposit_over_limit PASSED                                     [ 56%]
+    test_bank.py::test_22_initial_deposit_at_limit_reports PASSED                               [ 58%]
+    test_bank.py::test_23_injected_clock_is_used PASSED                                         [ 60%]
+    test_bank.py::test_24_whitespace_amount_is_trimmed PASSED                                   [ 63%]
+    test_bank.py::test_25_withdraw_exact_balance_allowed PASSED                                 [ 65%]
+    test_bank.py::test_26_case_insensitive_search PASSED                                        [ 68%]
+    test_bank.py::test_27_controller_update_transaction PASSED                                  [ 70%]
+    test_bank.py::test_28_controller_update_error PASSED                                        [ 73%]
+    test_bank.py::test_29_controller_create_inline_account PASSED                               [ 75%]
+    test_bank.py::test_30_controller_create_inline_account_error PASSED                         [ 78%]
+    test_bank.py::test_31_controller_set_user_mode_blanks_draft_balance PASSED                  [ 80%]
+    test_bank.py::test_32_controller_set_user_mode_keeps_loaded_balance PASSED                  [ 82%]
+    test_bank.py::test_33_controller_clear_and_reset PASSED                                     [ 85%]
+    test_bank.py::test_34_controller_load_customer PASSED                                       [ 87%]
+    test_bank.py::test_35_format_history_line PASSED                                            [ 90%]
+    test_bank.py::test_36_parse_positive_amount_limit PASSED                                    [ 92%]
+    test_bank.py::test_37_bank_gui_reexports_helpers PASSED                                     [ 95%]
+    test_bank.py::test_38_tests_write_to_tmp_not_repo PASSED                                    [ 97%]
+    test_bank.py::test_39_gui_view_constructs PASSED                                            [100%]
+
+    ======================================= 41 passed in 0.08s ========================================
+
+    [nix-shell:~/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk5]$
+```
+- Being super specific when auditing is also a thing i noticed that gives benefits,
+    i tried it on a specific thing in another codebase and it
+    found alot of stuff in my code that i didnt notice.
+    It was nice seeing that found.
