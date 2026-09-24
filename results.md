@@ -83,8 +83,9 @@ Clear and Reset behave. All assertions passed. Dialog calls recorded:
 Currency Transaction Report (CTR) required`, `Amount exceeds the maximum
 transaction limit of $10,000.00`.
 
-## v1.3.1 run - 2026-09-18 18:32 (archived, 20/20 passed)
-files): amounts too large to quantize within the decimal context's 28-digit
+### v1.3.1 changes (logic-audit fixes across the Python files)
+
+Amounts too large to quantize within the decimal context's 28-digit
 precision ("1e999", 30+ digit numbers) are now a clean "Amount is too large
 to process" rejection instead of an uncaught InvalidOperation crashing the
 button callback; sub-cent amounts ("0.001") that round to $0.00 are rejected

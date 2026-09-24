@@ -6,5 +6,5 @@ For every prompt you must:
 - Comment notable things(unique functions, things important, constants)
 - Check Variable names and that code is readable(No intelagible single variable names)
 - Check that code is modular and reusable
-- run the tests, housed within the ./devdocbin/park.jones.psd.md at 15.
+- run the tests, housed within the ./docjar/park.jones.psd.md at 15.
 - log tests within ./results.md in a table format

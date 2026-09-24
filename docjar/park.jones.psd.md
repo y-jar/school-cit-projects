@@ -52,9 +52,14 @@ Processing Steps:
         ◦ positive value check
         ◦ invalid charicter check
         ◦ possitive withdrawls only
+        ◦ single-amount limit check: no amount may exceed $10,000.00
     • make sure a user cannot process a deposit and a withdrawal simultaneously
+      (structurally enforced: there is ONE Amount field, and the type radio
+      picks Deposit or Withdrawal)
     • adjust the customer's balance on the selected transaction
     • pull data from file for user info
+    • Currency Transaction Report (CTR): a transaction/initial deposit at or
+      above $10,000.00 succeeds and is flagged as requiring a reporting process
 ________________________________________
 6. Variables
 List the variables you expect to use.
@@ -96,9 +101,15 @@ Examples:
 •	Test score must be between 0 and 100.
 •	Quantity cannot be negative.
 Validation Rules:
-    • First Name, Middle Name, and Last Name fields: Must not be blank/empty.
+    • First Name and Last Name fields: Must not be blank/empty.
+    • Middle Name: OPTIONAL (v1.3 deviation) - blank is allowed, but a provided
+      middle name must still be letters only.
     • Name fields (First, Middle, Last): Must contain alphabetic characters only
     • Withdrawal amount: Must be numeric and strictly greater than zero.
+    • All amount fields (initial deposit, deposit, withdrawal): Must be numeric,
+      strictly greater than zero, at least $0.01, and no more than $10,000.00.
+    • Amounts that require a Currency Transaction Report (at or above
+      $10,000.00) are allowed and flagged, not rejected.
 
 ________________________________________
 9. Program Logic
@@ -179,7 +190,12 @@ Non-numeric input in amount fields: Please enter numeric values only
 Attempting negative/zero transaction: Amount must be greater than zero
 Withdrawal exceeds current balance: Insufficient funds available
 Missing account record during lookup: Account ID not found
-Empty name field on creation: First, Middle, and Last names are required
+Empty First/Last name on creation: First and Last names are required (letters only)
+Non-alphabetic middle name: Middle name is optional but must be letters only
+Amount too large to process ("1e999", 30+ digits): Amount is too large to process
+Sub-cent amount ("0.001") rounding to $0.00: Minimum amount is $0.01
+Single amount over the cap: Amount exceeds the maximum transaction limit of $10,000.00
+Amount at/above the reporting threshold: transaction succeeds + "Currency Transaction Report (CTR) required" note
 
 ---------------------------------------
 15. Testing Plan
@@ -194,6 +210,38 @@ Test #	Input	Expected Result
 6.5 Enter into the Create Account form and submit(park,h,j, +$100 initial balance). Account should be created and balance should reflect $100 increase.
 7		click "reset" button. All form fields should be cleared for a supposed new user.
 7.5	after a #7 test, enter in the transaction fields and submit(park,h,j,1001,$100,Deposit($2000)). the transaction should be processed Normally.
+
+Automated pytest suite (v1.4.0) - 41 tests, all passing; the full run table
+lives in ./results.md. Tests 1-7.5 above map to test_1 .. test_7_5. The extra
+"try to break it" / edge cases the professor asked us to call out are:
+    8    deposit $0.10 then $0.20 -> exactly $600.30 on file (Decimal, not float)
+    9    name "J0hn" -> account creation blocked
+    10   transaction on account 9999 -> "Account ID not found"
+    11   $0 deposit -> "Amount must be greater than zero"
+    12   search "Doe" -> account 1000 ranked first (exact last name)
+    13   search "1001" / "park" -> account 1001 on top
+    14   search "zzz" / blank -> empty result, no crash
+    15   New/Existing User mode widget-state mapping
+    16   optional (blank) middle name stored as an empty field; digits rejected
+    17   "1e999" -> "Amount is too large to process", balance unchanged, logged
+    18   "0.001" -> "Minimum amount is $0.01", balance unchanged, logged
+    19   "$10,000.01" single deposit -> blocked by the input limit, logged
+    20   exactly "$10,000.00" -> succeeds and is flagged for a CTR
+    21   account creation with "$10,000.01" initial -> blocked, nothing written
+    22   account creation with "$10,000.00" initial -> succeeds + CTR note
+    23   injected clock -> exact frozen timestamp written to the log
+    24   whitespace amount "  100  " -> accepted as $100
+    25   withdrawing the exact balance -> allowed, balance $0.00
+    26   case-insensitive search "dOe" -> matches
+    27-34 BankFormController button logic (Update/Clear/Reset/Create/load) with
+          NO tkinter and no display
+    35-36 pure helpers: PDS section 4 history-line format; amount-limit validator
+    37   bank_gui re-exports the moved helpers (imports headless)
+    38   each test writes to pytest tmp_path, never the repo's data files
+    39   the real tkinter window builds over an injected service (SKIPs headless)
+
+Note: tests run with `pytest test_bank.py -v` (or `python3 test_bank.py`) inside
+the project shell.nix, which provides pytest and tkinter.
 
 ---------------------------------------
 16. AI Assistance Log
