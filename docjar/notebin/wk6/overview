@@ -1,0 +1,19 @@
+goal for this week is to improve documentation and impliment database management for an app
+
+what i need to do:
+- prompt Ai to
+    - read from a new instance and gather context:
+    - setup the db table for customers
+    - add db_store.py to hold the replacement class BankService(swaps out AccountStore)
+    - in the class handle:
+        - implement the database operations
+        - get a connection to the database
+        - add_customer function
+        - add_account function
+        - find_account function
+        - update_balance function
+    - remove the accounts.txt and migrate it to the database
+    - The SQL schema creation script for a customers table containing the basic fields
+    - ask ai to merge all the notes within ./docjar/notebin/wk6 into two files:
+        "jones park - CIT 244 wk6 - bankgui mysql rewrite.md"
+        and "....pdf" into the ./docjar/submitdocsbin/

@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Customer domain module.
-Version: 1.4.0
+Version: 1.5.0
 
 Holds the Customer class (the business logic for a single bank account,
 per the professor's requirement that business logic live apart from the
@@ -34,9 +34,15 @@ v1.4.0 changes (input limits - PDS section 5 + professor's $10k note):
       is_reportable() is the single pure predicate both layers share.
     - format_money() is the one place money is rendered for humans, so
       error messages and the CTR note read identically across the app.
+
+v1.5.0 changes (week 6 - MySQL integration):
+    - the Customer now carries an `address` field (the professor's week 6
+      requirement). Blank/omitted addresses fall back to DEFAULT_ADDRESS
+      ("PLEASECHANGEME") so the database's NOT NULL address column is always
+      satisfied while a real address has not been entered yet.
 """
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 from decimal import Decimal, InvalidOperation
 
@@ -46,6 +52,12 @@ ACCOUNT_FILE_NAME = "accounts.txt"    # One record per line: number,lastname,fir
 LOG_FILE_NAME = "transactions.txt"    # Audit entries: number,amount,type,balance,timestamp
 DEFAULT_ACCOUNT_TYPE = "Checking"     # Only account type supported right now
 ACCOUNT_TYPES = (DEFAULT_ACCOUNT_TYPE,)  # Radio buttons are built from this tuple
+
+# NOTABLE (v1.5.0): the placeholder stored in the database's NOT NULL address
+# column until a real address is entered. One constant so the domain default,
+# the GUI field, and the legacy-file migration all agree on the same string.
+DEFAULT_ADDRESS = "PLEASECHANGEME"
+MAX_ADDRESS_LENGTH = 255               # Matches the customer.address column width (setup note section 4)
 
 # NOTABLE (v1.3.1): the only transaction directions the app accepts - the
 # service layer's type check and the GUI's Deposit/Withdrawal radios are
@@ -101,13 +113,17 @@ class Customer:
     deposit/withdrawal rules from PDS sections 5 and 9."""
 
     def __init__(self, first_name, middle_name, last_name, account_number,
-                 current_balance, account_type=DEFAULT_ACCOUNT_TYPE):
+                 current_balance, account_type=DEFAULT_ACCOUNT_TYPE,
+                 address=DEFAULT_ADDRESS):
         self.first_name = first_name
         self.middle_name = middle_name
         self.last_name = last_name
         self.account_number = account_number
         self.account_type = account_type
         self.current_balance = as_money(current_balance)
+        # NOTABLE (v1.5.0): a blank/omitted address resolves to the placeholder
+        # so the future database column (NOT NULL) is always satisfiable.
+        self.address = (address or DEFAULT_ADDRESS).strip() or DEFAULT_ADDRESS
 
     # NOTABLE: full_name is a computed property, never stored - the PDS keeps
     # names split into components so files stay searchable field-by-field.
@@ -162,6 +178,18 @@ def is_valid_optional_name(name_text):
     is optional - blank passes, but anything typed must still be letters)."""
     cleaned_name = (name_text or "").strip()
     return not cleaned_name or cleaned_name.isalpha()
+
+
+def is_valid_optional_address(address_text):
+    """True when an address is blank OR fits the database column width.
+
+    NOTABLE (v1.5.0): the address is OPTIONAL (a blank keeps the placeholder
+    default), but anything provided must fit the customer.address column so
+    the value can never be truncated silently by MySQL. Unlike names, an
+    address legitimately contains digits, spaces, and punctuation.
+    """
+    cleaned_address = (address_text or "").strip()
+    return len(cleaned_address) <= MAX_ADDRESS_LENGTH
 
 
 def parse_positive_amount(amount_text, maximum=None):

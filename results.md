@@ -1,5 +1,74 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.4.0 | Latest run: 2026-09-22 | Runner: `pytest test_bank.py -v` (`python3 test_bank.py` also works) | **41/41 passed**
+Version: 1.6.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest test_bank.py -v"` | **59/59 passed**
+
+## v1.6.0 run - 2026-09-30 (latest, 59/59 passed)
+
+v1.6.0 adds the Update Account button and the auto-loading, filterable,
+alphabetically sorted Customer Lookup. The file store record is now 6 fields
+(address included) so the fallback persists every field and Update Account works
+identically on the file store and MySQL. The 51 v1.5.0 tests still pass; 8 new
+tests cover update + lookup.
+
+| Test | Scenario | Expected | Actual | Pass |
+|------|----------|----------|--------|------|
+| 50 file_update_account_persists_fields | Edit names + address on the file store | Saved, balance kept | line `1000,Doe,Jonathan,B,2 Elm St,500.00` | PASS |
+| 51 update_account_validation | Bad name / long address / unknown id | All rejected | names error; address error; "Account ID not found" | PASS |
+| 52 controller_update_requires_loaded_account | Update with nothing loaded | Error, no write | "Load an account before updating" | PASS |
+| 53 controller_update_account_success | Loaded account, edit address | Saved + echoed | info "updated"; state + lookup show "9 Oak Ave" | PASS |
+| 54 db_update_account_fields | UPDATE names + address on MySQL | Changed, balance kept | "Jonathan B Doe", "2 Elm St", balance 500.00 | PASS |
+| 55 list_accounts_alphabetically | Roster with mixed-case last names | Sorted last, then first | ["adams","Baker","Zephyr"] | PASS |
+| 56 filter_accounts | Substring by name / account # / blank / miss | Filtered, ordered | blank->all; "doe"->1000; "1002"->1002; "zzz"->[] | PASS |
+| 57 lookup_dialog_autoloads_alphabetically | Dialog smoke over 2 accounts | Auto-loads A-Z, or SKIP headless | [1000, 1001]; constructed live | PASS |
+
+### v1.6.0 live check (nix-shell, real `bank` database)
+```
+Alphabetical roster:
+  1000 John A Doe | PLEASECHANGEME | 611.30
+  1001 park h j    | PLEASECHANGEME | 2100.00
+  1002 Ann Lee     | PLEASECHANGEME | 75.00
+before: Ann Lee | PLEASECHANGEME
+update ok: True | msg: Account 1002 updated for Ann Lee | new address: 123 Demo St
+reverted: True | final: PLEASECHANGEME
+```
+The DB tests still use a throwaway `customers_test` table; the real `customers`
+table was confirmed byte-identical before and after a full run.
+
+## v1.5.0 run - 2026-09-30 (archived, 51/51 passed)
+
+v1.5.0 is the week 6 MySQL integration. Customer name, address, account number,
+and balance now live in the MySQL `customers` table via `db_store.py`'s
+`MySqlAccountStore` (a drop-in replacement for `AccountStore`); the transaction
+audit trail stays in `transactions.txt`. accounts.txt was migrated and retired.
+The 41 v1.4.0 tests are unchanged and still pass; 10 new tests cover the address
+field and the database store.
+
+| Test | Scenario | Expected | Actual | Pass |
+|------|----------|----------|--------|------|
+| 40 address_defaults_to_placeholder | Create an account with no address | Customer.address == "PLEASECHANGEME" | DEFAULT_ADDRESS stored on the Customer | PASS |
+| 41 address_is_kept_on_the_created_customer | Create with a typed address | Address rides on the Customer | "12 Cherry Lane" on the created Customer | PASS |
+| 42 address_too_long_is_rejected | Address longer than the 255 column | Blocked, nothing written | "Address must be 255 characters or fewer"; no record | PASS |
+| 43 controller_forwards_address | Inline create with form address | Form address reaches create_account | state.address "9 Oak Ave"; account "1000" | PASS |
+| 44 db_schema_has_required_columns | SHOW COLUMNS on customers | All 6 required columns present | account_number/last/first/middle/address/balance present | PASS |
+| 45 db_add_and_find | add_customer then find_account | Same fields returned | "John A Doe", address "1 Main St", balance 500.00 | PASS |
+| 46 db_next_account_number | Empty table then one insert | STARTING then MAX+1 | 1000 on empty; 1001 after insert | PASS |
+| 47 db_update_balance | Update to 612.34 | Exact Decimal persisted | find_account -> 612.34 | PASS |
+| 48 db_migration_defaults_address | Migrate a 2-line legacy file | Rows inserted with placeholder address | 2 migrated; 1001 -> PLEASECHANGEME, "park h j" | PASS |
+| 49 db_service_end_to_end | BankService over MySQL store: create + deposit | Full flow on the DB | account 1000; deposit -> 600.00 in DB | PASS |
+
+### v1.5.0 live migration (nix-shell, real `bank` database)
+```
+$ nix-shell --run "python3 db_store.py --init --migrate"
+Ensured table `customers`.
+Migrated 3 account(s) from accounts.txt.
+
+$ mysql --socket=/run/mysqld/mysqld.sock bank -e "SELECT * FROM customers;"
+1000  John  A  Doe   PLEASECHANGEME  722.30
+1001  park  h  j     PLEASECHANGEME  2100.00
+1002  Ann        Lee PLEASECHANGEME  75.00
+```
+The DB tests run against a throwaway `customers_test` table (created and dropped
+by the fixture) and SKIP cleanly when mysql-connector-python or the server is
+unavailable, so the file-backed suite stays green on any machine.
 
 v1.4.0 is the assignment's testability rewrite. The old hand-rolled runner
 (`main()` printing a table of `(bool, summary)` tuples and deleting the
@@ -276,6 +345,38 @@ transactions.txt:
 | 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero" | PASS |
 
 ## Notes / Limitations (current)
+- v1.6.0 update: the Update Account button is enabled ONLY in Existing User
+  mode with a real account loaded (a pure `resolve_widget_states` flag), so it
+  can never edit a new-account draft. It saves names + address; account number,
+  account type, and balance are not editable this way, and no transaction-log
+  entry is written (editing identity is not a money movement).
+- v1.6.0 fallback: the file record is now 6 fields
+  (`number,last,first,middle,address,balance`), so the offline fallback stores
+  ALL fields - the earlier "address is DB-only" limitation is removed. A legacy
+  5-field file is NOT auto-upgraded; import it once with
+  `python3 db_store.py --migrate`.
+- v1.6.0 lookup: the dialog reads the whole roster once on open and filters in
+  memory, so `filter_accounts` matches account-number or full-name substrings
+  and preserves the alphabetical order. Fine for a class-sized table; it is not
+  paginated for very large datasets. The ranked `search_accounts()` remains
+  available and tested but no longer drives the dialog.
+- v1.5.0 storage: MySQL is the primary store (`db_store.MySqlAccountStore`,
+  drop-in for `AccountStore`). `build_default_account_store()` falls back to
+  the file-backed `AccountStore` with a warning when the driver/server is
+  unavailable. The DB tests SKIP in that situation rather than fail.
+- v1.5.0 address: the address is OPTIONAL in the app; a blank stores the
+  "PLEASECHANGEME" placeholder so the NOT NULL column is always satisfiable.
+  The file-backed fallback keeps its 5-field layout and therefore does NOT
+  persist the address (a documented degraded-mode limitation); only the MySQL
+  store round-trips it.
+- v1.5.0 migration: accounts.txt was imported into MySQL and removed from the
+  repo. The data lives in /var/lib/mysql (not in git; nightly mysqldump only).
+  Recreate it in a new environment with `python3 db_store.py --init`; migrate a
+  legacy file with `--migrate`.
+- v1.5.0: the DB connection uses the local unix socket as OS user "jar" with no
+  password (setup note section 3A). Every field is env-overridable
+  (BANK_DB_SOCKET/BANK_DB_USER/BANK_DB_NAME, or BANK_DB_HOST for TCP); socket
+  auth is local-only and not appropriate for anything network-facing.
 - v1.4.0: the suite is pytest-based and isolated via `tmp_path`; the old
   "delete the repo's accounts.txt/transactions.txt first" behaviour is gone,
   so a manual run no longer wipes hand-made accounts. Run it with

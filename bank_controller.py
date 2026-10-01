@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Presentation controller module.
-Version: 1.4.0
+Version: 1.6.0
 
 The testability layer added in v1.4.0. Everything the "Update / Clear /
 Reset / Create" buttons actually DO now lives here as plain Python over a
@@ -27,15 +27,25 @@ Pure helpers that used to live in bank_gui.py (new_blank_form,
 clear_transaction_fields, reset_form_fields, resolve_widget_states,
 format_history_line) moved here so they import cleanly on a headless box;
 bank_gui re-exports them for backwards compatibility.
+
+v1.5.0 change (week 6 - MySQL integration): FormState carries an `address`
+field. It is a free-text form field (blanked by Reset, filled by lookup, and
+forwarded to BankService.create_account), so address collection is testable
+headless alongside the names.
+
+v1.6.0 change (week 6 follow-up): `update_account()` intent + the
+`update_button_enabled` widget flag. The Update Account button lives beside
+Create Account but is enabled only in Existing User mode with a real account
+loaded, so the mode rules stay in one pure function and remain headless-tested.
 """
 
-__version__ = "1.4.0"
+__version__ = "1.6.0"
 
 from dataclasses import dataclass, replace
 from datetime import datetime
 
 from bank_store import TIMESTAMP_FORMAT
-from customer import CTR_NOTE, TRANSACTION_TYPES
+from customer import CTR_NOTE, DEFAULT_ADDRESS, TRANSACTION_TYPES
 
 # ------------------------- User-mode constants -------------------------
 EXISTING_USER_MODE = "Existing User"
@@ -45,8 +55,10 @@ USER_MODES = (EXISTING_USER_MODE, NEW_USER_MODE)
 # NOTABLE: the free-text fields Reset blanks, in one place. `user_mode` and
 # `transaction_type` are deliberately NOT here - they are radios with a
 # meaningful default (Existing User / Deposit) rather than a blank state, so
-# Reset returns them to those defaults instead. Tests iterate this tuple
-# rather than hardcoding field names.
+# Reset returns them to those defaults instead. `address` is also NOT here:
+# like the radios it has a meaningful default (DEFAULT_ADDRESS /
+# "PLEASECHANGEME") that Reset restores instead of blanking. Tests iterate
+# this tuple rather than hardcoding field names.
 FORM_FIELD_NAMES = ("first_name", "middle_name", "last_name",
                     "account_number", "current_balance", "transaction_amount")
 
@@ -65,6 +77,9 @@ class FormState:
     first_name: str = ""
     middle_name: str = ""
     last_name: str = ""
+    # v1.5.0: address defaults to the placeholder, not blank, so a new account
+    # created without a typed address still satisfies the DB's NOT NULL column.
+    address: str = DEFAULT_ADDRESS
     account_number: str = ""
     current_balance: str = ""
     transaction_type: str = TRANSACTION_TYPES[0]
@@ -103,17 +118,20 @@ def reset_form_fields(form):
     return new_blank_form()
 
 
-def resolve_widget_states(user_mode):
+def resolve_widget_states(user_mode, has_loaded_account=False):
     """Pure mapping from the Customer Status radio to widget states.
 
-    New User     -> balance editable, Create button on, transactions off
-    Existing User -> balance readonly display, Create button off,
-                     transactions on
+    New User     -> balance editable, Create button on, Update button off,
+                    transactions off
+    Existing User -> balance readonly display, Create button off, transactions
+                    on, and the Update Account button on ONLY when an account
+                    is actually loaded (nothing to update otherwise).
     """
     is_new_user = user_mode == NEW_USER_MODE
     return {
         "balance_editable": is_new_user,
         "create_button_enabled": is_new_user,
+        "update_button_enabled": (not is_new_user) and has_loaded_account,
         "transaction_section_enabled": not is_new_user,
     }
 
@@ -139,6 +157,7 @@ def load_customer_into_form(form, customer):
         first_name=customer.first_name,
         middle_name=customer.middle_name,
         last_name=customer.last_name,
+        address=customer.address,
         account_number=str(customer.account_number),
         current_balance=f"{customer.current_balance:.2f}",
         loaded_account_number=customer.account_number,
@@ -160,8 +179,14 @@ class BankFormController:
         self.state = state or new_blank_form()
 
     def widget_states(self):
-        """The enabled/editable flags the view should apply right now."""
-        return resolve_widget_states(self.state.user_mode)
+        """The enabled/editable flags the view should apply right now.
+
+        v1.6.0: passes whether a real account is loaded so the Update Account
+        button is live only when there is something to update.
+        """
+        return resolve_widget_states(
+            self.state.user_mode,
+            has_loaded_account=self.state.loaded_account_number is not None)
 
     def set_user_mode(self, user_mode):
         """Customer Status radio changed (click or programmatic flip)."""
@@ -215,9 +240,26 @@ class BankFormController:
         data, and flip to Existing User so transactions unlock."""
         new_customer, result_message = self.bank_service.create_account(
             self.state.first_name, self.state.middle_name, self.state.last_name,
-            self.state.current_balance)
+            self.state.current_balance, address=self.state.address)
         if new_customer is None:
             # stay in New User mode; fields kept so the user can fix them
             return ViewUpdate(error=result_message)
         self.state = load_customer_into_form(self.state, new_customer)
+        return ViewUpdate(info=result_message)
+
+    def update_account(self):
+        """Update Account button: save the loaded account's names + address.
+
+        v1.6.0: guarded on a loaded account so the button can never edit a
+        draft. The service validates exactly like create_account; on success the
+        form is re-loaded from the returned Customer (canonical values).
+        """
+        if self.state.loaded_account_number is None:
+            return ViewUpdate(error="Load an account before updating")
+        succeeded, result_message, customer = self.bank_service.update_account(
+            self.state.loaded_account_number, self.state.first_name,
+            self.state.middle_name, self.state.last_name, self.state.address)
+        if not succeeded:
+            return ViewUpdate(error=result_message)
+        self.state = load_customer_into_form(self.state, customer)
         return ViewUpdate(info=result_message)

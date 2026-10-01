@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - tkinter GUI module.
-Version: 1.4.0
+Version: 1.6.0
 
 Windows:
     Main window          - Customer Status radios (Existing User / New User,
@@ -17,7 +17,8 @@ Windows:
                            initial deposit, and account type radio (kept from
                            the professor's original design; it shares the
                            same BankService.create_account as the inline path).
-    Customer Lookup      - ranked Account-ID-or-Name search popup.
+    Customer Lookup      - auto-loaded, alphabetically sorted account list
+                           with a live Filter box (v1.6.0).
     Transaction History  - Account ID prompt popup showing log entries.
 
 Theme: dark cloud blue (#4F587E) with lighter accent widgets - every
@@ -47,20 +48,33 @@ unit-tested headless. The pure form helpers that used to live in this file
 reset_form_fields, resolve_widget_states, format_history_line) moved to
 bank_controller and are re-imported here for backwards compatibility.
 
+v1.5.0 (week 6 - MySQL integration): an Address field was added to the
+Customer Information section and the separate Account Creation window, and
+the app now builds its default service over build_default_account_store(),
+which prefers MySQL and warns-and-falls-back to the file store when the
+database is unavailable.
+
+v1.6.0 (week 6 follow-up): an Update Account button sits to the right of the
+Create Account button and is enabled only in Existing User mode with a loaded
+account, saving edited names + address. The Customer Lookup dialog now
+auto-loads every account alphabetically and filters live as the user types.
+
 NOTABLE: tkinter is imported inside a try/except so this module can still be
 imported on machines without tkinter (lets the headless test runner reuse the
 pure form helpers re-exported below). The GUI itself only starts from main().
 """
 
-__version__ = "1.4.0"
+__version__ = "1.6.0"
 
 from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
                              NEW_USER_MODE, USER_MODES, BankFormController,
                              clear_transaction_fields, format_history_line,
                              new_blank_form, reset_form_fields,
                              resolve_widget_states)
-from bank_store import BankService
-from customer import ACCOUNT_TYPES, DEFAULT_ACCOUNT_TYPE, TRANSACTION_TYPES
+from bank_store import BankService, filter_accounts
+from customer import (ACCOUNT_TYPES, DEFAULT_ACCOUNT_TYPE, DEFAULT_ADDRESS,
+                      TRANSACTION_TYPES)
+from db_store import build_default_account_store
 
 try:
     import tkinter as tk
@@ -161,48 +175,53 @@ def make_styled_labelframe(parent_window, frame_text):
 
 
 class CustomerLookupDialog:
-    """Side menu lookup popup: search by Account ID OR Name.
+    """Side menu lookup popup: auto-loaded, alphabetically sorted, filterable.
 
-    Results are ranked best-match-first; double-click (or Load Account)
-    fills the main form. When both fields are filled, Account ID wins
-    because it is the strongest identifier.
+    v1.6.0: on open the dialog loads EVERY account (sorted last, then first,
+    then account number) and shows it immediately. Typing in the Filter box
+    narrows the list live (account number or name substring), so the user can
+    "hone in" without pressing a Search button. Double-click (or Load Account)
+    fills the main form.
     """
 
     def __init__(self, parent_window, bank_service, on_account_selected):
         self.bank_service = bank_service
         self.on_account_selected = on_account_selected
-        self.ranked_matches = []  # [(customer, match_score)] from the last search
+
+        # NOTABLE: the full alphabetical roster is read ONCE here, so filtering
+        # a keystroke is pure in-memory work (no repeated DB/file reads).
+        self.all_accounts = self.bank_service.list_accounts_alphabetically()
+        self.matching_accounts = list(self.all_accounts)
 
         self.lookup_window = tk.Toplevel(parent_window)
         self.lookup_window.title("SimpleBankOrderly - Customer Lookup")
         self.lookup_window.configure(bg=THEME["base"])
         self.lookup_window.grab_set()  # modal - main window waits
-        self.lookup_window.minsize(width=380, height=360)
+        self.lookup_window.minsize(width=420, height=400)
 
-        self.account_id_var = tk.StringVar()
-        self.name_var = tk.StringVar()
+        self.filter_var = tk.StringVar()
 
-        search_frame = make_styled_labelframe(self.lookup_window, "Search")
+        search_frame = make_styled_labelframe(self.lookup_window, "Filter")
         search_frame.pack(padx=10, pady=10, fill="x")
-        make_styled_label(search_frame, "Account ID:").grid(row=0, column=0, sticky="w", pady=2)
-        account_id_entry = make_styled_entry(search_frame, self.account_id_var)
-        account_id_entry.grid(row=0, column=1, pady=2, padx=4)
-        make_styled_label(search_frame, "Name:").grid(row=1, column=0, sticky="w", pady=2)
-        name_entry = make_styled_entry(search_frame, self.name_var)
-        name_entry.grid(row=1, column=1, pady=2, padx=4)
-        # Enter in either field runs the search
-        account_id_entry.bind("<Return>", lambda key_event: self._on_search())
-        name_entry.bind("<Return>", lambda key_event: self._on_search())
+        make_styled_label(search_frame, "Hone in on (name or account #):").grid(
+            row=0, column=0, sticky="w", pady=2)
+        filter_entry = make_styled_entry(search_frame, self.filter_var, width=26)
+        filter_entry.grid(row=0, column=1, pady=2, padx=4)
+        # NOTABLE: trace fires on every keystroke, so the list filters live.
+        self.filter_var.trace_add("write", lambda *_: self._refresh_results())
 
         button_frame = tk.Frame(self.lookup_window, bg=THEME["base"])
         button_frame.pack(pady=4)
-        make_styled_button(button_frame, "Search", self._on_search, width=12).pack(side="left", padx=6)
-        make_styled_button(button_frame, "Load Account", self._on_load_selected, width=12).pack(side="left", padx=6)
-        make_styled_button(button_frame, "Close", self.lookup_window.destroy, width=12).pack(side="left", padx=6)
+        make_styled_button(button_frame, "Clear Filter", self._on_clear_filter,
+                           width=12).pack(side="left", padx=6)
+        make_styled_button(button_frame, "Load Account", self._on_load_selected,
+                           width=12).pack(side="left", padx=6)
+        make_styled_button(button_frame, "Close", self.lookup_window.destroy,
+                           width=12).pack(side="left", padx=6)
 
-        results_frame = make_styled_labelframe(self.lookup_window, "Results (best match first)")
+        results_frame = make_styled_labelframe(self.lookup_window, "Accounts (A-Z)")
         results_frame.pack(padx=10, pady=10, fill="both", expand=True)
-        self.results_listbox = tk.Listbox(results_frame, height=8,
+        self.results_listbox = tk.Listbox(results_frame, height=10,
                                           bg=THEME["field_bg"], fg=THEME["field_text"],
                                           selectbackground=THEME["accent"],
                                           selectforeground=THEME["text"],
@@ -212,44 +231,37 @@ class CustomerLookupDialog:
         self.results_listbox.bind("<Double-1>", lambda mouse_event: self._on_load_selected())
         make_styled_label(results_frame,
                           "Double-click a result to load it into the main form.").pack(anchor="w")
-        self._set_results_message("Enter an Account ID or a Name, then press Search.")
+        self._refresh_results()
+        filter_entry.focus_set()
 
-    def _on_search(self):
-        """Account ID wins when both fields are filled (user's decision)."""
-        account_id_text = self.account_id_var.get().strip()
-        name_text = self.name_var.get().strip()
-        if account_id_text:
-            query_text = account_id_text
-        elif name_text:
-            query_text = name_text
-        else:
-            self._set_results_message("Enter an Account ID or a Name to search.")
-            return
-        self.ranked_matches = self.bank_service.search_accounts(query_text)
+    def _refresh_results(self):
+        """Re-filter the cached roster and repaint the listbox."""
+        self.matching_accounts = filter_accounts(self.all_accounts,
+                                                 self.filter_var.get())
         self.results_listbox.delete(0, "end")
-        if not self.ranked_matches:
-            self._set_results_message("No matching accounts found.")
+        if not self.matching_accounts:
+            self.results_listbox.insert("end", "No matching accounts found.")
             return
-        for customer, match_score in self.ranked_matches:
+        for customer in self.matching_accounts:
             result_row = (f"{customer.account_number}  |  {customer.full_name}"
                           f"  |  ${customer.current_balance:.2f}")
             self.results_listbox.insert("end", result_row)
 
+    def _on_clear_filter(self):
+        """Clear Filter button: show the whole auto-loaded roster again."""
+        self.filter_var.set("")
+
     def _on_load_selected(self):
         selected_indexes = self.results_listbox.curselection()
-        if not selected_indexes or not self.ranked_matches:
+        if not selected_indexes or not self.matching_accounts:
             messagebox.showinfo("Customer Lookup",
-                                "Search first, then select a result to load.",
+                                "Select an account to load.",
                                 parent=self.lookup_window)
             return
-        selected_customer, _match_score = self.ranked_matches[selected_indexes[0]]
+        selected_customer = self.matching_accounts[selected_indexes[0]]
         if self.on_account_selected:
             self.on_account_selected(selected_customer)
         self.lookup_window.destroy()
-
-    def _set_results_message(self, message_text):
-        self.results_listbox.delete(0, "end")
-        self.results_listbox.insert("end", message_text)
 
 
 class TransactionHistoryDialog:
@@ -332,6 +344,8 @@ class AccountCreationWindow:
         self.first_name_var = tk.StringVar()
         self.middle_name_var = tk.StringVar()
         self.last_name_var = tk.StringVar()
+        # v1.5.0: address defaults to the placeholder; blank keeps it.
+        self.address_var = tk.StringVar(value=DEFAULT_ADDRESS)
         self.initial_deposit_var = tk.StringVar()
         self.account_type_var = tk.StringVar(value=DEFAULT_ACCOUNT_TYPE)
 
@@ -341,6 +355,7 @@ class AccountCreationWindow:
         field_labels = (("First Name:", self.first_name_var),
                         ("Middle Name (optional):", self.middle_name_var),
                         ("Last Name:", self.last_name_var),
+                        ("Address:", self.address_var),
                         ("Initial Deposit ($):", self.initial_deposit_var))
         for row_index, (label_text, field_var) in enumerate(field_labels):
             make_styled_label(info_frame, label_text).grid(row=row_index, column=0,
@@ -371,7 +386,7 @@ class AccountCreationWindow:
         new_customer, result_message = self.bank_service.create_account(
             self.first_name_var.get(), self.middle_name_var.get(),
             self.last_name_var.get(), self.initial_deposit_var.get(),
-            self.account_type_var.get())
+            self.account_type_var.get(), self.address_var.get())
         if new_customer is None:
             messagebox.showerror("Account Creation Failed", result_message,
                                  parent=self.creation_window)
@@ -393,7 +408,10 @@ class SimpleBankApp:
     """
 
     def __init__(self, root_window, bank_service=None, controller=None):
-        self.bank_service = bank_service or BankService()
+        # v1.5.0: default storage prefers MySQL, falling back to the file store
+        # (with a warning) when the database or driver is unavailable.
+        self.bank_service = bank_service or BankService(
+            account_store=build_default_account_store())
         # NOTABLE (v1.4.0): a controller may be injected (tests/smoke runs);
         # otherwise we build one over the same service.
         self.controller = controller or BankFormController(self.bank_service)
@@ -408,6 +426,8 @@ class SimpleBankApp:
         self.first_name_var = tk.StringVar()
         self.middle_name_var = tk.StringVar()
         self.last_name_var = tk.StringVar()
+        # v1.5.0: address starts at the placeholder (controller.state default).
+        self.address_var = tk.StringVar(value=self.controller.state.address)
         self.account_number_var = tk.StringVar()
         self.current_balance_var = tk.StringVar()
         self.transaction_type_var = tk.StringVar(value=self.controller.state.transaction_type)
@@ -431,7 +451,8 @@ class SimpleBankApp:
         refresh_toggle_radiobutton_look(self.transaction_type_radios,
                                         self.transaction_type_var)
 
-        self._append_history_line("SimpleBankOrderly ready. accounts.txt and transactions.txt verified.")
+        self._append_history_line(
+            "SimpleBankOrderly ready. Customer storage and transactions.txt verified.")
 
     # ------------------------- Window construction -------------------------
     def _build_side_menu(self):
@@ -475,30 +496,37 @@ class SimpleBankApp:
             mode_radio.grid(row=0, column=1 + column_index, sticky="w", padx=(0, 8))
             self.user_mode_radios.append(mode_radio)
 
-        # Rows 1-4: name components (PDS section 3 - names stay split;
-        # v1.3: middle is optional, first/last stay required)
+        # Rows 1-5: name components (PDS section 3 - names stay split;
+        # v1.3: middle is optional, first/last stay required) plus the v1.5.0
+        # address (blank keeps the PLEASECHANGEME placeholder).
         info_fields = (("First Name:", self.first_name_var),
                        ("Middle Name (optional):", self.middle_name_var),
                        ("Last Name:", self.last_name_var),
-                       ("Account Number:", self.account_number_var))
+                       ("Account Number:", self.account_number_var),
+                       ("Address:", self.address_var))
         for row_index, (label_text, field_var) in enumerate(info_fields, start=1):
             make_styled_label(customer_frame, label_text).grid(row=row_index, column=0,
                                                                sticky="w", pady=2)
             make_styled_entry(customer_frame, field_var, width=22).grid(row=row_index,
                                                                         column=1, pady=2)
 
-        # Row 5: balance - editable Initial Deposit in New User mode, readonly
+        # Row 6: balance - editable Initial Deposit in New User mode, readonly
         # display in Existing User mode (label text follows the mode).
         self.balance_label = make_styled_label(customer_frame, "Current Balance ($):")
-        self.balance_label.grid(row=5, column=0, sticky="w", pady=2)
+        self.balance_label.grid(row=6, column=0, sticky="w", pady=2)
         self.balance_entry = make_styled_entry(customer_frame, self.current_balance_var,
                                                width=22, readonly=True)
-        self.balance_entry.grid(row=5, column=1, pady=2)
+        self.balance_entry.grid(row=6, column=1, pady=2)
 
-        # Row 6: the inline account creation button (New User mode only)
+        # Row 7: the inline account creation button (New User mode only) and,
+        # to its right, the Update Account button (Existing User mode only,
+        # v1.6.0) that saves edited names + address for the loaded account.
         self.create_account_button = make_styled_button(
             customer_frame, "Create Account", self._on_create_inline_account, width=18)
-        self.create_account_button.grid(row=6, column=1, sticky="w", pady=(4, 2))
+        self.create_account_button.grid(row=7, column=1, sticky="w", pady=(4, 2))
+        self.update_account_button = make_styled_button(
+            customer_frame, "Update Account", self._on_update_account, width=18)
+        self.update_account_button.grid(row=7, column=2, sticky="w", pady=(4, 2), padx=(6, 0))
 
     def _build_transaction_frame(self, main_frame):
         """Transaction section: type toggles + the single Amount field."""
@@ -560,6 +588,17 @@ class SimpleBankApp:
         elif update.info:
             messagebox.showinfo("Account Created", update.info, parent=self.root_window)
 
+    def _on_update_account(self):
+        """Existing User mode: save the loaded account's edited names + address."""
+        self._read_form_into_state()
+        update = self.controller.update_account()
+        self._write_state_into_form()
+        if update.error:
+            messagebox.showerror("Account Update Failed", update.error,
+                                 parent=self.root_window)
+        elif update.info:
+            messagebox.showinfo("Account Updated", update.info, parent=self.root_window)
+
     def _on_user_mode_change(self):
         """Customer Status changed (click or programmatic flip): let the
         controller apply its rule, then re-render the widgets from state.
@@ -585,6 +624,8 @@ class SimpleBankApp:
             self.balance_entry.configure(state="readonly")
         set_button_enabled(self.create_account_button,
                            widget_states["create_button_enabled"])
+        set_button_enabled(self.update_account_button,
+                           widget_states["update_button_enabled"])
         self._set_transaction_section_enabled(
             widget_states["transaction_section_enabled"])
 
@@ -643,6 +684,7 @@ class SimpleBankApp:
         state.first_name = self.first_name_var.get()
         state.middle_name = self.middle_name_var.get()
         state.last_name = self.last_name_var.get()
+        state.address = self.address_var.get()
         state.account_number = self.account_number_var.get()
         state.current_balance = self.current_balance_var.get()
         state.transaction_type = self.transaction_type_var.get()
@@ -658,6 +700,7 @@ class SimpleBankApp:
         self.first_name_var.set(state.first_name)
         self.middle_name_var.set(state.middle_name)
         self.last_name_var.set(state.last_name)
+        self.address_var.set(state.address)
         self.account_number_var.set(state.account_number)
         self.current_balance_var.set(state.current_balance)
         self.transaction_type_var.set(state.transaction_type)

@@ -68,6 +68,8 @@ customerClass
     • first_name (String): Customer's first name.
     • middle_name (String): customer's middle name.
     • last_name (String): customer's last name.
+    • address (String): customer's mailing address (v1.5.0, week 6) - stored in
+      the MySQL customers table; blank keeps the "PLEASECHANGEME" placeholder.
     • account_number (Integer): unique ID for the account (starts at 1000).
     • account_type (String): type of account (Checking or something).
     • current_balance (Float/ Decimal): running balance of the account.
@@ -146,11 +148,25 @@ IF Update Requested:
     UPDATE accounts.txt WITH current_balance
     CLEAR transaction input text boxes
 
+IF Update Account Requested (v1.6.0 -- Existing User mode + loaded account):
+    IF NO account is loaded THEN
+        Show Error "Load an account before updating"
+    ELSE IF First/Last names invalid OR address too long THEN
+        Show Error (same validators as account creation)
+    ELSE
+        SAVE edited first/middle/last name and address to storage
+        (MySQL: UPDATE customers SET last_name, first_name, middle_name,
+         address WHERE account_number = ?; file fallback rewrites the record)
+        RELOAD the form from the saved account; Show Info "Account N updated"
+    (Balance, account number, and account type are NOT editable here, and no
+     transaction-log entry is written -- an identity edit is not a money move.)
+
 IF Clear Requested:
     CLEAR deposit_amount and withdrawal_amount text boxes
 
 IF Reset Requested:
-    CLEAR all form text boxes (Names, Account Number, Transaction inputs)
+    CLEAR all form text boxes (Names, Account Number, Transaction inputs,
+    Account creation inputs) and restore the address placeholder
 ```
 		
 
@@ -163,6 +179,7 @@ Draw what the user will see.
 ---------------------------------------
 11.  Is a menu required, and if so, what functionality should be provided?
 - Main Window Navigation: includes buttons for Update (processes transaction), Clear (resets transaction boxes), Reset (clears all input fields), and Exit (closes application).
+- Customer Information buttons (v1.6.0): Create Account (New User mode) and, immediately to its right, Update Account (Existing User mode with a loaded account) which saves edited names + address.
 - Account Creation Window Navigation: includes input fields for Name components, Initial Deposit, and Save / Create Account button.
 - Side menu: includes buttons for Customer lookup and transaction history, And account creation. (This will be on the left of the main windows.)
 
@@ -177,8 +194,13 @@ Will the program read or write files?
 ☐ No
 X Yes
 If yes, describe:
-If user account is created it will write it to a accounts.txt:
-one record per line: account_number,lastname,firstname,middlename,current_balance
+v1.5.0/v1.6.0 (week 6): customer name, address, account number, and balance are
+stored in the MySQL `customers` database table (see db_store.py and
+docjar/notebin/wk6/mysql-setup.txt):
+account_number,last_name,first_name,middle_name,address,balance (DECIMAL(12,2)).
+The old accounts.txt was migrated into this table and retired. A file-backed
+AccountStore remains as an offline fallback and stores the same six fields:
+account_number,lastname,firstname,middlename,address,current_balance.
 if user makes a transaction, it will log it in transactions.txt:
 appends audit entries: account_number,amount,type,current_balance,timestamp
 
@@ -196,6 +218,10 @@ Amount too large to process ("1e999", 30+ digits): Amount is too large to proces
 Sub-cent amount ("0.001") rounding to $0.00: Minimum amount is $0.01
 Single amount over the cap: Amount exceeds the maximum transaction limit of $10,000.00
 Amount at/above the reporting threshold: transaction succeeds + "Currency Transaction Report (CTR) required" note
+Address longer than the DB column (v1.5.0): "Address must be 255 characters or fewer"
+Database unavailable at startup (v1.5.0): app warns and falls back to the file-backed AccountStore
+Update Account with no loaded account (v1.6.0): "Load an account before updating"
+Update Account with an invalid name/address (v1.6.0): same messages as account creation
 
 ---------------------------------------
 15. Testing Plan
@@ -211,8 +237,12 @@ Test #	Input	Expected Result
 7		click "reset" button. All form fields should be cleared for a supposed new user.
 7.5	after a #7 test, enter in the transaction fields and submit(park,h,j,1001,$100,Deposit($2000)). the transaction should be processed Normally.
 
-Automated pytest suite (v1.4.0) - 41 tests, all passing; the full run table
-lives in ./results.md. Tests 1-7.5 above map to test_1 .. test_7_5. The extra
+Automated pytest suite (v1.6.0) - 59 tests, all passing; the full run table
+lives in ./results.md. The 51 v1.5.0 tests still pass; tests 50-53 cover the
+Update Account path, tests 54 covers the MySQL UPDATE, and tests 55-57 cover
+the alphabetical list, the live filter, and the auto-loading lookup dialog
+(DB/dialog tests skip cleanly when the database or a display is unavailable).
+Tests 1-7.5 above map to test_1 .. test_7_5. The extra
 "try to break it" / edge cases the professor asked us to call out are:
     8    deposit $0.10 then $0.20 -> exactly $600.30 on file (Decimal, not float)
     9    name "J0hn" -> account creation blocked

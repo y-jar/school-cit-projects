@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - pytest suite (PDS section 15 + edge cases).
-Version: 1.4.0
+Version: 1.6.0
 
 v1.4.0 rewrote the old hand-rolled runner as a real pytest suite:
 
@@ -20,9 +20,24 @@ Testability changes this suite demonstrates:
 
 PDS test numbers 1-7.5 are kept in the test names. Tests 8+ are the extra
 "try to break it" / edge cases the professor asked us to call out.
+
+v1.5.0 (week 6 - MySQL integration) additions:
+    - the address field (customer.py default + controller forwarding) is
+      tested headless, like the rest of the domain logic.
+    - the MySqlAccountStore is exercised against a throwaway `customers_test`
+      table in the shared `bank` database. Those tests SKIP cleanly when
+      mysql-connector-python or the server is unavailable, so the file-backed
+      suite stays green on any machine.
+
+v1.6.0 (week 6 follow-up) additions:
+    - the file record is now 6 fields (address included), so the file fallback
+      round-trips address and Update Account works the same on both stores.
+    - Update Account: service persistence/validation, controller guard + success,
+      and the DB UPDATE, plus the alphabetical list and live filter helpers and
+      a headless-guarded lookup-dialog smoke.
 """
 
-__version__ = "1.4.0"
+__version__ = "1.6.0"
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -35,8 +50,13 @@ from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
                              clear_transaction_fields, format_history_line,
                              new_blank_form, reset_form_fields,
                              resolve_widget_states)
-from bank_store import AccountStore, BankService, TransactionLog
-from customer import CTR_NOTE, parse_positive_amount
+from bank_store import AccountStore, BankService, TransactionLog, filter_accounts
+from customer import (CTR_NOTE, DEFAULT_ADDRESS, MAX_ADDRESS_LENGTH,
+                      STARTING_ACCOUNT_NUMBER, Customer, parse_positive_amount)
+
+# NOTABLE: the DB tests never touch the real `customers` table - they use a
+# throwaway table created and dropped by the fixture below.
+DB_TEST_TABLE = "customers_test"
 
 # ------------------------- Test doubles / fixtures -------------------------
 # NOTABLE: a frozen clock makes every timestamp assertion exact and removes
@@ -111,11 +131,15 @@ def read_file_lines(file_path):
 
 
 def stored_balance(harness, account_number):
-    """Current balance for an account as written in accounts.txt (Decimal)."""
+    """Current balance for an account as written on file (Decimal).
+
+    v1.6.0: the record is 6 fields, so balance is index 5
+    (number,last,first,middle,address,balance).
+    """
     for record_line in read_file_lines(harness.account_file):
         record_fields = record_line.split(",")
         if record_fields[0] == str(account_number):
-            return Decimal(record_fields[4])
+            return Decimal(record_fields[5])
     return None
 
 
@@ -133,7 +157,8 @@ def test_1_create_account_john(bank):
     new_customer, _message = bank.service.create_account("John", "A", "Doe", "500")
     assert new_customer is not None
     assert new_customer.account_number == 1000
-    assert read_file_lines(bank.account_file) == ["1000,Doe,John,A,500.00"]
+    assert read_file_lines(bank.account_file) == \
+        ["1000,Doe,John,A,PLEASECHANGEME,500.00"]
 
 
 def test_2_nonnumeric_deposit(john):
@@ -185,7 +210,7 @@ def test_6_clear_button():
 def test_6_5_create_account_park(seeded):
     """Test 6.5: Create account (park, h, j, +$100) -> created with $100."""
     account_records = read_file_lines(seeded.account_file)
-    assert account_records[-1] == "1001,j,park,h,100.00"
+    assert account_records[-1] == "1001,j,park,h,PLEASECHANGEME,100.00"
     assert stored_balance(seeded, 1001) == Decimal("100.00")
 
 
@@ -277,17 +302,28 @@ def test_14_search_no_match(seeded):
 
 
 def test_15_user_mode_widget_states():
-    """Edge: Existing/New User mode mapping (the pure rule set)."""
+    """Edge: Existing/New User mode mapping (the pure rule set).
+
+    v1.6.0: update_button_enabled is on only in Existing User mode AND when a
+    real account is loaded.
+    """
     assert resolve_widget_states(NEW_USER_MODE) == {
         "balance_editable": True,
         "create_button_enabled": True,
+        "update_button_enabled": False,
         "transaction_section_enabled": False,
     }
     assert resolve_widget_states(EXISTING_USER_MODE) == {
         "balance_editable": False,
         "create_button_enabled": False,
+        "update_button_enabled": False,  # nothing loaded yet
         "transaction_section_enabled": True,
     }
+    assert resolve_widget_states(EXISTING_USER_MODE,
+                                 has_loaded_account=True)["update_button_enabled"] is True
+    # even New User with a loaded account (edge) must not enable Update
+    assert resolve_widget_states(NEW_USER_MODE,
+                                 has_loaded_account=True)["update_button_enabled"] is False
 
 
 def test_16_optional_middle_name(seeded):
@@ -295,7 +331,7 @@ def test_16_optional_middle_name(seeded):
     new_customer, _message = seeded.service.create_account("Ann", "", "Lee", "75")
     assert new_customer.account_number == 1002
     assert new_customer.full_name == "Ann Lee"  # no double space
-    assert read_file_lines(seeded.account_file)[-1] == "1002,Lee,Ann,,75.00"
+    assert read_file_lines(seeded.account_file)[-1] == "1002,Lee,Ann,,PLEASECHANGEME,75.00"
     assert seeded.service.search_accounts("Ann Lee")[0][0].account_number == 1002
     rejected_customer, _ = seeded.service.create_account("Bad", "X0", "Name", "10")
     assert rejected_customer is None
@@ -542,6 +578,223 @@ def test_39_gui_view_constructs(bank):
     app = SimpleBankApp(root, bank_service=bank.service)
     assert app.controller is not None
     assert app.controller.state.user_mode == EXISTING_USER_MODE
+    root.destroy()
+
+
+# =========================================================================
+# v1.5.0 - the address field (headless)
+# =========================================================================
+def test_40_address_defaults_to_placeholder(bank):
+    """Address: creating an account with no address stores the placeholder."""
+    new_customer, _message = bank.service.create_account("John", "A", "Doe", "500")
+    assert new_customer.address == DEFAULT_ADDRESS
+
+
+def test_41_address_round_trips_through_lookup(bank):
+    """Address: a provided address survives create -> file -> lookup (v1.6.0).
+
+    NOTABLE: the 6-field file fallback now persists address, so the round-trip
+    works identically to the MySQL store (test_45_db_add_and_find).
+    """
+    bank.service.create_account("Ann", "", "Lee", "75", address="12 Cherry Lane")
+    assert bank.service.lookup_account(1000).address == "12 Cherry Lane"
+
+
+def test_42_address_too_long_is_rejected(bank):
+    """Address: longer than the DB column width is blocked, nothing written."""
+    _customer, message = bank.service.create_account(
+        "Ann", "", "Lee", "75", address="x" * (MAX_ADDRESS_LENGTH + 1))
+    assert "address" in message.lower()
+    assert read_file_lines(bank.account_file) == []
+
+
+def test_43_controller_forwards_address(controller):
+    """Controller: the form address reaches create_account and the loaded form."""
+    controller.state.user_mode = NEW_USER_MODE
+    controller.state.first_name = "Ann"
+    controller.state.last_name = "Lee"
+    controller.state.current_balance = "250"
+    controller.state.address = "9 Oak Ave"
+    controller.create_inline_account()
+    # The controller forwards the form address into create_account, the file
+    # store persists it, and lookup reads it back.
+    assert controller.state.address == "9 Oak Ave"
+    assert controller.bank_service.lookup_account(1000).address == "9 Oak Ave"
+
+
+# =========================================================================
+# v1.5.0 - MySQL store (SKIPs cleanly when the driver/server is unavailable)
+# =========================================================================
+@pytest.fixture
+def mysql_store():
+    """Throwaway customers_test table; skips when MySQL is not reachable."""
+    db_module = pytest.importorskip("db_store")
+    if not db_module.MYSQL_CONNECTOR_AVAILABLE:
+        pytest.skip("mysql-connector-python is not installed")
+    try:
+        store = db_module.MySqlAccountStore(table_name=DB_TEST_TABLE)
+        store.ensure_schema()
+        cursor = store.connection.cursor()
+        cursor.execute(f"DELETE FROM {DB_TEST_TABLE}")
+        store.connection.commit()
+        cursor.close()
+    except Exception as connection_error:  # server down / auth refused
+        pytest.skip(f"MySQL unavailable: {connection_error}")
+    yield store
+    # NOTABLE: the throwaway table is dropped, never the real customers table.
+    cursor = store.connection.cursor()
+    cursor.execute(f"DROP TABLE IF EXISTS {DB_TEST_TABLE}")
+    store.connection.commit()
+    cursor.close()
+    store.close()
+
+
+def test_44_db_schema_has_required_columns(mysql_store):
+    """DB: the customers table exposes every required column."""
+    cursor = mysql_store.connection.cursor()
+    cursor.execute(f"SHOW COLUMNS FROM {DB_TEST_TABLE}")
+    column_names = {row[0] for row in cursor.fetchall()}
+    cursor.close()
+    assert {"account_number", "last_name", "first_name", "middle_name",
+            "address", "balance"} <= column_names
+
+
+def test_45_db_add_and_find(mysql_store):
+    """DB: add_customer then find_account returns the same fields."""
+    mysql_store.add_customer(1000, "Doe", "John", "A", "1 Main St", "500.00")
+    found = mysql_store.find_account(1000)
+    assert found is not None
+    assert found.full_name == "John A Doe"
+    assert found.address == "1 Main St"
+    assert found.current_balance == Decimal("500.00")
+
+
+def test_46_db_next_account_number(mysql_store):
+    """DB: empty table -> STARTING, then MAX+1 after an insert."""
+    assert mysql_store.next_account_number() == STARTING_ACCOUNT_NUMBER
+    mysql_store.add_customer(1000, "Doe", "John", "A", DEFAULT_ADDRESS, "500.00")
+    assert mysql_store.next_account_number() == 1001
+
+
+def test_47_db_update_balance(mysql_store):
+    """DB: update_balance persists an exact Decimal balance."""
+    mysql_store.add_customer(1000, "Doe", "John", "A", DEFAULT_ADDRESS, "500.00")
+    mysql_store.update_balance(1000, Decimal("612.34"))
+    assert mysql_store.find_account(1000).current_balance == Decimal("612.34")
+
+
+def test_48_db_migration_defaults_address(mysql_store, tmp_path):
+    """DB: migrating the legacy file fills the placeholder address."""
+    legacy_file = tmp_path / "accounts.txt"
+    legacy_file.write_text("1000,Doe,John,A,500.00\n1001,j,park,h,100.00\n",
+                           encoding="utf-8")
+    migrated = mysql_store.migrate_from_account_file(legacy_file)
+    assert migrated == 2
+    assert mysql_store.find_account(1001).address == DEFAULT_ADDRESS
+    assert mysql_store.find_account(1001).full_name == "park h j"
+
+
+def test_49_db_service_end_to_end(mysql_store, tmp_path):
+    """DB: a BankService over the MySQL store runs a full transaction flow."""
+    log_file = tmp_path / "transactions.txt"
+    service = BankService(mysql_store, TransactionLog(log_file, clock=FakeClock()))
+    created_customer, _ = service.create_account("John", "A", "Doe", "500")
+    assert created_customer.account_number == 1000
+    succeeded, _message, updated_customer = service.process_transaction(
+        1000, "Deposit", "100")
+    assert succeeded is True
+    assert updated_customer.current_balance == Decimal("600.00")
+    assert mysql_store.find_account(1000).current_balance == Decimal("600.00")
+
+
+# =========================================================================
+# v1.6.0 - Update Account (names + address) and the smarter lookup
+# =========================================================================
+def test_50_file_update_account_persists_fields(bank):
+    """Update: the file fallback saves edited names + address, keeps balance."""
+    bank.service.create_account("John", "A", "Doe", "500", address="1 Main St")
+    succeeded, message, updated = bank.service.update_account(
+        1000, "Jonathan", "B", "Doe", "2 Elm St")
+    assert succeeded is True
+    assert updated.full_name == "Jonathan B Doe"
+    reloaded = bank.service.lookup_account(1000)
+    assert reloaded.address == "2 Elm St"
+    assert reloaded.current_balance == Decimal("500.00")  # untouched
+    assert read_file_lines(bank.account_file) == \
+        ["1000,Doe,Jonathan,B,2 Elm St,500.00"]
+
+
+def test_51_update_account_validation(bank):
+    """Update: bad names, a bad address, and an unknown id are all rejected."""
+    bank.service.create_account("John", "A", "Doe", "500")
+    succeeded, message, _ = bank.service.update_account(1000, "J0hn", "A", "Doe", "x")
+    assert succeeded is False and "names" in message.lower()
+    succeeded, message, _ = bank.service.update_account(
+        1000, "John", "A", "Doe", "x" * (MAX_ADDRESS_LENGTH + 1))
+    assert succeeded is False and "address" in message.lower()
+    succeeded, message, _ = bank.service.update_account(9999, "Ann", "", "Lee", "x")
+    assert succeeded is False and message == "Account ID not found"
+
+
+def test_52_controller_update_requires_loaded_account(controller):
+    """Controller: Update Account with nothing loaded returns an error."""
+    update = controller.update_account()
+    assert update.error == "Load an account before updating"
+    assert update.info is None
+
+
+def test_53_controller_update_account_success(john_controller):
+    """Controller: a loaded account's edited address is saved and echoed back."""
+    john_controller.state.address = "9 Oak Ave"
+    update = john_controller.update_account()
+    assert update.error is None
+    assert "updated" in update.info.lower()
+    assert john_controller.state.address == "9 Oak Ave"
+    assert john_controller.bank_service.lookup_account(1000).address == "9 Oak Ave"
+
+
+def test_54_db_update_account_fields(mysql_store):
+    """DB: update_account rewrites names + address and leaves balance alone."""
+    mysql_store.add_customer(1000, "Doe", "John", "A", "1 Main St", "500.00")
+    mysql_store.update_account(Customer("Jonathan", "B", "Doe", 1000, "500.00",
+                                        address="2 Elm St"))
+    found = mysql_store.find_account(1000)
+    assert found.full_name == "Jonathan B Doe"
+    assert found.address == "2 Elm St"
+    assert found.current_balance == Decimal("500.00")
+
+
+def test_55_list_accounts_alphabetically(bank):
+    """Lookup: accounts come back sorted by last, then first (case-insensitive)."""
+    bank.service.create_account("Mia", "", "Zephyr", "10")   # 1000
+    bank.service.create_account("Ann", "", "Baker", "20")    # 1001
+    bank.service.create_account("Bob", "", "adams", "30")    # 1002
+    ordered = bank.service.list_accounts_alphabetically()
+    assert [customer.last_name for customer in ordered] == ["adams", "Baker", "Zephyr"]
+
+
+def test_56_filter_accounts():
+    """Lookup: filter_accounts matches account-number or name substrings."""
+    customers = [Customer("Ann", "", "Lee", 1002, "10.00"),
+                 Customer("John", "A", "Doe", 1000, "20.00")]
+    assert filter_accounts(customers, "") == customers          # blank -> all
+    assert [c.account_number for c in filter_accounts(customers, "doe")] == [1000]
+    assert [c.account_number for c in filter_accounts(customers, "1002")] == [1002]
+    assert filter_accounts(customers, "zzz") == []              # no match
+
+
+def test_57_lookup_dialog_autoloads_alphabetically(seeded):
+    """Smoke: the lookup dialog auto-loads the roster A-Z, or SKIPs headless."""
+    tk = pytest.importorskip("tkinter")
+    from bank_gui import CustomerLookupDialog
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip("no display available for tkinter")
+    root.withdraw()
+    dialog = CustomerLookupDialog(root, seeded.service, on_account_selected=None)
+    assert [c.account_number for c in dialog.all_accounts] == [1000, 1001]
+    dialog.lookup_window.destroy()
     root.destroy()
 
 

@@ -25,6 +25,7 @@ pkgs.mkShell {
     python3Packages.pip         # package installer
     python3Packages.pytest      # testing
     python3Packages.requests    # http client
+    python3Packages.mysql-connector  # MySQL client driver for db_store.py (week 6)
     python313Packages.tkinter
 
     # [node / js]
@@ -82,6 +83,10 @@ pkgs.mkShell {
     #[extras]
     alias cl="clear"
     alias ga="git add ."
+    alias test="python3 -m pytest test_bank.py -v"
+    alias run="python3 bank_gui.py"
+    alias db="mysql -u jar bank -e \"SELECT * FROM customers;\""
+    alias watch="watch -n 1 'mysql -u jar bank -e \"SELECT account_number, first_name, last_name, address, current_balance FROM customers;\"'"
     # =======[aliases]
   '';
 }
