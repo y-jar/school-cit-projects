@@ -176,9 +176,19 @@ ________________________________________
 Draw what the user will see.
 ![SimpleBankOrderlyAppMockUp(1).png](SimpleBankOrderlyAppMockUp(1).png)
 
+Theme (v1.7.0): every colour comes from the active palette in theme.py, so the
+whole UI (all four windows, entries, buttons, toggles, listbox, history pane,
+scrollbar) is themed from one place. The shipped default is "Gruvbox" (dark,
+medium); "Cloud Blue" is kept as the previous look. A Theme toggle in the side
+Menu recolours the open windows live, history rows are colour-tagged
+(COMPLETED green / FAILED red / CTR orange), and the choice is remembered in
+.bank_theme. Native OS window chrome and messagebox dialogs are outside the
+palette and stay platform-styled.
+
 ---------------------------------------
 11.  Is a menu required, and if so, what functionality should be provided?
 - Main Window Navigation: includes buttons for Update (processes transaction), Clear (resets transaction boxes), Reset (clears all input fields), and Exit (closes application).
+- Side menu Theme toggle (v1.7.0): a button-style radio group (Gruvbox / Cloud Blue) that recolours the app live and remembers the choice.
 - Customer Information buttons (v1.6.0): Create Account (New User mode) and, immediately to its right, Update Account (Existing User mode with a loaded account) which saves edited names + address.
 - Account Creation Window Navigation: includes input fields for Name components, Initial Deposit, and Save / Create Account button.
 - Side menu: includes buttons for Customer lookup and transaction history, And account creation. (This will be on the left of the main windows.)
@@ -237,11 +247,11 @@ Test #	Input	Expected Result
 7		click "reset" button. All form fields should be cleared for a supposed new user.
 7.5	after a #7 test, enter in the transaction fields and submit(park,h,j,1001,$100,Deposit($2000)). the transaction should be processed Normally.
 
-Automated pytest suite (v1.6.0) - 59 tests, all passing; the full run table
-lives in ./results.md. The 51 v1.5.0 tests still pass; tests 50-53 cover the
-Update Account path, tests 54 covers the MySQL UPDATE, and tests 55-57 cover
-the alphabetical list, the live filter, and the auto-loading lookup dialog
-(DB/dialog tests skip cleanly when the database or a display is unavailable).
+Automated pytest suite (v1.7.0) - 66 tests, all passing; the full run table
+lives in ./results.md. The 59 v1.6.0 tests still pass; tests 58-63 cover the
+theme registry, in-place apply/fallback, history tags, and persistence, and
+test 64 is the headless-guarded live recolour toggle (DB/dialog tests skip
+cleanly when the database or a display is unavailable).
 Tests 1-7.5 above map to test_1 .. test_7_5. The extra
 "try to break it" / edge cases the professor asked us to call out are:
     8    deposit $0.10 then $0.20 -> exactly $600.30 on file (Decimal, not float)

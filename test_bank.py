@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - pytest suite (PDS section 15 + edge cases).
-Version: 1.6.0
+Version: 1.7.0
 
 v1.4.0 rewrote the old hand-rolled runner as a real pytest suite:
 
@@ -35,9 +35,17 @@ v1.6.0 (week 6 follow-up) additions:
     - Update Account: service persistence/validation, controller guard + success,
       and the DB UPDATE, plus the alphabetical list and live filter helpers and
       a headless-guarded lookup-dialog smoke.
+
+v1.7.0 (themeable UI) additions:
+    - every theme defines the identical role set (a half-defined palette can
+      never be activated), unknown names fall back to Gruvbox, and apply_theme
+      mutates the shared THEME dict in place.
+    - persistence: save/load round-trip, invalid names refused, env override
+      precedence; history_tag_for_line maps COMPLETED/FAILED/CTR.
+    - headless-guarded smoke: the in-app toggle recolours the live window.
 """
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -45,6 +53,7 @@ from decimal import Decimal
 
 import pytest
 
+import theme
 from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
                              NEW_USER_MODE, BankFormController,
                              clear_transaction_fields, format_history_line,
@@ -795,6 +804,102 @@ def test_57_lookup_dialog_autoloads_alphabetically(seeded):
     dialog = CustomerLookupDialog(root, seeded.service, on_account_selected=None)
     assert [c.account_number for c in dialog.all_accounts] == [1000, 1001]
     dialog.lookup_window.destroy()
+    root.destroy()
+
+
+# =========================================================================
+# v1.7.0 - theme registry, persistence, and the live toggle
+# =========================================================================
+@pytest.fixture(autouse=True)
+def restore_active_theme():
+    """Snapshot the shared THEME dict and restore it after every test.
+
+    NOTABLE: theme.apply_theme mutates THEME in place, so without this a theme
+    test could leak its palette into later tests (the app and tests share the
+    same dict object).
+    """
+    snapshot = dict(theme.THEME)
+    yield
+    theme.THEME.clear()
+    theme.THEME.update(snapshot)
+
+
+def test_58_every_theme_defines_the_same_roles():
+    """Themes: every palette must define the identical role set, all hex."""
+    required_roles = set(theme.THEME_KEYS)
+    for theme_name, palette in theme.THEMES.items():
+        assert set(palette) == required_roles, f"{theme_name} has the wrong roles"
+        for role, colour in palette.items():
+            assert isinstance(colour, str) and colour.startswith("#") \
+                and len(colour) == 7, f"{theme_name}.{role} is not a hex colour"
+
+
+def test_59_apply_theme_mutates_the_shared_dict():
+    """Themes: apply_theme updates THEME in place (old references follow)."""
+    shared_identity = id(theme.THEME)
+    theme.apply_theme("Cloud Blue")
+    assert id(theme.THEME) == shared_identity
+    assert theme.THEME["base"] == theme.THEMES["Cloud Blue"]["base"]
+    theme.apply_theme("Gruvbox")
+    assert theme.THEME["base"] == theme.THEMES["Gruvbox"]["base"]
+
+
+def test_60_unknown_theme_falls_back_to_gruvbox():
+    """Themes: an unknown name resolves to the Gruvbox default."""
+    resolved_name = theme.apply_theme("No Such Theme")
+    assert resolved_name == theme.DEFAULT_THEME_NAME
+    assert theme.THEME == theme.THEMES[theme.DEFAULT_THEME_NAME]
+
+
+def test_61_history_tag_for_line():
+    """Themes: history rows map to success/error/warning/None correctly."""
+    assert theme.history_tag_for_line(
+        "2026-01-02 03:04:05-Deposit-100-COMPLETED | ok") == "success"
+    assert theme.history_tag_for_line(
+        "2026-01-02 03:04:05-Deposit-0.00-FAILED | bad") == "error"
+    assert theme.history_tag_for_line(
+        "ts-Deposit-10000-COMPLETED | Currency Transaction Report (CTR) required"
+    ) == "warning"          # CTR wins over COMPLETED
+    assert theme.history_tag_for_line("SimpleBankOrderly ready.") is None
+
+
+def test_62_theme_persistence_round_trip(tmp_path):
+    """Themes: save/load round-trips a valid name; invalid names are refused."""
+    settings = str(tmp_path / ".bank_theme")
+    assert theme.load_saved_theme(settings) is None
+    assert theme.save_theme("Cloud Blue", settings) is True
+    assert theme.load_saved_theme(settings) == "Cloud Blue"
+    assert theme.save_theme("Nope", settings) is False
+
+
+def test_63_resolve_startup_theme_precedence(monkeypatch, tmp_path):
+    """Themes: env override > saved file > Gruvbox default."""
+    settings = str(tmp_path / ".bank_theme")
+    assert theme.resolve_startup_theme(settings) == theme.DEFAULT_THEME_NAME
+    theme.save_theme("Cloud Blue", settings)
+    assert theme.resolve_startup_theme(settings) == "Cloud Blue"
+    monkeypatch.setenv("BANK_THEME", "Gruvbox")
+    assert theme.resolve_startup_theme(settings) == "Gruvbox"
+
+
+def test_64_gui_theme_toggle_recolors(monkeypatch, tmp_path, bank):
+    """Smoke: the in-app toggle recolours the live window, or SKIPs headless."""
+    tk = pytest.importorskip("tkinter")
+    from bank_gui import SimpleBankApp
+    # Redirect persistence so toggling never writes the repo's .bank_theme.
+    monkeypatch.setattr(theme, "SETTINGS_FILE_NAME", str(tmp_path / ".bank_theme"))
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip("no display available for tkinter")
+    root.withdraw()
+    app = SimpleBankApp(root, bank_service=bank.service)
+    app._on_theme_change("Cloud Blue")
+    assert theme.THEME["base"] == theme.THEMES["Cloud Blue"]["base"]
+    assert app.active_theme_name == "Cloud Blue"
+    app._on_theme_change("Gruvbox")
+    assert theme.THEME["base"] == theme.THEMES["Gruvbox"]["base"]
+    assert app.active_theme_name == "Gruvbox"
     root.destroy()
 
 

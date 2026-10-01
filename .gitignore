@@ -3,3 +3,5 @@ __pycache__
 # accounts.txt is retired (data migrated to MySQL); the file-store fallback may
 # recreate an empty one at runtime, so keep it out of version control.
 accounts.txt
+# Per-machine theme preference written by theme.save_theme() (v1.7.0).
+.bank_theme

@@ -1,7 +1,34 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.6.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest test_bank.py -v"` | **59/59 passed**
+Version: 1.7.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest test_bank.py -v"` | **66/66 passed**
 
-## v1.6.0 run - 2026-09-30 (latest, 59/59 passed)
+## v1.7.0 run - 2026-09-30 (latest, 66/66 passed)
+
+v1.7.0 moves the palette into `theme.py` (a selectable registry: Gruvbox dark by
+default, Cloud Blue kept) and repaints every themed widget live from an in-app
+Theme toggle. The 59 v1.6.0 tests still pass; 7 new tests cover the registry,
+persistence, per-line history tags, and the live toggle.
+
+| Test | Scenario | Expected | Actual | Pass |
+|------|----------|----------|--------|------|
+| 58 every_theme_defines_the_same_roles | Both palettes vs THEME_KEYS | Identical role sets, hex values | exact match, all #rrggbb | PASS |
+| 59 apply_theme_mutates_the_shared_dict | Switch palette | Same dict object updated in place | id unchanged; base flips per theme | PASS |
+| 60 unknown_theme_falls_back_to_gruvbox | apply_theme("No Such Theme") | Falls back to Gruvbox | resolved "Gruvbox"; THEME == Gruvbox | PASS |
+| 61 history_tag_for_line | COMPLETED / FAILED / CTR / other | success / error / warning / None | CTR wins over COMPLETED; ready line None | PASS |
+| 62 theme_persistence_round_trip | save then load a valid name | Round-trips; invalid refused | "Cloud Blue" round-trips; "Nope" -> False | PASS |
+| 63 resolve_startup_theme_precedence | env vs saved vs default | env > saved > Gruvbox | Gruvbox, then Cloud Blue, then env Gruvbox | PASS |
+| 64 gui_theme_toggle_recolors | Live window, toggle Cloud Blue/Gruvbox | Widgets recolour, state kept | base #4F587E then #282828; controller untouched | PASS |
+
+### v1.7.0 live recolour check (nix-shell, tkinter live)
+```
+gruvbox  | base #282828 | label #282828 | button #504945 | hist #1d2021 | success #b8bb26
+cloudblu | base #4F587E | label #4F587E | button #7B87AE | hist #3A4262 | success #7FA650
+```
+Every widget kind (window/root, label, button, entry, listbox, text, scrollbar)
+recolours on toggle; text tags recolour too. The saved `.bank_theme` preference
+persisted across separate processes during testing (then cleared so the app
+ships on the Gruvbox default).
+
+## v1.6.0 run - 2026-09-30 (archived, 59/59 passed)
 
 v1.6.0 adds the Update Account button and the auto-loading, filterable,
 alphabetically sorted Customer Lookup. The file store record is now 6 fields
@@ -345,6 +372,19 @@ transactions.txt:
 | 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero" | PASS |
 
 ## Notes / Limitations (current)
+- v1.7.0 theming: palette data/persistence live in theme.py (tkinter-free and
+  unit-tested); the widget painting/painters live in bank_gui. Live switching
+  relies on the widget registry - a widget not built through the themed
+  factories would not be repainted, so all widgets go through them.
+- v1.7.0 theming limits: the OS window title bar/decorations and the native
+  `messagebox` dialogs cannot be themed (they would need custom Toplevel dialogs).
+  Classic `tk.Scrollbar` colours (bg/troughcolor) may be ignored by the OS on
+  some platforms (notably macOS). Focus ring colour only shows while an entry
+  has focus and `highlightthickness > 0` (it is 1 here).
+- v1.7.0 preference: the chosen theme is saved to `.bank_theme` in the working
+  directory (gitignored). A read-only directory simply means the choice does not
+  persist. `BANK_THEME=<name>` overrides for one launch without rewriting the
+  saved file; unknown names fall back to Gruvbox.
 - v1.6.0 update: the Update Account button is enabled ONLY in Existing User
   mode with a real account loaded (a pure `resolve_widget_states` flag), so it
   can never edit a new-account draft. It saves names + address; account number,

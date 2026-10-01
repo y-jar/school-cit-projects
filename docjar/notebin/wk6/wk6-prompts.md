@@ -134,3 +134,130 @@ Docs updated: README.md, results.md (v1.6.0 table + notes), PDS sections 9/11/13
 --------------------------
 
 prompt:
+utilising the guide in the readme guidlines: apply a side menu Theme toggle for 1.7.0
+
+result:
+Done — gruvbox is in, live-switchable, and persistent. 66/66 tests pass.
+Answer to "how fine-grained?"
+You now have three levels:
+1. Role-level — 25 explicit roles in theme.py (base, pane, field_bg, field_bg_disabled, surface_accent, button_text, radio_select_bg, select_bg, focus_ring, border, scrollbar_*, plus semantic success/error/warning/info). Every widget reads these, so a palette is "one place".
+2. Per-widget/state — each widget kind has its own painter, so buttons, radios, entries (normal/readonly/disabled), listbox selection, labelframes, scrollbars, and the focus ring are independently colourable.
+3. Per-text-span — the history pane tags each row: COMPLETED green, FAILED red, CTR orange.
+Not colourable: OS title bar and native messagebox popups (would need custom dialogs).
+What was built (v1.7.0)
+- theme.py (new, tkinter-free): THEMES registry with Gruvbox (dark, medium — default) and Cloud Blue (old look preserved); apply_theme() mutates the shared THEME dict in place; history_tag_for_line(); and best-effort persistence in .bank_theme.
+- bank_gui.py: every themed widget is created via a factory that registers a painter and paints once immediately; repaint_all_themed_widgets() recolours live on switch (no rebuild, history/state preserved). Added a Theme toggle (button-style radios) in the side Menu; history rows now colour-tagged; scrolledtext scrollbar themed too.
+- Fallback: unknown/missing theme → Gruvbox; BANK_THEME=<name> overrides for one launch without rewriting the saved choice.
+- Tests 58–64 (registry/roles, in-place apply, fallback, tag mapping, save/load, env precedence, live-toggle smoke). Docs updated (README.md, results.md, PDS §10/11/15); .bank_theme gitignored.
+Try it
+nix-shell --run "python3 bank_gui.py"
+Pick Gruvbox or Cloud Blue under "Theme" in the left menu — it recolours instantly and is remembered next launch. (.bank_theme is currently absent, so it opens on Gruvbox.)
+Limitations: native window chrome/messageboxes stay platform-styled; classic tk.Scrollbar colours can be ignored on macOS; only widgets built through the themed factories get repainted (all of them are).
+
+-----------------------------------
+
+prompt:
+testing audit. hunt for more test cases like(this includes updating the test script):
+- audit for SQL injection vulnerabilities in your query strings and generate tests that simulate database connection drops (mysql.connector.errors.OperationalError) to verify the application catches the error and fails gracefully rather than crashing. 
+- database constraint violations, such as attempting to create a customer with an existing duplicate ID or attempting to insert a negative value if the schema strictly requires unsigned integers. 
+- audit parse_positive_amount + Gui edgecases
+- audit buisness logic: floating-point precision issues etc..
+- design tests simulating race conditions, such as two rapid consecutive withdrawal requests hitting the controller before the database has finished updating the balance from the first request. 
+- generate comprehensive pytest fixtures that automatically populate dummy customer and account objects for tests.
+i think that is it.
+
+planing result:
+I've audited db_store.py, bank_store.py, customer.py, bank_controller.py, the 66 existing tests, and the live schema. Here's what I found and the plan.
+Audit findings (gaps the new tests will expose)
+1. SQL injection: values are all parameterised (%s), but the table name is f-string interpolated and _validate_table_name only checks isalnum() + _. It wrongly accepts "1customers" (not a valid bare identifier) — a real (if minor) hardening gap. No test covers injection payloads.
+2. Connection drops crash the app: MySqlAccountStore methods don't catch mysql.connector.Error; BankService doesn't catch store exceptions. A mid-run OperationalError propagates out of the GUI callback. build_default_account_store only guards startup.
+3. Constraints: balance DECIMAL(12,2) is signed and there's no CHECK, so a direct add_customer(...,"-5.00") stores a negative balance. STRICT_TRANS_TABLES is on, so overlong VARCHAR and NOT NULL violations raise DataError/IntegrityError — currently uncaught.
+4. File-store malformed line: read_all_accounts does int(fields[0])/Decimal(fields[5]) on any 6-field line; a corrupted line (abc,...) raises ValueError out of lookups.
+5. Race: process_transaction is a read-modify-write with no lock/atomic update → concurrent withdrawals lose updates on the DB. Single-threaded tkinter hides it, but the store API is racy.
+6. parse_positive_amount: many un-tested edges (NaN/Infinity, 0.005 half-even rounding, 9999.999→10000.00, unicode digits, "1e3", "+5", .5, 1_000).
+Plan: testing audit + targeted hardening (v1.8.0)
+A. SQL-injection tests
+- Tighten _validate_table_name to ^[A-Za-z_][A-Za-z0-9_]*$ (finding #1); parametrised tests reject "customers; DROP…", "customers--", backtick/quote/space, "", None, "1customers", and accept "customers", "customers_test".
+- Value-injection: direct add_customer with first_name="Robert'); DROP TABLE customers_test; --" → stored literally, table survives, round-trips. find_account("1000 OR 1=1") → no match (parameterised). Search/filter payloads harmless.
+B. Connection-drop / graceful-failure tests
+- A stub store (no MySQL needed) that raises a configurable error per method; assert BankService returns failure tuples (create_account→(None,msg), process_transaction→(False,msg,cust), lookup→[]/None) instead of raising.
+- MySqlAccountStore with an injected fake connection whose cursor raises OperationalError → translated to a StorageError (finding #2). Gated by importorskip.
+- build_default_account_store falls back to AccountStore when mysql.connector.connect raises (monkeypatched), and emits a RuntimeWarning.
+- Optional DB-gated integration drop: from a second connection run KILL <connection_id>, then call a store method and assert graceful handling.
+C. Constraint-violation tests (MySQL-gated)
+- Duplicate PK (IntegrityError), NOT NULL (first_name=None), overlong VARCHAR(64) first name (DataError), address length boundary (255 ok / 256 rejected by validator before DB), negative balance direct insert, middle_name=None round-trips as "".
+D. parse_positive_amount + GUI edges (parametrised)
+- Inputs: "", whitespace, "abc", "12abc", "$100", "1,000", "1_000", "NaN", "Infinity", "-Infinity", "0", "-0.00", "0.004", "0.005", "0.006", "0.01", "9999.999", "10000.00", "10000.005", "10000.006", "1e3", "1e999", "+5", ".5", "007", "  100  ", unicode/fullwidth digits, 30-digit number, None.
+- Controller/GUI: amount None, invalid transaction type, non-numeric account id, blank account, whitespace amount, format_history_line with weird message.
+E. Float-precision / business-logic
+- 0.30-0.10-0.10==0.10; 1000×0.01==10.00; random sequence invariant (final == initial + Σdeposits − Σwithdrawals); as_money(0.1+0.2)==0.30; all balances are Decimal not float; quantize boundaries feed the CTR threshold (finding #6).
+F. Race-condition tests
+- Deterministic interleaving stub: a barrier forces two threads to read balance 500 before either writes; assert the invariant (final==300, never negative). 
+- Sequential stale-controller double-withdraw: two controllers loaded at $500, both withdraw $400 → second rejected, final $100.
+- DB-gated concurrent-withdraw with two connections (only meaningful once F-hardening lands).
+G. Fixtures/factories (new, shared)
+customer_factory, dummy_customers roster, stub_store(fail_on=…), generalised db_store_factory (unique temp table + drop, replacing the single mysql_store), parametrized_bank (file vs DB), frozen_clock, and parametrised amount tables.
+H. Code hardening these tests require (decisions below)
+- Graceful DB failure: StorageError + translation in MySqlAccountStore + BankService catches and returns messages; controller surfaces them.
+- Race: either an atomic apply_transaction() using SELECT … FOR UPDATE in a transaction (recommended), or optimistic compare-and-swap (UPDATE … WHERE balance=%s), or document-only.
+- Constraints: add CHECK (balance >= 0) (+ existing table migration note) and tighten the table-name regex.
+- File store: skip/repair malformed lines instead of raising (finding #4).
+I. Docs/versioning
+Bump to v1.8.0; update README.md, results.md (new run table + audit notes), and PDS §14/§15; note each finding's resolution.
+Verification
+nix-shell --run "python3 -m pytest test_bank.py -q" (new tests skip cleanly without MySQL/display), plus one live DB-gated concurrency/drop check.
+Four decisions before I finalize:
+→ Asked 4 questions
+# Questions
+How should the app handle a mid-run MySQL error (connection drop, constraint violation)?
+Reconnect + one retry, then fail
+How far should the race-condition fix go?
+Atomic FOR UPDATE transaction (Recommended)
+Add DB-level constraints and tighten the table-name check?
+Add CHECK(balance>=0) + strict table regex (Recommended)
+test_bank.py is already ~900 lines. Where should the audit tests live?
+New conftest.py + test_audit.py (Recommended)
+
+
+Audit complete and decisions locked in. Here's the implementation plan.
+Plan: security/failure/concurrency test audit + hardening (v1.8.0)
+1. New storage_errors.py
+StorageError(Exception) and ConnectionLostError(StorageError) — a tiny shared exception module so db_store can raise and bank_store can catch without an import cycle.
+2. db_store.py hardening
+- Strict table-name check: _validate_table_name → regex ^[A-Za-z_][A-Za-z0-9_]*$ (rejects "1customers", quotes, ;, --, spaces, empty/None).
+- CHECK constraint: CUSTOMERS_TABLE_SQL gains CHECK (balance >= 0); new ensure_constraints() queries information_schema.TABLE_CONSTRAINTS and adds the check on existing tables (so the live customers table upgrades too). New CLI --upgrade-schema.
+- Reconnect + one retry: add injectable connector=mysql.connector.connect; a _execute_with_retry(op) helper retries once after _reconnect() on connection errors (OperationalError/InterfaceError/errno 2006/2013/2055), then raises ConnectionLostError.
+- Error translation: non-connection mysql.connector.Errors (IntegrityError/DataError/ProgrammingError) → StorageError with friendly text; never retried.
+- Atomic apply_transaction(account_number, amount, type): start_transaction() → SELECT … FOR UPDATE → apply via Customer.deposit/withdraw → UPDATE → commit (rollback on failure/overdraft). Used so concurrent withdrawals can't lose updates. Same retry wrapper.
+3. bank_store.py hardening
+- AccountStore: threading.Lock around read-modify-write; add apply_transaction (file parity); skip malformed lines in read_all_accounts instead of raising ValueError (finding #4).
+- BankService: catches StorageError on every store call → returns failure tuples (create_account→(None,msg), process_transaction→(False,msg,cust), update_account→(False,msg,cust)) and neutrals for reads (lookup→None, search/list→[]). process_transaction delegates to apply_transaction when present, keeps the invalid-attempt logging path unchanged.
+4. bank_controller.py
+Defense-in-depth: wrap service calls in try/except StorageError (and a last-resort Exception) → ViewUpdate(error=…) so a GUI callback can never crash.
+5. Tests — new conftest.py + test_audit.py
+Move shared fixtures to conftest.py (FakeClock, BankHarness, bank, john, seeded, controller, john_controller, file helpers, generalized mysql_store, autouse restore_active_theme) and add factories: customer_factory, dummy_customers, stub_store(fail_on=…), db_store_factory (unique temp table + drop), parametrized_bank (file vs DB), frozen_clock.
+test_audit.py categories:
+Cat	Tests	Examples
+A Injection	~8	table-name payloads rejected/identifier accepted; injected name value stored literally + table survives; find_account("1000 OR 1=1") no match
+B Connection drop	~10	stub store raising per-method → graceful tuples; fake connection OperationalError → reconnect+retry succeeds once; second failure → ConnectionLostError→StorageError; build_default_account_store fallback on connect failure; DB-gated KILL <id> drop
+C Constraints	~8	duplicate PK → IntegrityError→StorageError; NOT NULL; overlong name/address (app + STRICT DB); negative balance rejected by CHECK; NULL middle round-trips
+D Amount/GUI edges	~30 (parametrized)	NaN/Infinity, 0.005 half-even, 9999.999→10000.00, 10000.006 rejected, 1e3, +5, .5, unicode digits, None, whitespace, 30-digit
+E Float precision	~8	0.30−0.10−0.10==0.10, 1000×0.01, random-sequence invariant, as_money(0.1+0.2)==0.30, types are Decimal
+F Races	~6	barrier-interleaved two-thread withdraw → final 300, never negative; stale double-controller withdraw → second rejected, final 100; DB two-connection concurrent withdraw with FOR UPDATE
+Plus selected hardening tests: name-length validation (MAX_NAME_LENGTH=64) to avoid DataError crashes.
+6. Docs / versioning
+Bump to v1.8.0 across changed modules; update README.md (new modules + audit note), results.md (run table + findings/resolutions), PDS §14 (new messages) and §15 (test count). Document each finding's fix/limitation.
+Verification
+nix-shell --run "python3 -m pytest -q"                 # whole suite (test_bank.py + test_audit.py)
+nix-shell --run "python3 db_store.py --init --upgrade-schema"   # applies CHECK to live customers
+mysql --socket=/run/mysqld/mysqld.sock bank -e "SHOW CREATE TABLE customers\G"
+Notes / limitations
+- Poking domain logic (Customer.deposit/withdraw) inside apply_transaction slightly blurs the store/service line — a deliberate trade for a single locked write path.
+- FOR UPDATE needs InnoDB (already) and a transaction per call; the file store uses a process lock only (single-machine parity).
+- Reconnect cannot happen for injected connections or when config is absent → graceful StorageError instead.
+- The live customers table gets the CHECK via --upgrade-schema; existing negative rows (none) would block the ALTER.
+Ready to implement on your go-ahead.
+
+---------------
+
+prompt plan fallow up:

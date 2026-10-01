@@ -7,13 +7,14 @@ to bundle: git bundle create project.bundle --all
 to unbundle: git clone project.bundle simple-bank-app
 to verify the bundle: git bundle verify project.bundle
 
-Modules (v1.6.0):
+Modules (v1.7.0):
     customer.py        -> domain: Customer + validators + input limits
     bank_store.py      -> file persistence (AccountStore/TransactionLog) + BankService
     db_store.py        -> MySQL persistence (MySqlAccountStore) + DB-first factory
+    theme.py           -> palette registry (Gruvbox/Cloud Blue) + theme persistence
     bank_controller.py -> headless form state + button logic (no tkinter)
     bank_gui.py        -> tkinter view over the controller
-    test_bank.py       -> pytest suite (59 tests; DB tests skip without MySQL)
+    test_bank.py       -> pytest suite (66 tests; DB tests skip without MySQL)
 
 Storage (week 6): customer name/address/account number/balance live in the
 MySQL `customers` table (see docjar/notebin/wk6/mysql-setup.txt); the
@@ -28,3 +29,12 @@ v1.6.0 features:
       (a parameterised SQL UPDATE on MySQL).
     - Customer Lookup auto-loads every account alphabetically (last, then first)
       and filters live in one Filter box.
+
+v1.7.0 features (theming):
+    - theme.py holds a palette registry: Gruvbox (dark, default) and Cloud Blue.
+      Every themed widget is painted through a registered painter, so the in-app
+      Theme toggle in the side Menu recolours the open windows live.
+    - History rows are colour-tagged: COMPLETED green, FAILED red, CTR orange.
+    - The chosen theme is remembered in .bank_theme (gitignored). An unknown
+      name falls back to Gruvbox. BANK_THEME=<name> overrides for one launch
+      without changing the saved preference.
