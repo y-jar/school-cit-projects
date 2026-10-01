@@ -232,6 +232,11 @@ Address longer than the DB column (v1.5.0): "Address must be 255 characters or f
 Database unavailable at startup (v1.5.0): app warns and falls back to the file-backed AccountStore
 Update Account with no loaded account (v1.6.0): "Load an account before updating"
 Update Account with an invalid name/address (v1.6.0): same messages as account creation
+Name longer than the DB column (v1.8.0): "Name must be 64 characters or fewer"
+Database connection lost mid-operation (v1.8.0): one reconnect+retry, then
+  "Database unavailable - please try again" (StorageError/ConnectionLostError) - no crash
+Database constraint violation (v1.8.0): translated to a StorageError message
+  (duplicate account number, empty required field, value too long, negative balance)
 
 ---------------------------------------
 15. Testing Plan
@@ -247,11 +252,12 @@ Test #	Input	Expected Result
 7		click "reset" button. All form fields should be cleared for a supposed new user.
 7.5	after a #7 test, enter in the transaction fields and submit(park,h,j,1001,$100,Deposit($2000)). the transaction should be processed Normally.
 
-Automated pytest suite (v1.7.0) - 66 tests, all passing; the full run table
-lives in ./results.md. The 59 v1.6.0 tests still pass; tests 58-63 cover the
-theme registry, in-place apply/fallback, history tags, and persistence, and
-test 64 is the headless-guarded live recolour toggle (DB/dialog tests skip
-cleanly when the database or a display is unavailable).
+Automated pytest suite (v1.8.0) - 163 tests, all passing; the full run table
+lives in ./results.md. The 66 v1.7.0 tests still pass; a new test_audit.py adds
+97 security/robustness tests (SQL injection, connection drops/reconnect,
+DB constraints, amount/GUI edges, decimal precision, and concurrency races),
+with shared fixtures in conftest.py + bank_test_helpers.py. DB tests skip
+cleanly without MySQL and GUI tests skip without a display.
 Tests 1-7.5 above map to test_1 .. test_7_5. The extra
 "try to break it" / edge cases the professor asked us to call out are:
     8    deposit $0.10 then $0.20 -> exactly $600.30 on file (Decimal, not float)

@@ -1,7 +1,44 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.7.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest test_bank.py -v"` | **66/66 passed**
+Version: 1.8.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest -v"` | **163/163 passed**
 
-## v1.7.0 run - 2026-09-30 (latest, 66/66 passed)
+## v1.8.0 run - 2026-09-30 (latest, 163/163 passed)
+
+v1.8.0 is the security/robustness testing audit. Shared fixtures moved to
+`conftest.py` (helpers/factories in `bank_test_helpers.py`) and a new
+`test_audit.py` covers SQL injection, connection drops, DB constraints, amount
+parsing, decimal precision, and concurrency races. The 66 v1.7.0 tests still
+pass; 97 new audit tests were added (many parametrized).
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| A | SQL injection | table-name payloads rejected; injected name value stored literally, table survives; service lookup rejects `"1000 OR 1=1"`; filter/search payloads inert | PASS |
+| B | Connection drops | stub-store failures return `STORAGE_ERROR_MESSAGE`; mysql IntegrityError -> StorageError; OperationalError -> reconnect+retry once -> else ConnectionLostError; build_default fallback warns; live KILL survived/graceful | PASS |
+| C | DB constraints | duplicate PK, NOT NULL, over-long name/address, negative balance INSERT/UPDATE all -> StorageError; `chk_<table>_balance_nonneg` present; NULL middle round-trips; app rejects >64-char names | PASS |
+| D | Amount/GUI edges | 21 rejection cases (`NaN`/`Infinity`/`$100`/`1,000`/`0.005`/`1e999`/30-digit/...), 11 acceptance cases, limit boundary, unicode digits, None amount, invalid type, non-numeric lookups | PASS |
+| E | Decimal precision | `0.30-0.10-0.10==0.10`; 100x$0.01==$1.00; `as_money(0.1+0.2)==0.30`; balances are Decimal; random-sequence invariant on file | PASS |
+| F | Races | two threads $500-$100->$300 (no lost update); 10 concurrent $100 withdrawals -> exactly 5 succeed, balance $0; stale double-controller rejected; MySQL two-connection FOR UPDATE -> $300 | PASS |
+
+### v1.8.0 live schema upgrade (real `bank` database)
+```
+$ nix-shell --run "python3 db_store.py --init --upgrade-schema"
+Ensured table `customers` and its non-negative balance CHECK.
+
+$ mysql ... -e "SHOW CREATE TABLE customers\G"
+  `balance` decimal(12,2) NOT NULL DEFAULT '0.00',
+  CONSTRAINT `chk_customers_balance_nonneg` CHECK ((`balance` >= 0))
+```
+
+### v1.8.0 audit findings -> resolutions
+| # | Finding | Resolution |
+|---|---------|------------|
+| 1 | table name only `isalnum()`-checked (accepted `1foo`) | strict `^[A-Za-z_][A-Za-z0-9_]*$` + tests |
+| 2 | mid-run mysql errors crashed the GUI callback | error translation + one reconnect/retry + `StorageError`/`ConnectionLostError`; BankService/controller return messages |
+| 3 | signed balance column allowed negatives | `CHECK (balance >= 0)` + `ensure_constraints()`/`--upgrade-schema` |
+| 4 | malformed file line raised out of lookup | malformed 6-field lines skipped |
+| 5 | read-modify-write race (lost update) | atomic `apply_transaction` (SELECT ... FOR UPDATE / thread lock) |
+| 6 | over-long name hit MySQL `DataError` | app-level 64-char name validation |
+
+## v1.7.0 run - 2026-09-30 (archived, 66/66 passed)
 
 v1.7.0 moves the palette into `theme.py` (a selectable registry: Gruvbox dark by
 default, Cloud Blue kept) and repaints every themed widget live from an in-app
@@ -372,6 +409,20 @@ transactions.txt:
 | 11 | Extra: $0 deposit | Blocked, positive values only | "Amount must be greater than zero" | PASS |
 
 ## Notes / Limitations (current)
+- v1.8.0 failure handling: the reconnect+retry is deliberately SINGLE-shot; a
+  persistent outage surfaces `ConnectionLostError`, which the service turns into
+  "Database unavailable - please try again". A connection injected by a test
+  cannot be reconnected (no config), so a drop there fails closed.
+- v1.8.0 concurrency: races are prevented per-transaction via row locks; true
+  multi-threaded use of one shared connection is still not supported (the tests
+  use the store's own lock, and two connections for the DB case). The GUI is
+  single-threaded (tkinter), so real races only arise from programmatic use.
+- v1.8.0 constraints: `CHECK (balance >= 0)` is enforced by MySQL 8.4; the live
+  `customers` table was upgraded in place. Adding the constraint would fail if a
+  pre-existing row were negative (none were).
+- v1.8.0 audit tests: DB-backed tests self-skip without mysql-connector-python
+  or the server; the GUI/theme smoke tests self-skip without a display. The full
+  suite is green headless (163/163) because of these guards.
 - v1.7.0 theming: palette data/persistence live in theme.py (tkinter-free and
   unit-tested); the widget painting/painters live in bank_gui. Live switching
   relies on the widget registry - a widget not built through the themed

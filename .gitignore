@@ -5,3 +5,4 @@ __pycache__
 accounts.txt
 # Per-machine theme preference written by theme.save_theme() (v1.7.0).
 .bank_theme
+__pycache__/

@@ -45,10 +45,8 @@ v1.7.0 (themeable UI) additions:
     - headless-guarded smoke: the in-app toggle recolours the live window.
 """
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 
-from dataclasses import dataclass
-from datetime import datetime
 from decimal import Decimal
 
 import pytest
@@ -60,102 +58,17 @@ from bank_controller import (EXISTING_USER_MODE, FORM_FIELD_NAMES,
                              new_blank_form, reset_form_fields,
                              resolve_widget_states)
 from bank_store import AccountStore, BankService, TransactionLog, filter_accounts
+# NOTABLE (v1.8.0): the shared fixtures/helpers moved to conftest.py +
+# bank_test_helpers.py so test_audit.py can reuse them.
+from bank_test_helpers import (DB_TEST_TABLE, BankHarness, FakeClock,
+                               last_log_entry, read_file_lines, stored_balance)
 from customer import (CTR_NOTE, DEFAULT_ADDRESS, MAX_ADDRESS_LENGTH,
                       STARTING_ACCOUNT_NUMBER, Customer, parse_positive_amount)
 
-# NOTABLE: the DB tests never touch the real `customers` table - they use a
-# throwaway table created and dropped by the fixture below.
-DB_TEST_TABLE = "customers_test"
-
-# ------------------------- Test doubles / fixtures -------------------------
-# NOTABLE: a frozen clock makes every timestamp assertion exact and removes
-# the last hidden datetime.now() dependency from the test path.
-FIXED_TIME = datetime(2026, 1, 2, 3, 4, 5)
-
-
-class FakeClock:
-    """Deterministic stand-in for datetime.now (callable, like the real one)."""
-
-    def __init__(self, fixed_time=FIXED_TIME):
-        self.fixed_time = fixed_time
-
-    def __call__(self):
-        return self.fixed_time
-
-
-@dataclass
-class BankHarness:
-    """Everything a test needs to inspect one isolated bank."""
-
-    service: BankService
-    account_file: object
-    log_file: object
-    clock: FakeClock
-
-
-@pytest.fixture
-def bank(tmp_path):
-    """Fresh, isolated BankService writing to tmp_path with a frozen clock."""
-    clock = FakeClock()
-    account_file = tmp_path / "accounts.txt"
-    log_file = tmp_path / "transactions.txt"
-    service = BankService(AccountStore(account_file),
-                          TransactionLog(log_file, clock=clock))
-    return BankHarness(service, account_file, log_file, clock)
-
-
-@pytest.fixture
-def john(bank):
-    """PDS baseline: account 1000 for John A Doe with a $500.00 balance."""
-    bank.service.create_account("John", "A", "Doe", "500")
-    return bank
-
-
-@pytest.fixture
-def seeded(john):
-    """PDS baseline plus account 1001 for park h j with $100.00."""
-    john.service.create_account("park", "h", "j", "100")
-    return john
-
-
-@pytest.fixture
-def controller(bank):
-    """Headless controller over the fresh bank and the same frozen clock."""
-    return BankFormController(bank.service, clock=bank.clock)
-
-
-@pytest.fixture
-def john_controller(john):
-    """Headless controller with account 1000 really loaded into the form."""
-    form = BankFormController(john.service, clock=john.clock)
-    form.load_customer(john.service.lookup_account(1000))
-    return form
-
-
-# ------------------------- File inspection helpers -------------------------
-def read_file_lines(file_path):
-    """Non-blank lines of a data file, newline-stripped."""
-    with open(file_path, "r", encoding="utf-8") as data_file:
-        return [line.rstrip("\n") for line in data_file if line.strip()]
-
-
-def stored_balance(harness, account_number):
-    """Current balance for an account as written on file (Decimal).
-
-    v1.6.0: the record is 6 fields, so balance is index 5
-    (number,last,first,middle,address,balance).
-    """
-    for record_line in read_file_lines(harness.account_file):
-        record_fields = record_line.split(",")
-        if record_fields[0] == str(account_number):
-            return Decimal(record_fields[5])
-    return None
-
-
-def last_log_entry(harness):
-    """Most recent transactions.txt entry, or empty string."""
-    log_lines = read_file_lines(harness.log_file)
-    return log_lines[-1] if log_lines else ""
+# NOTABLE (v1.8.0): the shared fixtures (bank/john/seeded/controller/
+# mysql_store), helpers (FakeClock/BankHarness/read_file_lines/stored_balance/
+# last_log_entry), and the theme snapshot now live in conftest.py and
+# bank_test_helpers.py; they are imported at the top of this file.
 
 
 # =========================================================================
@@ -634,28 +547,8 @@ def test_43_controller_forwards_address(controller):
 # =========================================================================
 # v1.5.0 - MySQL store (SKIPs cleanly when the driver/server is unavailable)
 # =========================================================================
-@pytest.fixture
-def mysql_store():
-    """Throwaway customers_test table; skips when MySQL is not reachable."""
-    db_module = pytest.importorskip("db_store")
-    if not db_module.MYSQL_CONNECTOR_AVAILABLE:
-        pytest.skip("mysql-connector-python is not installed")
-    try:
-        store = db_module.MySqlAccountStore(table_name=DB_TEST_TABLE)
-        store.ensure_schema()
-        cursor = store.connection.cursor()
-        cursor.execute(f"DELETE FROM {DB_TEST_TABLE}")
-        store.connection.commit()
-        cursor.close()
-    except Exception as connection_error:  # server down / auth refused
-        pytest.skip(f"MySQL unavailable: {connection_error}")
-    yield store
-    # NOTABLE: the throwaway table is dropped, never the real customers table.
-    cursor = store.connection.cursor()
-    cursor.execute(f"DROP TABLE IF EXISTS {DB_TEST_TABLE}")
-    store.connection.commit()
-    cursor.close()
-    store.close()
+# NOTABLE (v1.8.0): the `mysql_store` fixture moved to conftest.py so
+# test_audit.py shares the exact same throwaway-table setup/teardown.
 
 
 def test_44_db_schema_has_required_columns(mysql_store):
@@ -810,18 +703,8 @@ def test_57_lookup_dialog_autoloads_alphabetically(seeded):
 # =========================================================================
 # v1.7.0 - theme registry, persistence, and the live toggle
 # =========================================================================
-@pytest.fixture(autouse=True)
-def restore_active_theme():
-    """Snapshot the shared THEME dict and restore it after every test.
-
-    NOTABLE: theme.apply_theme mutates THEME in place, so without this a theme
-    test could leak its palette into later tests (the app and tests share the
-    same dict object).
-    """
-    snapshot = dict(theme.THEME)
-    yield
-    theme.THEME.clear()
-    theme.THEME.update(snapshot)
+# NOTABLE (v1.8.0): the autouse `restore_active_theme` snapshot fixture moved
+# to conftest.py so both test files get the same theme isolation.
 
 
 def test_58_every_theme_defines_the_same_roles():

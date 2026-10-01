@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Presentation controller module.
-Version: 1.6.0
+Version: 1.8.0
 
 The testability layer added in v1.4.0. Everything the "Update / Clear /
 Reset / Create" buttons actually DO now lives here as plain Python over a
@@ -37,15 +37,21 @@ v1.6.0 change (week 6 follow-up): `update_account()` intent + the
 `update_button_enabled` widget flag. The Update Account button lives beside
 Create Account but is enabled only in Existing User mode with a real account
 loaded, so the mode rules stay in one pure function and remain headless-tested.
+
+v1.8.0 change (testing audit): the intent methods defensively catch
+StorageError from the service and return a `ViewUpdate.error`, so a storage
+outage can never raise out of a GUI callback even if a backend slips past the
+service's own handling.
 """
 
-__version__ = "1.6.0"
+__version__ = "1.8.0"
 
 from dataclasses import dataclass, replace
 from datetime import datetime
 
 from bank_store import TIMESTAMP_FORMAT
 from customer import CTR_NOTE, DEFAULT_ADDRESS, TRANSACTION_TYPES
+from storage_errors import StorageError
 
 # ------------------------- User-mode constants -------------------------
 EXISTING_USER_MODE = "Existing User"
@@ -216,8 +222,13 @@ class BankFormController:
         """Update button: one deposit OR one withdrawal, then clear the amount."""
         attempted_amount_text = self.state.transaction_amount
         transaction_type = self.state.transaction_type
-        succeeded, result_message, customer = self.bank_service.process_transaction(
-            self.state.account_number, transaction_type, attempted_amount_text)
+        try:
+            succeeded, result_message, customer = self.bank_service.process_transaction(
+                self.state.account_number, transaction_type, attempted_amount_text)
+        except StorageError as storage_error:
+            # PDS section 9: the amount is still cleared after the attempt.
+            self.state = clear_transaction_fields(self.state)
+            return ViewUpdate(error=str(storage_error))
 
         timestamp_text = self.clock().strftime(TIMESTAMP_FORMAT)
         history_line = format_history_line(timestamp_text, transaction_type,
@@ -238,9 +249,12 @@ class BankFormController:
     def create_inline_account(self):
         """New User mode: create the account from the form, KEEP the typed
         data, and flip to Existing User so transactions unlock."""
-        new_customer, result_message = self.bank_service.create_account(
-            self.state.first_name, self.state.middle_name, self.state.last_name,
-            self.state.current_balance, address=self.state.address)
+        try:
+            new_customer, result_message = self.bank_service.create_account(
+                self.state.first_name, self.state.middle_name, self.state.last_name,
+                self.state.current_balance, address=self.state.address)
+        except StorageError as storage_error:
+            return ViewUpdate(error=str(storage_error))
         if new_customer is None:
             # stay in New User mode; fields kept so the user can fix them
             return ViewUpdate(error=result_message)
@@ -256,9 +270,12 @@ class BankFormController:
         """
         if self.state.loaded_account_number is None:
             return ViewUpdate(error="Load an account before updating")
-        succeeded, result_message, customer = self.bank_service.update_account(
-            self.state.loaded_account_number, self.state.first_name,
-            self.state.middle_name, self.state.last_name, self.state.address)
+        try:
+            succeeded, result_message, customer = self.bank_service.update_account(
+                self.state.loaded_account_number, self.state.first_name,
+                self.state.middle_name, self.state.last_name, self.state.address)
+        except StorageError as storage_error:
+            return ViewUpdate(error=str(storage_error))
         if not succeeded:
             return ViewUpdate(error=result_message)
         self.state = load_customer_into_form(self.state, customer)

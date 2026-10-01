@@ -261,3 +261,66 @@ Ready to implement on your go-ahead.
 ---------------
 
 prompt plan fallow up:
+please update the shell.nix aliases to reflect the new tests. If it is needed.
+
+result for plan for update 1.8.0:
+Yes — it's needed. shell.nix currently has:
+alias test="python3 -m pytest test_bank.py -v"
+That only runs test_bank.py, so the new test_audit.py would be silently skipped. Also the watch alias selects a non-existent current_balance column (the table column is balance), so it errors today.
+Plan: shell.nix alias update (addendum to v1.8.0)
+Replace/extend the test aliases and add them to the shellHook help text:
+alias test="python3 -m pytest -v"                 # whole suite: test_bank.py + test_audit.py
+alias testq="python3 -m pytest -q"                # quiet whole suite
+alias testfile="python3 -m pytest test_bank.py -v" # only the original suite
+alias testaudit="python3 -m pytest test_audit.py -v" # only the new audit suite
+alias testdb="python3 -m pytest -v -k 'db or mysql or constraint or reconnect or race'"
+alias run="python3 bank_gui.py"
+alias db="mysql -u jar bank -e \"SELECT * FROM customers;\""
+alias watch="watch -n 1 'mysql -u jar bank -e \"SELECT account_number, first_name, last_name, address, balance FROM customers;\"'"
+Plus fix the watch alias (current_balance → balance) and list the test commands in the "Extra Commands" echo block.
+Notes:
+- pytest (no file) auto-discovers both test files and conftest.py, so the generic test alias is the safe default; the extra aliases are conveniences.
+- The DB/race tests still self-skip without MySQL, so test/testq stay green headless.
+- No shell.nix version field exists, so no version bump there; the README will list these aliases.
+Two quick confirmations:
+# Questions
+Which alias set do you want in shell.nix?
+Minimal: just fix `test` to run the whole suite
+The `watch` alias references a non-existent `current_balance` column. Fix it?
+Yes, change to `balance` (Recommended)
++ Thought: 1.4s
+Locked in. The shell.nix change folds into the v1.8.0 implementation as two line edits:
+# line 86: run the WHOLE suite (test_bank.py + test_audit.py + conftest.py)
+alias test="python3 -m pytest -v"
+# line 89: fix the non-existent column (current_balance -> balance)
+alias watch="watch -n 1 'mysql -u jar bank -e \"SELECT account_number, first_name, last_name, address, balance FROM customers;\"'"
+No new aliases, no help-text changes (consistent with the existing style, which doesn't list test/run/db either). Everything else in the v1.8.0 plan stands.
+That completes the plan. Summary of the full v1.8.0 change set awaiting your go-ahead:
+- New: storage_errors.py, conftest.py, test_audit.py.
+- db_store.py: strict table-name regex; CHECK (balance >= 0) + ensure_constraints() + --upgrade-schema; injectable connector with reconnect+one-retry; mysql error translation to StorageError; atomic apply_transaction (SELECT … FOR UPDATE).
+- bank_store.py: thread lock + apply_transaction for the file store; malformed-line skip; StorageError handling in BankService.
+- bank_controller.py: guard service calls → ViewUpdate(error=…).
+- shell.nix: the two edits above.
+- Tests: injection, connection-drop/retry, constraints, parse_positive_amount/GUI edges, float precision, races, plus shared fixtures/factories.
+- Docs: README, results.md (run table + audit findings), PDS §14/§15; versions → 1.8.0.
+Say the word and I'll implement.
+
+result:
+Done. 163/163 tests pass (66 core + 97 new audit tests, no skips), and the live DB was upgraded.
+What was implemented (v1.8.0)
+New files
+- storage_errors.py — StorageError / ConnectionLostError.
+- bank_test_helpers.py — shared doubles/factories (FakeClock, BankHarness, file helpers, make_customer, dummy_customers, StubAccountStore with failure injection).
+- conftest.py — shared fixtures (bank, john, seeded, controller, john_controller, mysql_store, db_store_factory, db_bank, factories, autouse theme snapshot).
+- test_audit.py — 97 tests across the six categories.
+Hardening (the audit's findings)
+- Injection (#1): _validate_table_name now enforces ^[A-Za-z_][A-Za-z0-9_]*$; all values stay parameterized.
+- Connection drops (#2): MySqlAccountStore translates every mysql.connector error to StorageError, reconnects and retries once on a dropped link, then raises ConnectionLostError; BankService returns STORAGE_ERROR_MESSAGE and the controller returns a ViewUpdate.error — no GUI crash.
+- Constraints (#3): CHECK (balance >= 0) added (chk_<table>_balance_nonneg), plus ensure_constraints() and --upgrade-schema; the live customers table was upgraded.
+- Malformed file lines (#4): skipped instead of raising.
+- Race (#5): atomic apply_transaction — SELECT … FOR UPDATE transaction on MySQL, threading.Lock on the file store.
+- Name length (#6): MAX_NAME_LENGTH = 64 validation so over-long names can't trip MySQL's DataError.
+Tests cover: injection payloads; graceful failure + real KILL connection; duplicate PK / NOT NULL / over-long / negative-balance violations; 30+ parse_positive_amount/GUI edges; decimal-precision invariants; and races (two-thread no-lost-update, 10-thread no-overdraft, stale double-controller, two-connection MySQL FOR UPDATE).
+shell.nix: test now runs the whole suite (pytest -v); fixed the watch alias column (current_balance → balance).
+Docs: README.md, results.md (v1.8.0 run table, findings→resolutions, notes), PDS §14/§15. Files bumped: customer.py, bank_store.py, db_store.py, bank_controller.py, new modules/tests → 1.8.0 (bank_gui.py/theme.py unchanged, stay 1.7.0).
+Nothing committed. Note docjar/notebin/wk6/wk6-prompts.md shows as modified — that predates this work and I left it alone.

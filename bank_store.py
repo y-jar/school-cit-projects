@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - File persistence and service module.
-Version: 1.6.0
+Version: 1.8.0
 
 Three classes, layered so the GUI never touches file I/O directly:
     AccountStore   -> reads/writes accounts.txt (one record per line)
@@ -58,23 +58,41 @@ v1.6.0 changes (week 6 follow-up - address editing and smarter lookup):
       auto-loading, filterable Customer Lookup. The existing ranked
       search_accounts() is unchanged and still available.
 
+v1.8.0 changes (testing-audit hardening):
+    - AccountStore gets a threading.Lock and an atomic apply_transaction()
+      (read-modify-write under the lock), matching the MySQL store so the
+      service has one locked write path on both backends.
+    - read_all_accounts skips malformed 6-field lines instead of raising
+      ValueError out of a lookup.
+    - BankService catches StorageError from any store call and returns a
+      graceful message/neutral instead of letting a database outage crash a
+      GUI callback. process_transaction delegates to store.apply_transaction
+      when available.
+
 File layouts (PDS section 13):
     accounts.txt:     account_number,lastname,firstname,middlename,address,current_balance
     transactions.txt: account_number,amount,type,current_balance,timestamp
     customers (MySQL): account_number,last_name,first_name,middle_name,address,balance
 """
 
-__version__ = "1.6.0"
+__version__ = "1.8.0"
 
 import os
+import threading
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, MAX_TRANSACTION_AMOUNT,
                       STARTING_ACCOUNT_NUMBER, TRANSACTION_TYPES, Customer,
                       DEFAULT_ACCOUNT_TYPE, DEFAULT_ADDRESS, as_money,
-                      describe_reporting, is_valid_name, is_valid_optional_address,
-                      is_valid_optional_name, parse_positive_amount)
+                      describe_reporting, is_valid_name, is_valid_name_length,
+                      is_valid_optional_address, is_valid_optional_name,
+                      parse_positive_amount)
+from storage_errors import StorageError
+
+# NOTABLE (v1.8.0): the single message shown whenever storage is unreachable, so
+# every layer (service, controller, tests) agrees on the wording.
+STORAGE_ERROR_MESSAGE = "Database unavailable - please try again"
 
 # NOTABLE: shared timestamp format - the log file and the GUI history line
 # both use it, and tests parse it back out of the files.
@@ -91,6 +109,9 @@ class AccountStore:
 
     def __init__(self, account_file_path=ACCOUNT_FILE_NAME):
         self.account_file_path = account_file_path
+        # NOTABLE (v1.8.0): guards the read-modify-write in apply_transaction so
+        # two threads cannot interleave and lose a balance update.
+        self._lock = threading.RLock()
 
     def ensure_file_exists(self):
         """Startup behavior (PDS section 12): create the file when missing."""
@@ -106,14 +127,19 @@ class AccountStore:
                 if len(record_fields) != 6:
                     continue  # skip blank/malformed lines instead of crashing
                 # layout: number,lastname,firstname,middlename,address,balance
-                customers.append(Customer(
-                    first_name=record_fields[2],
-                    middle_name=record_fields[3],
-                    last_name=record_fields[1],
-                    account_number=int(record_fields[0]),
-                    current_balance=Decimal(record_fields[5]),
-                    address=record_fields[4],
-                ))
+                # NOTABLE (v1.8.0): a corrupted field (non-numeric id or balance)
+                # is skipped instead of raising ValueError out of a lookup.
+                try:
+                    customers.append(Customer(
+                        first_name=record_fields[2],
+                        middle_name=record_fields[3],
+                        last_name=record_fields[1],
+                        account_number=int(record_fields[0]),
+                        current_balance=Decimal(record_fields[5]),
+                        address=record_fields[4],
+                    ))
+                except (ValueError, InvalidOperation):
+                    continue
         return customers
 
     def find_account(self, account_number):
@@ -175,6 +201,35 @@ class AccountStore:
                     updated_lines.append(record_line)
         with open(self.account_file_path, "w", encoding="utf-8") as account_file:
             account_file.writelines(updated_lines)
+
+    def _write_all_accounts(self, customers):
+        """Rewrite the whole file from a customer list (used under the lock)."""
+        with open(self.account_file_path, "w", encoding="utf-8") as account_file:
+            for customer in customers:
+                account_file.write(self._format_record(customer))
+
+    def apply_transaction(self, account_number, amount, transaction_type):
+        """Atomic read-modify-write of one balance under the file lock.
+
+        v1.8.0: mirrors MySqlAccountStore.apply_transaction so BankService has
+        one locked write path on both backends. Returns
+        (succeeded: bool, message: str, customer_or_None).
+        """
+        with self._lock:
+            all_customers = self.read_all_accounts()
+            target_customer = next(
+                (customer for customer in all_customers
+                 if customer.account_number == account_number), None)
+            if target_customer is None:
+                return False, "Account ID not found", None
+            if transaction_type == TRANSACTION_TYPES[0]:      # "Deposit"
+                succeeded, message = target_customer.deposit(amount)
+            else:
+                succeeded, message = target_customer.withdraw(amount)
+            if not succeeded:
+                return False, message, target_customer
+            self._write_all_accounts(all_customers)
+            return True, message, target_customer
 
 
 class TransactionLog:
@@ -240,6 +295,10 @@ class BankService:
             return None, "First and Last names are required (letters only)"
         if not is_valid_optional_name(middle_name):
             return None, "Middle name is optional but must be letters only"
+        # v1.8.0: names must also fit the VARCHAR(64) columns.
+        if not (is_valid_name_length(first_name) and is_valid_name_length(last_name)
+                and is_valid_name_length(middle_name)):
+            return None, "Name must be 64 characters or fewer"
         # v1.5.0: the address is optional (blank keeps DEFAULT_ADDRESS) but must
         # fit the database column so it is never silently truncated.
         if not is_valid_optional_address(address):
@@ -250,11 +309,15 @@ class BankService:
             initial_deposit_text, maximum=MAX_TRANSACTION_AMOUNT)
         if error_message:
             return None, error_message
-        new_account_number = self.account_store.next_account_number()
-        new_customer = Customer(first_name.strip(), middle_name.strip(),
-                                last_name.strip(), new_account_number,
-                                initial_deposit, account_type, address)
-        self.account_store.add_account(new_customer)
+        # v1.8.0: any storage outage becomes a graceful message, not a crash.
+        try:
+            new_account_number = self.account_store.next_account_number()
+            new_customer = Customer(first_name.strip(), middle_name.strip(),
+                                    last_name.strip(), new_account_number,
+                                    initial_deposit, account_type, address)
+            self.account_store.add_account(new_customer)
+        except StorageError:
+            return None, STORAGE_ERROR_MESSAGE
         # The initial deposit is also the account's first logged transaction.
         self.transaction_log.append_entry(new_account_number, initial_deposit,
                                           "Deposit", initial_deposit)
@@ -272,20 +335,29 @@ class BankService:
         entry is written - editing a name/address is not a money movement.
         Returns (success: bool, message: str, customer_or_None).
         """
-        existing_customer = self.lookup_account(account_number)
+        try:
+            existing_customer = self.lookup_account(account_number)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE, None
         if existing_customer is None:
             return False, "Account ID not found", None
         if not (is_valid_name(first_name) and is_valid_name(last_name)):
             return False, "First and Last names are required (letters only)", existing_customer
         if not is_valid_optional_name(middle_name):
             return False, "Middle name is optional but must be letters only", existing_customer
+        if not (is_valid_name_length(first_name) and is_valid_name_length(last_name)
+                and is_valid_name_length(middle_name)):
+            return False, "Name must be 64 characters or fewer", existing_customer
         if not is_valid_optional_address(address):
             return False, "Address must be 255 characters or fewer", existing_customer
         updated_customer = Customer(first_name.strip(), middle_name.strip(),
                                     last_name.strip(), account_number,
                                     existing_customer.current_balance,
                                     existing_customer.account_type, address)
-        self.account_store.update_account(updated_customer)
+        try:
+            self.account_store.update_account(updated_customer)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE, existing_customer
         return (True,
                 f"Account {account_number} updated for {updated_customer.full_name}",
                 updated_customer)
@@ -294,7 +366,10 @@ class BankService:
         """Apply ONE deposit or withdrawal from a single amount field
         (PDS section 9, Update branch; v1.1 single-field signature).
         Returns (success: bool, message: str, customer_or_None)."""
-        customer = self.lookup_account(account_number)
+        try:
+            customer = self.lookup_account(account_number)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE, None
         if customer is None:
             return False, "Account ID not found", None
         if transaction_type not in TRANSACTION_TYPES:
@@ -313,14 +388,25 @@ class BankService:
             self._log_invalid_attempt(customer)
             return False, error_message, customer
 
-        if transaction_type == "Deposit":
-            succeeded, message = customer.deposit(transaction_amount)
-        else:
-            succeeded, message = customer.withdraw(transaction_amount)
+        # NOTABLE (v1.8.0): when the store offers an atomic apply_transaction
+        # (both the file and MySQL stores do), use it so the read-modify-write
+        # is locked and concurrent withdrawals cannot lose an update.
+        try:
+            if hasattr(self.account_store, "apply_transaction"):
+                succeeded, message, customer = self.account_store.apply_transaction(
+                    customer.account_number, transaction_amount, transaction_type)
+            else:
+                if transaction_type == "Deposit":
+                    succeeded, message = customer.deposit(transaction_amount)
+                else:
+                    succeeded, message = customer.withdraw(transaction_amount)
+                if succeeded:
+                    self.account_store.update_balance(customer.account_number,
+                                                      customer.current_balance)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE, customer
 
         if succeeded:
-            self.account_store.update_balance(customer.account_number,
-                                              customer.current_balance)
             self.transaction_log.append_entry(customer.account_number,
                                               transaction_amount, transaction_type,
                                               customer.current_balance)
@@ -329,10 +415,15 @@ class BankService:
         return succeeded, message, customer
 
     def lookup_account(self, account_number):
-        """Find one account; non-numeric IDs simply miss instead of crashing."""
+        """Find one account; non-numeric IDs simply miss instead of crashing.
+
+        NOTABLE (v1.8.0): a StorageError from the backend is intentionally NOT
+        swallowed here - write methods wrap this call and turn it into a
+        graceful message, while the read-only search/list helpers return [].
+        """
         try:
             numeric_account_number = int(str(account_number).strip())
-        except ValueError:
+        except (ValueError, TypeError):
             return None
         return self.account_store.find_account(numeric_account_number)
 
@@ -347,8 +438,12 @@ class BankService:
         query_text = str(search_text).strip().lower()
         if not query_text:
             return []
+        try:
+            all_customers = self.account_store.read_all_accounts()
+        except StorageError:
+            return []  # a read outage yields no matches rather than a crash
         ranked_matches = []
-        for customer in self.account_store.read_all_accounts():
+        for customer in all_customers:
             match_score = self._score_customer_match(customer, query_text)
             if match_score > 0:
                 ranked_matches.append((customer, match_score))
@@ -361,7 +456,11 @@ class BankService:
     # before "Lee" regardless of capitalization.
     def list_accounts_alphabetically(self):
         """Every account sorted alphabetically (last, first, then number)."""
-        return sorted(self.account_store.read_all_accounts(),
+        try:
+            all_customers = self.account_store.read_all_accounts()
+        except StorageError:
+            return []  # v1.8.0: a read outage shows an empty roster, no crash
+        return sorted(all_customers,
                       key=lambda customer: (customer.last_name.lower(),
                                             customer.first_name.lower(),
                                             customer.account_number))

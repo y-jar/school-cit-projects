@@ -1,6 +1,6 @@
 """
 SimpleBankOrderly - Customer domain module.
-Version: 1.5.0
+Version: 1.8.0
 
 Holds the Customer class (the business logic for a single bank account,
 per the professor's requirement that business logic live apart from the
@@ -40,9 +40,14 @@ v1.5.0 changes (week 6 - MySQL integration):
       requirement). Blank/omitted addresses fall back to DEFAULT_ADDRESS
       ("PLEASECHANGEME") so the database's NOT NULL address column is always
       satisfied while a real address has not been entered yet.
+
+v1.8.0 change (testing audit): MAX_NAME_LENGTH (64) + is_valid_name_length()
+    - the name fields now respect the same width as the customer DB columns, so
+      an over-length name is a clean validation error instead of a MySQL
+      "Data too long" crash under strict mode.
 """
 
-__version__ = "1.5.0"
+__version__ = "1.8.0"
 
 from decimal import Decimal, InvalidOperation
 
@@ -58,6 +63,7 @@ ACCOUNT_TYPES = (DEFAULT_ACCOUNT_TYPE,)  # Radio buttons are built from this tup
 # the GUI field, and the legacy-file migration all agree on the same string.
 DEFAULT_ADDRESS = "PLEASECHANGEME"
 MAX_ADDRESS_LENGTH = 255               # Matches the customer.address column width (setup note section 4)
+MAX_NAME_LENGTH = 64                   # Matches the last/first/middle VARCHAR(64) columns (v1.8.0)
 
 # NOTABLE (v1.3.1): the only transaction directions the app accepts - the
 # service layer's type check and the GUI's Deposit/Withdrawal radios are
@@ -178,6 +184,16 @@ def is_valid_optional_name(name_text):
     is optional - blank passes, but anything typed must still be letters)."""
     cleaned_name = (name_text or "").strip()
     return not cleaned_name or cleaned_name.isalpha()
+
+
+def is_valid_name_length(name_text):
+    """True when a name field fits the database VARCHAR(64) column (v1.8.0).
+
+    NOTABLE: names are already letters-only; this only guards the width so an
+    over-long name is rejected by the app rather than raising a MySQL
+    "Data too long" error under STRICT_TRANS_TABLES.
+    """
+    return len((name_text or "").strip()) <= MAX_NAME_LENGTH
 
 
 def is_valid_optional_address(address_text):

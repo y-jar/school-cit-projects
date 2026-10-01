@@ -83,10 +83,10 @@ pkgs.mkShell {
     #[extras]
     alias cl="clear"
     alias ga="git add ."
-    alias test="python3 -m pytest test_bank.py -v"
+    alias test="python3 -m pytest -v"
     alias run="python3 bank_gui.py"
     alias db="mysql -u jar bank -e \"SELECT * FROM customers;\""
-    alias watch="watch -n 1 'mysql -u jar bank -e \"SELECT account_number, first_name, last_name, address, current_balance FROM customers;\"'"
+    alias watch="watch -n 1 'mysql -u jar bank -e \"SELECT account_number, first_name, last_name, address, balance FROM customers;\"'"
     # =======[aliases]
   '';
 }
