@@ -337,3 +337,219 @@ Note: app.py and templates/ didn't exist on disk yet (we'd been in plan mode), s
 Run just the new tests with: nix-shell --run "python3 -m pytest test_app.py -v"
 
 -----------------------------------------------
+
+prompt:
+Here's app.py and bank_store.py (pasted). BankService.update_account(account_number, first_name, middle_name, last_name, address) already exists and is used by the tkinter GUI, but the Flask app has no route for it.
+
+Add:
+- GET /accounts/<id>/edit -> a form pre-filled with the account's current first/middle/last name and address (not balance - that's not editable here)
+- POST /accounts/<id>/edit -> calls BankService.update_account(...), flashes the result, redirects to the account detail page on success, re-renders the edit form with the error inline on failure
+
+Add an "Edit" link next to the delete button on account_detail.html, and a new template edit.html following the same structure as account_new.html. Use novalidate on the form, matching my existing forms.
+
+plan result:
+Verified the current files. BankService.update_account(account_number, first_name, middle_name, last_name, address) returns (success, message, customer_or_None) and already handles validation, not-found, and StorageError internally — so the POST route stays thin.
+Plan
+1. app.py — add two routes (after account_detail, before the transaction route)
+    @app.route("/accounts/<int:account_id>/edit")
+    def edit_account_form(account_id):
+        """Edit form pre-filled with the account's current identity fields."""
+        try:
+            customer = service.lookup_account(account_id)
+        except StorageError:
+            flash(STORAGE_ERROR_MESSAGE, "error")
+            return redirect(url_for("index"))
+        if customer is None:
+            flash(f"Account {account_id} not found", "error")
+            return redirect(url_for("index"))
+        form = {
+            "first_name": customer.first_name,
+            "middle_name": customer.middle_name,
+            "last_name": customer.last_name,
+            "address": customer.address,
+        }
+        return render_template("edit.html", account_number=account_id,
+                               form=form, error=None)
+    @app.route("/accounts/<int:account_id>/edit", methods=["POST"])
+    def edit_account(account_id):
+        """Update names + address; on failure re-render the form inline."""
+        form = {
+            "first_name": request.form.get("first_name", ""),
+            "middle_name": request.form.get("middle_name", ""),
+            "last_name": request.form.get("last_name", ""),
+            "address": request.form.get("address", ""),
+        }
+        succeeded, message, _updated_customer = service.update_account(
+            account_id, form["first_name"], form["middle_name"],
+            form["last_name"], form["address"])
+        if succeeded:
+            flash(message, "success")
+            return redirect(url_for("account_detail", account_id=account_id))
+        return render_template("edit.html", account_number=account_id,
+                               form=form, error=message), VALIDATION_ERROR_STATUS
+Also add the two lines to the module docstring's route list:
+    GET  /accounts/<id>/edit         -> edit identity fields form
+    POST /accounts/<id>/edit         -> update identity fields
+Notes on design choices:
+- Both routes pass account_number (not a Customer) so the GET prefill and POST re-render share one template context; update_account already returns the error/message, so no extra validation here.
+- The edit form carries only identity fields — balance and account_type are not editable, matching update_account.
+2. New templates/edit.html (mirrors account_new.html, identity fields only)
+{% extends "base.html" %}
+{% block title %}Edit Account {{ account_number }} - SimpleBankOrderly{% endblock %}
+{% block content %}
+  <h1>Edit Account {{ account_number }}</h1>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form method="post"
+        action="{{ url_for('edit_account', account_id=account_number) }}" novalidate>
+    <fieldset>
+      <div class="field">
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" type="text"
+               value="{{ form.first_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="middle_name">Middle name (optional)</label>
+        <input id="middle_name" name="middle_name" type="text"
+               value="{{ form.middle_name or '' }}">
+      </div>
+      <div class="field">
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" type="text"
+               value="{{ form.last_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="address">Address (optional)</label>
+        <input id="address" name="address" type="text"
+               value="{{ form.address or '' }}">
+      </div>
+      <button type="submit">Save Changes</button>
+      <a class="button secondary"
+         href="{{ url_for('account_detail', account_id=account_number) }}">Cancel</a>
+    </fieldset>
+  </form>
+{% endblock %}
+3. templates/account_detail.html — add Edit link beside Delete
+Replace the current Danger zone block (lines 52–57) with:
+  <h2>Manage</h2>
+  <div class="toolbar">
+    <a class="button secondary"
+       href="{{ url_for('edit_account_form', account_id=customer.account_number) }}">Edit Account</a>
+    <form method="post"
+          action="{{ url_for('delete_account', account_id=customer.account_number) }}"
+          onsubmit="return confirm('Permanently delete account {{ customer.account_number }}?');">
+      <button type="submit" class="danger">Delete Account</button>
+    </form>
+  </div>
+This reuses the existing .toolbar flex style so Edit and Delete sit side by side. (I kept the delete confirmation intact.)
+Optional — test_app.py
+I can add two tests (GET edit shows pre-filled names/address; POST edit updates and redirects; POST edit with a bad name re-renders inline error), but you didn't ask for tests. Want them included?
+Two small decisions before I implement:
+
+result plan:
+I hit a permission block — edits are still denied (plan mode), so I can't implement yet. Here's the finalized plan ready to execute the moment you approve/exit plan mode.
+1. app.py — two routes + docstring
+- Add to route list:
+GET  /accounts/<id>/edit  -> edit identity fields form (pre-filled)
+POST /accounts/<id>/edit  -> update identity fields (inline errors)
+- New functions after account_detail:
+- edit_account_form(account_id): lookup_account (StorageError → flash+redirect index; None → flash "not found"+redirect index); build form from customer.first_name/middle_name/last_name/address; render edit.html with account_number, form, error=None.
+- edit_account(account_id): read 4 fields; succeeded, message, _ = service.update_account(...); success → flash(message, "success") + redirect to detail; failure → render edit.html with form, error=message, status 400.
+2. templates/edit.html (new)
+Identity fields only (first/middle/last/address), novalidate, title Edit Account {{ account_number }}, action url_for('edit_account', account_id=account_number), value="{{ form.X or '' }}". A leading {# SimpleBankOrderly - edit account (v1.9.0) #} comment to honor AIREADTHIS's version rule.
+3. templates/account_detail.html
+Replace the Danger zone block with a Manage toolbar (Edit Account link + existing Delete Account form) using the existing .toolbar flex style.
+4. test_app.py — 3 new tests
+def test_edit_get_prefills_identity_fields(web):
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+    body = web.client.get("/accounts/1000/edit").get_data(as_text=True)
+    assert "Edit Account 1000" in body
+    assert 'value="John"' in body
+    assert 'value="Smith"' in body
+def test_edit_post_updates_and_redirects(web):
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+    resp = web.client.post("/accounts/1000/edit",
+        data={"first_name": "Jonathan", "middle_name": "A",
+              "last_name": "Smith", "address": "1 Main St"},
+        follow_redirects=True)
+    assert "Jonathan" in resp.get_data(as_text=True)
+    assert web.service.lookup_account(1000).first_name == "Jonathan"
+    assert web.service.lookup_account(1000).address == "1 Main St"
+def test_edit_post_invalid_name_renders_inline_error(web):
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+    resp = web.client.post("/accounts/1000/edit",
+        data={"first_name": "J0hn", "middle_name": "",
+              "last_name": "Smith", "address": ""})
+    assert resp.status_code == 400
+    assert "letters only" in resp.get_data(as_text=True)
+    assert web.service.lookup_account(1000).first_name == "John"  # unchanged
+5. Verification + results.md (AIREADTHIS)
+- Run the full suite (nix-shell --run "python3 -m pytest -q"); expect 176 passed (173 current + 3 edit). Fix anything that regresses.
+- Update results.md: bump header to v1.9.0 with the new pass count, and add a v1.9.0 run table (Flask web interface, account edit, plus the earlier balance-snapshot/delete work) in the existing | Area | Representative tests | Result | style.
+- Summarize limitations/notes in my final message (edit edits identity only; no balance/account_type editing; no CSRF/auth — consistent with the existing web layer).
+Say the word (or switch off plan mode) and I'll implement all of the above and run the suite.
+
+result:
+Done. 176/176 tests pass.
+What changed
+- app.py — added GET/POST /accounts/<id>/edit (pre-fill + update via BankService.update_account), updated the route docstring.
+- templates/edit.html (new) — identity fields only, novalidate, version-commented.
+- templates/account_detail.html — replaced "Danger zone" with a "Manage" toolbar holding Edit + Delete side by side.
+- test_app.py — 3 new tests (edit prefill, edit success+redirect, edit invalid-name inline error at 400).
+- results.md — bumped to v1.9.0 and added a run table (Flask web, delete, snapshot, DB read hygiene).
+Notes / limitations
+- Edit touches identity only (first/middle/last/address); balance and account_type are not editable, matching BankService.update_account and the tkinter GUI.
+- Same security posture as the rest of the web layer: no CSRF/auth, dev secret key, single-threaded dev server.
+
+-----------------------------
+
+prompt:
+My Flask app.py's build_bank_service() opens one MySQL connection via BankService/MySqlAccountStore. With app.run(debug=True), Werkzeug's reloader can run that twice and nothing closes the connection on exit.
+
+Add use_reloader=False to the app.run(...) call in the if __name__ == "__main__" block, OR show me how to register an atexit hook in create_app() that calls the store's existing .close() method (check db_store.py for the exact method name) if the service was built internally (not injected by a test). Tell me which approach you'd recommend and why before writing it.
+
+plan result:
+Verified the facts I need:
+- MySqlAccountStore.close() exists (db_store.py:483) and only closes when self._owns_connection is true — i.e. it's safe to call on any internally-built MySQL store.
+- BankService exposes the store as self.account_store (no close() of its own).
+- The file-backed AccountStore fallback has no close() method, so the hook must guard with getattr(..., "close", None).
+Recommendation: register an atexit hook in create_app() (not use_reloader=False)
+Why:
+- use_reloader=False only prevents the double open; it does not fix the actual leak you named ("nothing closes the connection on exit"). The single connection that is opened still never gets closed.
+- An atexit hook closes the connection on normal interpreter exit — the real fix — and, as a side effect, also cleans up the reloader's parent-process connection (the parent's atexit fires when it exits after spawning the child), so no leak even with the reloader left on.
+- It's correctly scoped: register it only when bank_service is None (internally built), so injected test stores are untouched, and guard with getattr(..., "close", None) so the file-backed fallback (no close) is a no-op.
+Trade-off: a few extra lines + a module-level helper, vs. a one-liner that doesn't fully solve the problem.
+Proposed code (app.py)
+Add import atexit at the top, and a small helper above create_app:
+import atexit
+def _close_store_on_exit(service):
+    """Close a store's DB connection at interpreter exit (best-effort).
+    NOTABLE: the file-backed AccountStore has no close(), and a test-injected
+    service is never registered here, so this is safe in both cases.
+    """
+    store = getattr(service, "account_store", None)
+    close = getattr(store, "close", None)
+    if callable(close):
+        close()
+Inside create_app, right after building the service:
+    service = bank_service or build_bank_service()
+    # NOTABLE: only when WE built the service (not a test-injected one) do we
+    # own its DB connection, so only then register the close-on-exit hook.
+    if bank_service is None:
+        atexit.register(_close_store_on_exit, service)
+Optional complement
+If you don't care about auto-reload during dev, also change the runner to:
+create_app().run(debug=True, threaded=False, use_reloader=False)
+That eliminates the transient parent+child double-open entirely. With the atexit hook in place it's a nicety, not a requirement.
+Two choices before I implement:
+
+result:
+Done. app.py now registers an atexit hook (_close_store_on_exit) that closes the store's DB connection via the existing close() — only when create_app built the service itself, and safely skipping the file-backed AccountStore (which has no close()). Reloader stays on.
+176/176 tests still pass (test-injected services skip the hook).
+(it does work.)
+
+------------------------
+
+prompt:
+My tkinter app uses a Gruvbox color palette defined in theme.py (paste the THEMES["Gruvbox"] dict). I want the Flask web templates (base.html, pasted) to use the same palette via CSS custom properties, so the web app visually matches the desktop app for my portfolio screenshots.
+
+Add a <style> block to base.html defining CSS variables from these exact color values, and restyle the existing elements (nav, table, buttons, flash messages) to use them. Keep it simple - no JS, no external stylesheet, just CSS variables and basic styling. Don't touch any route logic.

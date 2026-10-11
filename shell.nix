@@ -84,6 +84,7 @@ pkgs.mkShell {
     #[extras]
     alias cl="clear"
     alias ga="git add ."
+    alias wapp="nix-shell --run \"python3 app.py"\";
     alias test="python3 -m pytest -v"
     alias run="python3 bank_gui.py"
     alias db="mysql -u jar bank -e \"SELECT * FROM customers;\""
