@@ -316,3 +316,24 @@ Beyond the already-shown files, I'd fold in:
 Want me to incorporate all of these (including the novalidate, threaded=False, and .gitignore changes) into the plan before implementation, or keep the plan strictly to the original six files and just document the risks? I can also add the optional Flask test_client tests if you want them in scope.
 
 approve
+
+result:
+Done. 173 passed (167 existing + 6 new), no regressions.
+What I created/changed
+app.py — Flask app factory create_app(bank_service=None) with the 7 routes; DB-first wiring via build_bank_service(); dev server runs threaded=False (single shared MySQL connection).
+templates/ — base.html, accounts.html, search.html, account_new.html, account_detail.html (from the approved plan).
+test_app.py — 6 checklist tests over create_app(bank_service=...) with an in-memory StubAccountStore + FakeClock:
+1. create two "Smith" accounts (IDs 1000/1001)
+2. /search?q=Smith returns both account numbers
+3. deposit → $600.00 on the detail page
+4. over-balance withdrawal rejected ("insufficient"), balance unchanged
+5. delete removes from / and /search, and appends a DELETE log line
+6. balances.txt has one line, 1000,John,Smith,600.00,…
+Supporting changes (required for the above to exist and run):
+- shell.nix — added python3Packages.flask.
+- .gitignore — added balances.txt and transactions.txt (runtime artifacts).
+- bank_test_helpers.py — added delete_account to StubAccountStore (+ StorageError import) so the in-memory stand-in implements the full store interface.
+Note: app.py and templates/ didn't exist on disk yet (we'd been in plan mode), so I created them before writing the tests against them. Flask was installed into the nix shell on first run.
+Run just the new tests with: nix-shell --run "python3 -m pytest test_app.py -v"
+
+-----------------------------------------------

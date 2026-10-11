@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Search - SimpleBankOrderly{% endblock %}
+{% block content %}
+  <h1>Search</h1>
+
+  <form class="toolbar" action="{{ url_for('search') }}" method="get">
+    <input type="search" name="q" placeholder="Search by name or account #" value="{{ query }}" autofocus>
+    <button type="submit">Search</button>
+  </form>
+
+  {% if not query %}
+    <p class="empty">Enter a name or account number to search.</p>
+  {% elif matches %}
+    <p class="muted">{{ matches|length }} match(es) for &ldquo;{{ query }}&rdquo;, best match first.</p>
+    <table>
+      <thead><tr><th>Account #</th><th>Name</th><th>Balance</th><th>Match</th></tr></thead>
+      <tbody>
+        {% for customer, score in matches %}
+        <tr>
+          <td><a class="row-link" href="{{ url_for('account_detail', account_id=customer.account_number) }}">{{ customer.account_number }}</a></td>
+          <td>{{ customer.full_name }}</td>
+          <td>${{ '%.2f'|format(customer.current_balance) }}</td>
+          <td class="score">{{ score }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No matches for &ldquo;{{ query }}&rdquo;.</p>
+  {% endif %}
+{% endblock %}

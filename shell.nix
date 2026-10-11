@@ -26,6 +26,7 @@ pkgs.mkShell {
     python3Packages.pytest      # testing
     python3Packages.requests    # http client
     python3Packages.mysql-connector  # MySQL client driver for db_store.py (week 6)
+    python3Packages.flask       # web interface (app.py, week 7)
     python313Packages.tkinter
 
     # [node / js]

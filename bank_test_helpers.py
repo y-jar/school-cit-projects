@@ -17,6 +17,7 @@ from decimal import Decimal
 
 from customer import (DEFAULT_ADDRESS, STARTING_ACCOUNT_NUMBER, TRANSACTION_TYPES,
                       Customer, as_money)
+from storage_errors import StorageError
 
 # NOTABLE: the DB tests never touch the real `customers` table - they use a
 # throwaway table created and dropped by the fixture.
@@ -152,6 +153,13 @@ class StubAccountStore:
         self._maybe_fail("update_account")
         with self._lock:
             self._customers[customer.account_number] = customer
+
+    def delete_account(self, account_number):
+        self._maybe_fail("delete_account")
+        with self._lock:
+            if account_number not in self._customers:
+                raise StorageError("Account ID not found")
+            del self._customers[account_number]
 
     def apply_transaction(self, account_number, amount, transaction_type):
         self._maybe_fail("apply_transaction")
