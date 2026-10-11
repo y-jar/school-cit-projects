@@ -13,6 +13,8 @@ Routes:
     GET  /accounts/new              -> create form
     POST /accounts/new              -> create (errors rendered inline)
     GET  /accounts/<id>             -> detail + deposit/withdraw + delete
+    GET  /accounts/<id>/edit        -> edit identity fields form (pre-filled)
+    POST /accounts/<id>/edit        -> update identity fields (inline errors)
     POST /accounts/<id>/transaction -> apply a deposit or withdrawal
     POST /accounts/<id>/delete      -> delete, redirect to the list
 
@@ -28,6 +30,7 @@ Limitations (documented, acceptable for local coursework):
 
 __version__ = "1.9.0"
 
+import atexit
 import os
 
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -51,12 +54,29 @@ def build_bank_service():
     return BankService(build_default_account_store())
 
 
+def _close_store_on_exit(service):
+    """Close a store's DB connection at interpreter exit (best-effort).
+
+    NOTABLE: the file-backed AccountStore has no close(), and a test-injected
+    service is never registered here, so this is safe in both cases.
+    """
+    store = getattr(service, "account_store", None)
+    close = getattr(store, "close", None)
+    if callable(close):
+        close()
+
+
 def create_app(bank_service=None):
     app = Flask(__name__)
     # NOTABLE: a real secret only matters once sessions/CSRF are added; this
     # default is for local development. Set BANK_WEB_SECRET to override.
     app.secret_key = os.environ.get("BANK_WEB_SECRET", "dev-only-change-me")
     service = bank_service or build_bank_service()
+
+    # NOTABLE: only when WE built the service (not a test-injected one) do we
+    # own its DB connection, so only then register the close-on-exit hook.
+    if bank_service is None:
+        atexit.register(_close_store_on_exit, service)
 
     @app.route("/")
     def index():
@@ -120,6 +140,44 @@ def create_app(bank_service=None):
             "account_detail.html", customer=customer,
             transaction_types=TRANSACTION_TYPES,
             history=service.get_history(account_id))
+
+    @app.route("/accounts/<int:account_id>/edit")
+    def edit_account_form(account_id):
+        """Edit form pre-filled with the account's current identity fields."""
+        try:
+            customer = service.lookup_account(account_id)
+        except StorageError:
+            flash(STORAGE_ERROR_MESSAGE, "error")
+            return redirect(url_for("index"))
+        if customer is None:
+            flash(f"Account {account_id} not found", "error")
+            return redirect(url_for("index"))
+        form = {
+            "first_name": customer.first_name,
+            "middle_name": customer.middle_name,
+            "last_name": customer.last_name,
+            "address": customer.address,
+        }
+        return render_template("edit.html", account_number=account_id,
+                               form=form, error=None)
+
+    @app.route("/accounts/<int:account_id>/edit", methods=["POST"])
+    def edit_account(account_id):
+        """Update names + address; on failure re-render the form inline."""
+        form = {
+            "first_name": request.form.get("first_name", ""),
+            "middle_name": request.form.get("middle_name", ""),
+            "last_name": request.form.get("last_name", ""),
+            "address": request.form.get("address", ""),
+        }
+        succeeded, message, _updated_customer = service.update_account(
+            account_id, form["first_name"], form["middle_name"],
+            form["last_name"], form["address"])
+        if succeeded:
+            flash(message, "success")
+            return redirect(url_for("account_detail", account_id=account_id))
+        return render_template("edit.html", account_number=account_id,
+                               form=form, error=message), VALIDATION_ERROR_STATUS
 
     @app.route("/accounts/<int:account_id>/transaction", methods=["POST"])
     def apply_transaction(account_id):

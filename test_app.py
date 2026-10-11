@@ -163,3 +163,43 @@ def test_6_snapshot_reflects_remaining_accounts(web):
     assert len(snapshot_lines) == 1
     assert snapshot_lines[0].split(",")[:4] == ["1000", "John", SHARED_LAST_NAME,
                                                 "600.00"]
+
+
+def test_edit_get_prefills_identity_fields(web):
+    """GET /accounts/<id>/edit shows the account's current names + address."""
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+
+    body = web.client.get("/accounts/1000/edit").get_data(as_text=True)
+
+    assert "Edit Account 1000" in body
+    assert 'value="John"' in body
+    assert 'value="Smith"' in body
+
+
+def test_edit_post_updates_and_redirects(web):
+    """POST /accounts/<id>/edit updates names and lands back on the detail page."""
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+
+    detail_body = web.client.post(
+        "/accounts/1000/edit",
+        data={"first_name": "Jonathan", "middle_name": "A",
+              "last_name": "Smith", "address": "1 Main St"},
+        follow_redirects=True).get_data(as_text=True)
+
+    assert "Jonathan" in detail_body
+    assert web.service.lookup_account(1000).first_name == "Jonathan"
+    assert web.service.lookup_account(1000).address == "1 Main St"
+
+
+def test_edit_post_invalid_name_renders_inline_error(web):
+    """POST /accounts/<id>/edit with a bad name re-renders the form inline."""
+    _create_account(web.client, "John", SHARED_LAST_NAME, "500")
+
+    response = web.client.post(
+        "/accounts/1000/edit",
+        data={"first_name": "J0hn", "middle_name": "",
+              "last_name": "Smith", "address": ""})
+
+    assert response.status_code == 400
+    assert "letters only" in response.get_data(as_text=True)
+    assert web.service.lookup_account(1000).first_name == "John"  # unchanged

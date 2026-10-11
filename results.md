@@ -1,7 +1,23 @@
 # SimpleBankOrderly - Test Results Log
-Version: 1.8.0 | Latest run: 2026-09-30 | Runner: `nix-shell --run "python3 -m pytest -v"` | **163/163 passed**
+Version: 1.9.0 | Latest run: 2026-10-11 | Runner: `nix-shell --run "python3 -m pytest -v"` | **176/176 passed**
 
-## v1.8.0 run - 2026-09-30 (latest, 163/163 passed)
+## v1.9.0 run - 2026-10-11 (latest, 176/176 passed)
+
+v1.9.0 adds the week-7 Flask web interface (app.py + templates) over the SAME
+BankService the tkinter GUI uses, plus the account-delete and balance-snapshot
+recovery work it depends on. The web routes are thin - no business logic lives
+in app.py, so the desktop and web front ends share one implementation. 13 tests
+were added (4 service/snapshot + 9 Flask checklist/edit); all 163 v1.8.0 tests
+still pass.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| W | Flask web | `GET /` list; `GET /search?q=Smith` returns BOTH matches; POST deposit -> new balance on detail; over-balance withdrawal rejected; POST delete removes from list/search + logs `DELETE`; `balances.txt` reflects remaining accounts; GET/POST edit prefill/update/inline-error | PASS |
+| D | Account delete | service removes account + writes `DELETE` audit line; missing account graceful; file store raises StorageError | PASS |
+| S | Balance snapshot | `balances.txt` mirrors create/transaction/delete; injected clock -> frozen timestamp | PASS |
+| H | DB read hygiene | `read_all_accounts`/`find_account`/`next_account_number` commit after SELECT so a lingering read can no longer block a later `DROP TABLE` across connections | PASS |
+
+## v1.8.0 run - 2026-09-30 (archived, 163/163 passed)
 
 v1.8.0 is the security/robustness testing audit. Shared fixtures moved to
 `conftest.py` (helpers/factories in `bank_test_helpers.py`) and a new

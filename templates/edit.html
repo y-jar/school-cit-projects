@@ -1,0 +1,37 @@
+{# SimpleBankOrderly - edit account template (v1.9.0) #}
+{% extends "base.html" %}
+{% block title %}Edit Account {{ account_number }} - SimpleBankOrderly{% endblock %}
+{% block content %}
+  <h1>Edit Account {{ account_number }}</h1>
+
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+  <form method="post"
+        action="{{ url_for('edit_account', account_id=account_number) }}" novalidate>
+    <fieldset>
+      <div class="field">
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" type="text"
+               value="{{ form.first_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="middle_name">Middle name (optional)</label>
+        <input id="middle_name" name="middle_name" type="text"
+               value="{{ form.middle_name or '' }}">
+      </div>
+      <div class="field">
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" type="text"
+               value="{{ form.last_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="address">Address (optional)</label>
+        <input id="address" name="address" type="text"
+               value="{{ form.address or '' }}">
+      </div>
+      <button type="submit">Save Changes</button>
+      <a class="button secondary"
+         href="{{ url_for('account_detail', account_id=account_number) }}">Cancel</a>
+    </fieldset>
+  </form>
+{% endblock %}
