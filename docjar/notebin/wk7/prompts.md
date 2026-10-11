@@ -553,3 +553,24 @@ prompt:
 My tkinter app uses a Gruvbox color palette defined in theme.py (paste the THEMES["Gruvbox"] dict). I want the Flask web templates (base.html, pasted) to use the same palette via CSS custom properties, so the web app visually matches the desktop app for my portfolio screenshots.
 
 Add a <style> block to base.html defining CSS variables from these exact color values, and restyle the existing elements (nav, table, buttons, flash messages) to use them. Keep it simple - no JS, no external stylesheet, just CSS variables and basic styling. Don't touch any route logic.
+
+result:
+it did it
+
+---------------------------
+
+prompt:
+I have a duplicated constant that's a latent bug risk. TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S" is defined in bank_store.py (line 102) and used by bank_controller.py via `from bank_store import TIMESTAMP_FORMAT`. Separately, balance_snapshot.py defines its own SNAPSHOT_TIMESTAMP_FORMAT with the identical string, specifically to avoid balance_snapshot.py importing bank_store (which would create a cycle, since bank_store imports balance_snapshot).
+
+Right now they match by coincidence, not by guarantee - if someone changes one later without noticing the other, transactions.txt and balances.txt will silently start carrying different timestamp formats.
+
+Fix this by single-sourcing the constant in customer.py (which neither bank_store.py nor balance_snapshot.py needs to avoid importing - it's the shared base both already depend on):
+
+1. Move TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S" into customer.py.
+2. In bank_store.py, replace the local definition with `from customer import TIMESTAMP_FORMAT` (re-exported, so bank_controller.py's existing `from bank_store import TIMESTAMP_FORMAT` keeps working unchanged - don't touch bank_controller.py).
+3. In balance_snapshot.py, delete SNAPSHOT_TIMESTAMP_FORMAT entirely and import TIMESTAMP_FORMAT from customer.py instead, and use it in export_balance_snapshot().
+4. Update the comments in both files that currently explain the duplication-to-avoid-a-cycle reasoning, since that reasoning no longer applies.
+
+Show me only the diffs to these three files. Don't change any function signatures.
+
+result:
