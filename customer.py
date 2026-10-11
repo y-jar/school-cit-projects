@@ -59,6 +59,11 @@ BALANCE_SNAPSHOT_FILE_NAME = "balances.txt"  # Recovery snapshot: number,first,l
 DEFAULT_ACCOUNT_TYPE = "Checking"     # Only account type supported right now
 ACCOUNT_TYPES = (DEFAULT_ACCOUNT_TYPE,)  # Radio buttons are built from this tuple
 
+# NOTABLE: the single timestamp format for every on-disk audit line (the
+# transaction log, the balance snapshot) and the GUI history row. Lives in this
+# shared base module so bank_store.py and balance_snapshot.py can never drift.
+TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
+
 # NOTABLE (v1.5.0): the placeholder stored in the database's NOT NULL address
 # column until a real address is entered. One constant so the domain default,
 # the GUI field, and the legacy-file migration all agree on the same string.

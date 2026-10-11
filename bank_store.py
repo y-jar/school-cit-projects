@@ -82,7 +82,7 @@ import threading
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME,
+from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, TIMESTAMP_FORMAT,
                       BALANCE_SNAPSHOT_FILE_NAME, MAX_TRANSACTION_AMOUNT,
                       STARTING_ACCOUNT_NUMBER, TRANSACTION_TYPES, Customer,
                       DEFAULT_ACCOUNT_TYPE, DEFAULT_ADDRESS,
@@ -96,10 +96,6 @@ from storage_errors import StorageError
 # NOTABLE (v1.8.0): the single message shown whenever storage is unreachable, so
 # every layer (service, controller, tests) agrees on the wording.
 STORAGE_ERROR_MESSAGE = "Database unavailable - please try again"
-
-# NOTABLE: shared timestamp format - the log file and the GUI history line
-# both use it, and tests parse it back out of the files.
-TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 class AccountStore:
