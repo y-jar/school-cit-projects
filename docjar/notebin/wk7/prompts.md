@@ -574,3 +574,47 @@ Fix this by single-sourcing the constant in customer.py (which neither bank_stor
 Show me only the diffs to these three files. Don't change any function signatures.
 
 result:
+it did it.. it got shot away the output prompt. refer to the results section.
+
+-----------------------------
+
+prompt:
+Assemble my CIT 244 wk7 documentation as a single Markdown document, structured exactly like my wk6 submission (same section order, so it reads as a direct continuation of that document):
+
+1. Overview
+One paragraph: wk7 added a Flask web interface on top of the wk6 MySQL baseline (SimpleBankOrderly), reusing the existing BankService/bank_controller layer rather than duplicating business logic. Features added: account deletion, a balance-snapshot recovery file, the web interface itself (create/search/view/edit/delete), Gruvbox theming for the web to match the desktop GUI, and a fix for a duplicated TIMESTAMP_FORMAT constant found during review.
+
+2. Code Review
+One subsection per feature, same "New file / Update:" format as wk6 section 2:
+- delete_account (AccountStore, MySqlAccountStore, BankService) - include the TRANSACTION_TYPES conflict that was caught and avoided (DELETE_TRANSACTION_TYPE added as a separate constant instead).
+- balance_snapshot.py - what it writes, why it exists (DB-outage recovery), and the import-cycle reasoning behind its original design.
+- The Flask app (app.py) - the 7 routes, the decision to call BankService directly instead of going through bank_controller, and the plan-audit findings (threading, .gitignore, reloader, novalidate) with which ones got fixed vs. documented as limitations.
+- Account edit route - added after noticing BankService.update_account() existed but had no web route; mirrors the GUI's existing Update Account feature.
+- Gruvbox web theming - CSS variables pulled from theme.py's palette so the web app visually matches the desktop app.
+- The TIMESTAMP_FORMAT single-sourcing fix - two independently-defined format constants that matched by coincidence, moved into customer.py as the shared source.
+
+3. My Thoughts and Prompt Timeline
+Condense prompts.md into one paragraph of "my thinking" per feature (not raw prompt/response text), same as wk6 section 3. Pull the reasoning from my takeaways.md where it's more direct than the raw log.
+
+4. Screenshots and Testing (chronological)
+One screenshot per feature with a caption explaining why it matters, same as wk6 section 4. I will attach, in this order:
+- Gruvbox-themed account list
+- Edit account form
+- Update confirmation ("Account 1000 updated for John b Doe")
+- Account detail page with transaction history and Manage (Edit/Delete) buttons
+- Search for "Reyes" (last name only) returning two different accounts, Bob Reyes and Ambla Reyes, both scored 80 - this is the proof for the professor's explicit "search must return all matches" requirement
+[I'll also attach: create-account flow, delete confirmation, and balances.txt/transactions.txt contents if I take those]
+
+5. Test Results Summary
+Current pass count and categories, same table format as wk6 section 5. [I'll paste my pytest output.]
+
+6. Limitations and Reflection
+Same three-part structure as wk6 section 6 (What worked well / Limitations I am aware of / What I would improve next), built from my takeaways.md:
+- What worked well: reusing BankService meant the web layer added zero duplicated logic; the plan-audit-before-implementation step caught real issues before code was written.
+- Limitations: account_type still cosmetic (not persisted to DB or file); no CSRF/auth on web routes (dev-only, stated); single-threaded dev server by design.
+- AI/model log: [I used Deepseek Pro for planning and logic, Deepseek Flash for plan review/auditing, a local Qwen model for theming/side adjustments, and had a separate Claude session independently verify the implementation against the live code after the fact.] Include my own reflection from takeaways.md about reviewing AI-written code being genuinely harder than writing the prompts, and the lesson it taught me about catching duplicated constants earlier.
+
+7. Appendix
+Condensed pytest output, and a "files touched this week" list (app.py, templates/, balance_snapshot.py, plus the modified bank_store.py/db_store.py/customer.py/bank_gui.py/shell.nix/.gitignore).
+
+Output as Markdown so I can export it to PDF via browser print or pandoc - I'm not using CherryTree this week, and that substitution should be noted as a one-line deliberate choice, not hidden.

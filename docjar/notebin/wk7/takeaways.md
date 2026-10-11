@@ -21,3 +21,10 @@ Ai notes:
 - models i used: Deepseek V4 pro & flash. flash was for plan reviewing. Pro was making the plan and building logic. I used a qwen model locally for the side adjustments and a theme. 
 - overall it was nice, but again a issue i found with all this, is even if i review all the code, i find it way harder to review all the code in a quick enough way compared to the model. It also makes inconsistancies like the timespamp thing. So i am for the agentic coding, im just not full solidified on the longevity of it, as i and others overtime will loose what is actually there.. rn i am kinda getting it, it is hard to catch up with these models. 
 - the logic building is quick and complex, which is nice, tech is growing alot.
+
+test required from teacher:
+- Searching “Reyes” (last name only, not full name) returns both matching accounts ranked together rather than stopping at the first hit proving the search returns every match, not just the best one. overall seems pretty clean.
+
+What i'd do diffrently:
+- be better at catching pre in test and looking at before code before hand with constants like timestamp, or functions.
+-
