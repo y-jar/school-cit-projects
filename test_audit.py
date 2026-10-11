@@ -117,8 +117,11 @@ class GoodConnection:
 def make_service(tmp_path):
     """Factory: BankService over any store, log isolated in tmp_path."""
     def build(store):
+        clock = FakeClock()
         return BankService(store, TransactionLog(tmp_path / "tx.txt",
-                                                 clock=FakeClock()))
+                                                 clock=clock),
+                           clock=clock,
+                           snapshot_path=tmp_path / "balances.txt")
     return build
 
 
@@ -598,8 +601,10 @@ def test_db_concurrent_withdrawals_no_lost_update(db_store_factory, tmp_path):
     store_a = db_store_factory(table_name=shared_table)
     store_b = db_store_factory(table_name=shared_table)
     store_a.add_customer(1000, "Doe", "John", "A", DEFAULT_ADDRESS, "500.00")
-    service_a = BankService(store_a, TransactionLog(tmp_path / "a.txt", clock=FakeClock()))
-    service_b = BankService(store_b, TransactionLog(tmp_path / "b.txt", clock=FakeClock()))
+    service_a = BankService(store_a, TransactionLog(tmp_path / "a.txt", clock=FakeClock()),
+                            snapshot_path=tmp_path / "a_balances.txt")
+    service_b = BankService(store_b, TransactionLog(tmp_path / "b.txt", clock=FakeClock()),
+                            snapshot_path=tmp_path / "b_balances.txt")
     barrier = threading.Barrier(2)
     results = []
 

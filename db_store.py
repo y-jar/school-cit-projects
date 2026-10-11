@@ -284,9 +284,14 @@ class MySqlAccountStore:
                     f"SELECT account_number, last_name, first_name, middle_name, "
                     f"address, balance FROM {self.table_name} "
                     f"ORDER BY account_number")
-                return [self._row_to_customer(row) for row in cursor.fetchall()]
+                rows = [self._row_to_customer(row) for row in cursor.fetchall()]
             finally:
                 cursor.close()
+            # NOTABLE (v1.9.0): with autocommit disabled a plain SELECT leaves
+            # an implicit transaction open; commit it so the read never holds a
+            # metadata lock that would block a later DROP TABLE on another link.
+            self.connection.commit()
+            return rows
         return self._execute_with_retry(operation)
 
     def find_account(self, account_number):
@@ -299,9 +304,13 @@ class MySqlAccountStore:
                     f"address, balance FROM {self.table_name} "
                     f"WHERE account_number = %s", (account_number,))
                 row = cursor.fetchone()
-                return self._row_to_customer(row) if row else None
+                customer = self._row_to_customer(row) if row else None
             finally:
                 cursor.close()
+            # NOTABLE (v1.9.0): see read_all_accounts - a read must not leave an
+            # implicit transaction open.
+            self.connection.commit()
+            return customer
         return self._execute_with_retry(operation)
 
     def next_account_number(self):
@@ -317,6 +326,9 @@ class MySqlAccountStore:
                 max_value = cursor.fetchone()[0]
             finally:
                 cursor.close()
+            # NOTABLE (v1.9.0): see read_all_accounts - close the implicit
+            # transaction opened by the SELECT.
+            self.connection.commit()
             if max_value is None:
                 return STARTING_ACCOUNT_NUMBER
             return int(max_value) + 1
@@ -385,6 +397,23 @@ class MySqlAccountStore:
     def update_account(self, customer):
         """UPDATE one row's names and address; balance left unchanged."""
         self._execute_with_retry(lambda: self._update_account_operation(customer))
+
+    # NOTABLE (v1.9.0): parameterised DELETE by primary key - no values are
+    # interpolated (only the validated table name), matching every other write.
+    def _delete_account_operation(self, account_number):
+        cursor = self.connection.cursor()
+        try:
+            cursor.execute(
+                f"DELETE FROM {self.table_name} WHERE account_number = %s",
+                (account_number,))
+            self.connection.commit()
+        finally:
+            cursor.close()
+
+    def delete_account(self, account_number):
+        """DELETE one row by account number (parameterised)."""
+        self._execute_with_retry(
+            lambda: self._delete_account_operation(account_number))
 
     # NOTABLE (v1.8.0): the atomic transaction path. A row lock (FOR UPDATE) is
     # held for the whole read-modify-write, so two concurrent withdrawals can

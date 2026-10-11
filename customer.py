@@ -55,6 +55,7 @@ from decimal import Decimal, InvalidOperation
 STARTING_ACCOUNT_NUMBER = 1000        # Account ID issued to the very first account
 ACCOUNT_FILE_NAME = "accounts.txt"    # One record per line: number,lastname,firstname,middlename,balance
 LOG_FILE_NAME = "transactions.txt"    # Audit entries: number,amount,type,balance,timestamp
+BALANCE_SNAPSHOT_FILE_NAME = "balances.txt"  # Recovery snapshot: number,first,last,balance,timestamp
 DEFAULT_ACCOUNT_TYPE = "Checking"     # Only account type supported right now
 ACCOUNT_TYPES = (DEFAULT_ACCOUNT_TYPE,)  # Radio buttons are built from this tuple
 
@@ -69,6 +70,12 @@ MAX_NAME_LENGTH = 64                   # Matches the last/first/middle VARCHAR(6
 # service layer's type check and the GUI's Deposit/Withdrawal radios are
 # both built from this tuple so the two can never drift apart.
 TRANSACTION_TYPES = ("Deposit", "Withdrawal")
+
+# NOTABLE (v1.9.0): audit type for a deletion. Deliberately NOT in
+# TRANSACTION_TYPES - that tuple builds the GUI's Deposit/Withdrawal radio row
+# and gates process_transaction(), so "DELETE" there would add a bogus radio
+# and let a transaction call masquerade as a deletion.
+DELETE_TRANSACTION_TYPE = "DELETE"
 
 # NOTABLE: every money value in the app is a Decimal quantized to this -
 # the single source of truth for "two decimal places, always".

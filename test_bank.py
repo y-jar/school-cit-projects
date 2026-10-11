@@ -599,7 +599,9 @@ def test_48_db_migration_defaults_address(mysql_store, tmp_path):
 def test_49_db_service_end_to_end(mysql_store, tmp_path):
     """DB: a BankService over the MySQL store runs a full transaction flow."""
     log_file = tmp_path / "transactions.txt"
-    service = BankService(mysql_store, TransactionLog(log_file, clock=FakeClock()))
+    clock = FakeClock()
+    service = BankService(mysql_store, TransactionLog(log_file, clock=clock),
+                          clock=clock, snapshot_path=tmp_path / "balances.txt")
     created_customer, _ = service.create_account("John", "A", "Doe", "500")
     assert created_customer.account_number == 1000
     succeeded, _message, updated_customer = service.process_transaction(
@@ -783,6 +785,73 @@ def test_64_gui_theme_toggle_recolors(monkeypatch, tmp_path, bank):
     app._on_theme_change("Gruvbox")
     assert theme.THEME["base"] == theme.THEMES["Gruvbox"]["base"]
     assert app.active_theme_name == "Gruvbox"
+    root.destroy()
+
+
+# =========================================================================
+# v1.9.0 - balance snapshot + account deletion
+# =========================================================================
+def test_65_balance_snapshot_mirrors_accounts(bank):
+    """Snapshot: balances.txt stays current across create/transaction/delete."""
+    bank.service.create_account("John", "A", "Doe", "500")
+    assert read_file_lines(bank.service.snapshot_path) == [
+        "1000,John,Doe,500.00,2026-01-02 03:04:05"]
+
+    bank.service.create_account("park", "h", "j", "100")
+    assert read_file_lines(bank.service.snapshot_path) == [
+        "1000,John,Doe,500.00,2026-01-02 03:04:05",
+        "1001,park,j,100.00,2026-01-02 03:04:05"]
+
+    bank.service.process_transaction(1000, "Withdrawal", "100")
+    assert read_file_lines(bank.service.snapshot_path)[0] == \
+        "1000,John,Doe,400.00,2026-01-02 03:04:05"
+
+    bank.service.delete_account(1001)
+    assert read_file_lines(bank.service.snapshot_path) == [
+        "1000,John,Doe,400.00,2026-01-02 03:04:05"]
+
+
+def test_66_delete_account_removes_and_logs(bank):
+    """Delete: service removes the account and writes a DELETE audit entry."""
+    bank.service.create_account("Ann", "", "Lee", "250")
+    deleted, message = bank.service.delete_account(1000)
+    assert deleted is True
+    assert message == "Account 1000 deleted"
+    assert bank.service.lookup_account(1000) is None
+    assert last_log_entry(bank) == \
+        "1000,250.00,DELETE,250.00,2026-01-02 03:04:05"
+
+
+def test_67_delete_account_missing_is_graceful(bank):
+    """Delete: a missing account returns a message, not a crash."""
+    deleted, message = bank.service.delete_account(9999)
+    assert deleted is False
+    assert message == "Account ID not found"
+
+
+def test_68_accounts_dialog_delete_selected(seeded, monkeypatch):
+    """Smoke: the Accounts dialog deletes a selected account, or SKIPs headless."""
+    tk = pytest.importorskip("tkinter")
+    from bank_gui import CustomerLookupDialog
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip("no display available for tkinter")
+    root.withdraw()
+    monkeypatch.setattr("bank_gui.messagebox.askyesno", lambda *args, **kwargs: True)
+    monkeypatch.setattr("bank_gui.messagebox.showinfo", lambda *args, **kwargs: None)
+    monkeypatch.setattr("bank_gui.messagebox.showerror", lambda *args, **kwargs: None)
+    deleted_holder = []
+    dialog = CustomerLookupDialog(
+        root, seeded.service, on_account_selected=None,
+        on_account_deleted=lambda customer: deleted_holder.append(customer))
+    dialog.matching_accounts = [c for c in dialog.all_accounts
+                                if c.account_number == 1000]
+    monkeypatch.setattr(dialog.results_listbox, "curselection", lambda: (0,))
+    dialog._on_delete_selected()
+    assert seeded.service.lookup_account(1000) is None
+    assert deleted_holder[0].account_number == 1000
+    dialog.lookup_window.destroy()
     root.destroy()
 
 

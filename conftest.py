@@ -43,7 +43,9 @@ def bank(tmp_path):
     account_file = tmp_path / "accounts.txt"
     log_file = tmp_path / "transactions.txt"
     service = BankService(AccountStore(account_file),
-                          TransactionLog(log_file, clock=clock))
+                          TransactionLog(log_file, clock=clock),
+                          clock=clock,
+                          snapshot_path=tmp_path / "balances.txt")
     return BankHarness(service, account_file, log_file, clock)
 
 
@@ -146,7 +148,9 @@ def db_bank(db_store_factory, tmp_path):
     store = db_store_factory()
     clock = FakeClock()
     log_file = tmp_path / "transactions.txt"
-    service = BankService(store, TransactionLog(log_file, clock=clock))
+    service = BankService(store, TransactionLog(log_file, clock=clock),
+                          clock=clock,
+                          snapshot_path=tmp_path / "balances.txt")
     return BankHarness(service, None, log_file, clock)
 
 

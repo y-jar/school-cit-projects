@@ -82,12 +82,15 @@ import threading
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME, MAX_TRANSACTION_AMOUNT,
+from customer import (ACCOUNT_FILE_NAME, LOG_FILE_NAME,
+                      BALANCE_SNAPSHOT_FILE_NAME, MAX_TRANSACTION_AMOUNT,
                       STARTING_ACCOUNT_NUMBER, TRANSACTION_TYPES, Customer,
-                      DEFAULT_ACCOUNT_TYPE, DEFAULT_ADDRESS, as_money,
+                      DEFAULT_ACCOUNT_TYPE, DEFAULT_ADDRESS,
+                      DELETE_TRANSACTION_TYPE, as_money,
                       describe_reporting, is_valid_name, is_valid_name_length,
                       is_valid_optional_address, is_valid_optional_name,
                       parse_positive_amount)
+from balance_snapshot import export_balance_snapshot
 from storage_errors import StorageError
 
 # NOTABLE (v1.8.0): the single message shown whenever storage is unreachable, so
@@ -202,6 +205,20 @@ class AccountStore:
         with open(self.account_file_path, "w", encoding="utf-8") as account_file:
             account_file.writelines(updated_lines)
 
+    def delete_account(self, account_number):
+        """Remove one account and rewrite accounts.txt (order preserved).
+
+        v1.9.0: raises StorageError when the account number is absent, so the
+        service turns it into a graceful message like any other store failure.
+        """
+        with self._lock:
+            all_customers = self.read_all_accounts()
+            remaining_customers = [customer for customer in all_customers
+                                   if customer.account_number != account_number]
+            if len(remaining_customers) == len(all_customers):
+                raise StorageError("Account ID not found")
+            self._write_all_accounts(remaining_customers)
+
     def _write_all_accounts(self, customers):
         """Rewrite the whole file from a customer list (used under the lock)."""
         with open(self.account_file_path, "w", encoding="utf-8") as account_file:
@@ -274,15 +291,30 @@ class BankService:
     # deterministic log timestamps. A caller-supplied transaction_log
     # wins, so fully-wired tests can pass both.
     def __init__(self, account_store=None, transaction_log=None,
-                 clock=datetime.now):
+                 clock=datetime.now, snapshot_path=BALANCE_SNAPSHOT_FILE_NAME):
         self.account_store = account_store or AccountStore()
         self.transaction_log = transaction_log or TransactionLog(clock=clock)
+        self.clock = clock
+        self.snapshot_path = snapshot_path
         self.startup()
 
     def startup(self):
         """PDS section 12: both files exist before anything else happens."""
         self.account_store.ensure_file_exists()
         self.transaction_log.ensure_file_exists()
+
+    def _refresh_balance_snapshot(self):
+        """Best-effort recovery snapshot after a successful write.
+
+        v1.9.0: writes balances.txt so the last known balances survive a later
+        MySQL outage. Storage/IO errors are swallowed so a snapshot problem can
+        never turn a successful write into a failure.
+        """
+        try:
+            export_balance_snapshot(self.account_store, self.snapshot_path,
+                                    self.clock)
+        except (StorageError, OSError):
+            pass
 
     def create_account(self, first_name, middle_name, last_name,
                        initial_deposit_text, account_type=DEFAULT_ACCOUNT_TYPE,
@@ -321,6 +353,7 @@ class BankService:
         # The initial deposit is also the account's first logged transaction.
         self.transaction_log.append_entry(new_account_number, initial_deposit,
                                           "Deposit", initial_deposit)
+        self._refresh_balance_snapshot()
         created_message = (f"Account {new_account_number} created for "
                            f"{new_customer.full_name}")
         return new_customer, created_message + describe_reporting(initial_deposit)
@@ -361,6 +394,29 @@ class BankService:
         return (True,
                 f"Account {account_number} updated for {updated_customer.full_name}",
                 updated_customer)
+
+    def delete_account(self, account_number):
+        """Delete an account and record it in the audit log.
+
+        v1.9.0: the balance is captured BEFORE the row is removed, so the log
+        entry stores the account's final balance. Returns (success, message).
+        """
+        try:
+            existing_customer = self.lookup_account(account_number)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE
+        if existing_customer is None:
+            return False, "Account ID not found"
+        balance_before_deletion = existing_customer.current_balance
+        try:
+            self.account_store.delete_account(existing_customer.account_number)
+        except StorageError:
+            return False, STORAGE_ERROR_MESSAGE
+        self.transaction_log.append_entry(
+            existing_customer.account_number, balance_before_deletion,
+            DELETE_TRANSACTION_TYPE, balance_before_deletion)
+        self._refresh_balance_snapshot()
+        return True, f"Account {existing_customer.account_number} deleted"
 
     def process_transaction(self, account_number, transaction_type, amount_text):
         """Apply ONE deposit or withdrawal from a single amount field
@@ -410,6 +466,7 @@ class BankService:
             self.transaction_log.append_entry(customer.account_number,
                                               transaction_amount, transaction_type,
                                               customer.current_balance)
+            self._refresh_balance_snapshot()
             # v1.4.0: a $10,000 transaction triggers the CTR reporting note.
             message += describe_reporting(transaction_amount)
         return succeeded, message, customer

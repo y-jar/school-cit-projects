@@ -308,9 +308,11 @@ class CustomerLookupDialog:
     fills the main form.
     """
 
-    def __init__(self, parent_window, bank_service, on_account_selected):
+    def __init__(self, parent_window, bank_service, on_account_selected,
+                 on_account_deleted=None):
         self.bank_service = bank_service
         self.on_account_selected = on_account_selected
+        self.on_account_deleted = on_account_deleted
 
         # NOTABLE: the full alphabetical roster is read ONCE here, so filtering
         # a keystroke is pure in-memory work (no repeated DB/file reads).
@@ -318,7 +320,7 @@ class CustomerLookupDialog:
         self.matching_accounts = list(self.all_accounts)
 
         self.lookup_window = tk.Toplevel(parent_window)
-        self.lookup_window.title("SimpleBankOrderly - Customer Lookup")
+        self.lookup_window.title("SimpleBankOrderly - Accounts")
         _register_themed_widget(self.lookup_window, paint_surface)
         self.lookup_window.grab_set()  # modal - main window waits
         self.lookup_window.minsize(width=420, height=400)
@@ -340,6 +342,8 @@ class CustomerLookupDialog:
                            width=12).pack(side="left", padx=6)
         make_styled_button(button_frame, "Load Account", self._on_load_selected,
                            width=12).pack(side="left", padx=6)
+        make_styled_button(button_frame, "Delete Account", self._on_delete_selected,
+                           width=13).pack(side="left", padx=6)
         make_styled_button(button_frame, "Close", self.lookup_window.destroy,
                            width=12).pack(side="left", padx=6)
 
@@ -375,7 +379,7 @@ class CustomerLookupDialog:
     def _on_load_selected(self):
         selected_indexes = self.results_listbox.curselection()
         if not selected_indexes or not self.matching_accounts:
-            messagebox.showinfo("Customer Lookup",
+            messagebox.showinfo("Accounts",
                                 "Select an account to load.",
                                 parent=self.lookup_window)
             return
@@ -383,6 +387,36 @@ class CustomerLookupDialog:
         if self.on_account_selected:
             self.on_account_selected(selected_customer)
         self.lookup_window.destroy()
+
+    def _on_delete_selected(self):
+        """Delete Account button: confirm, delete, and refresh the roster."""
+        selected_indexes = self.results_listbox.curselection()
+        if not selected_indexes or not self.matching_accounts:
+            messagebox.showinfo("Accounts",
+                                "Select an account to delete.",
+                                parent=self.lookup_window)
+            return
+        selected_customer = self.matching_accounts[selected_indexes[0]]
+        confirmed = messagebox.askyesno(
+            "Delete Account",
+            f"Permanently delete account {selected_customer.account_number} "
+            f"({selected_customer.full_name})?",
+            parent=self.lookup_window)
+        if not confirmed:
+            return
+        succeeded, result_message = self.bank_service.delete_account(
+            selected_customer.account_number)
+        if not succeeded:
+            messagebox.showerror("Delete Failed", result_message,
+                                 parent=self.lookup_window)
+            return
+        self.all_accounts = [customer for customer in self.all_accounts
+                             if customer.account_number != selected_customer.account_number]
+        self._refresh_results()
+        if self.on_account_deleted:
+            self.on_account_deleted(selected_customer)
+        messagebox.showinfo("Account Deleted", result_message,
+                            parent=self.lookup_window)
 
 
 class TransactionHistoryDialog:
@@ -586,7 +620,7 @@ class SimpleBankApp:
         side_menu_frame.pack(side="left", fill="y", padx=(8, 4), pady=8)
 
         menu_buttons = (("Create Account", self._on_open_creation_window),
-                        ("Customer Lookup", self._on_lookup),
+                        ("Accounts", self._on_lookup),
                         ("Transaction History", self._on_show_history))
         for button_text, button_command in menu_buttons:
             make_styled_button(side_menu_frame, button_text, button_command,
@@ -714,7 +748,19 @@ class SimpleBankApp:
     def _on_lookup(self):
         """Side menu lookup: opens the ranked search popup."""
         CustomerLookupDialog(self.root_window, self.bank_service,
-                             on_account_selected=self._load_customer)
+                             on_account_selected=self._load_customer,
+                             on_account_deleted=self._on_account_deleted)
+
+    def _on_account_deleted(self, deleted_customer):
+        """Clear the form when the account it held was just deleted."""
+        if self.controller.state.loaded_account_number != deleted_customer.account_number:
+            return
+        self.controller.reset()
+        self._write_state_into_form()
+        self._apply_widget_states()
+        refresh_toggle_radiobutton_look(self.user_mode_radios, self.user_mode_var)
+        self._append_history_line(
+            f"Account {deleted_customer.account_number} deleted")
 
     def _on_create_inline_account(self):
         """New User mode: delegate to the controller, then show its result."""
