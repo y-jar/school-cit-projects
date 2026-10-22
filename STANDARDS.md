@@ -1,8 +1,10 @@
 # STANDARDS.md - devdesk (CIT 244 wk8)
 
+<!-- version: 1.1 -->
+
 This is the core authority doc for this repo. Every AI session and every
 human edit follows it. The current goal lives in
-`notesjar/wk8/promptfromprofessor.md` (desktop dashboard app: time, date,
+`docjar/notebin/wk8/promptfromprofessor.md` (desktop dashboard app: time, date,
 weather by zip, 2+ extra widgets, AI chat window).
 
 Micro rules:
@@ -18,7 +20,6 @@ docjar/                all documentation
   park.jones.psd.md    program development specification (filled first)
   notebin/wk8/         prompts, professor notes, final deliverable
   notebin/wk8/imgbin/  screenshots and images used by the deliverable
-notesjar/              raw prompts from the professor (reference only)
 results.md             full life-cycle test log (see section 5)
 README.md              run commands + module map + per-version features
 shell.nix              environment (pytest, requests, etc.)

@@ -1,6 +1,6 @@
 # devdesk: CIT 244 Week 8 Project
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 | Field | Value |
 |-------|-------|
@@ -192,8 +192,7 @@ sync. The fix split label refresh into `_update_clock_labels`
 ## Thoughts and Prompt Timeline
 
 The full prompt and response log is in `prompts.md`. This section is a short
-timeline with draft reflections. The `[AI INPUT]` items are candidates for
-Park to edit or replace, not finished personal thoughts.
+timeline and the reflections Park wrote for v0.3.
 
 ### 1. Exploration and baseline
 
@@ -204,10 +203,6 @@ Finding: the repository had standards and documentation but no app, tests,
 Tkinter. The `shell.nix` template still referenced week 6 MySQL and week 7
 Flask.
 
-[AI INPUT] Draft candidate, edit or replace: Starting with the environment
-was the right move. Fixing `shell.nix` first meant every later test ran in the
-same interpreter the app would use.
-
 ### 2. Design decisions
 
 Prompt: confirm the order and stack.
@@ -215,11 +210,6 @@ Prompt: confirm the order and stack.
 Decisions: scaffold and PSD first, Tkinter, Pollinations with environment
 override, modular code with a named entry file, and quote plus network as the
 extra widgets.
-
-[AI INPUT] Draft candidate, edit or replace: I picked Tkinter because it is
-already part of the assignment environment and does not add a dependency. The
-modular layout was more work than one file, but it made the service tests
-possible without a display.
 
 ### 3. Service layer
 
@@ -229,40 +219,43 @@ The service modules landed first. Mocked tests covered success, HTTP errors,
 timeouts, malformed payloads, empty input, and settings corruption. The first
 run found three defects, all fixed before the version was accepted.
 
-[AI INPUT] Draft candidate, edit or replace: The failing tests were useful
-because they caught status-code losses that would have made the GUI vague.
-Keeping one error type with a status made the view code simpler.
-
 ### 4. Dashboard
 
 The Tkinter dashboard landed next. It uses a worker pool and a queue, saves
 settings, validates zips, and shows API errors in the status strip.
 
-[AI INPUT] Draft candidate, edit or replace: Moving the network card to the
-left column made the layout balance and gave the chat the full right side.
-The first screenshot showed the quote card with too much empty space, which
-is why the final layout groups all four fact cards on the left.
+### Reflections (Jar) - v0.3
+
+- privacy leak. might not be ideal for a portfolio
+- the prompt log needs to be added every time i state a prompt to the model but the model is being weird again.
+- the clock seems to always request America/New_York from the API reguardless of local. might need to tweak or ask about. 
+- (kinda a personal prefrence) but shell.nix's test alias still shadows the posix test builtin name. kinda harmless but not standard.
+- had to delete notesjar/wk8 as the model just made a new dir for all the deliverables. kinda annoying instead of using the dir i set up but i did kinda do that to myself. i was working on other things and didnt notice me not being attentive. 
+- AGAIN PRVIVAVCY leak, is kinda bad. we cant have that.
+- ill need to make a very well formated prompt for the model so it doesnt goof up this time.
 
 ## Screenshots and Testing
 
-Screenshots were taken from the live desktop session at 2026-10-21 around
-22:20. The screenshots show real API data, not fixture data.
+Screenshots were retaken on 2026-10-21 around 23:37 with sample network data
+so the public IP, city, and ISP are not published. The clock, weather, quote,
+and chat values are live.
 
 ### Screenshot 1: dashboard at launch
 
-![devdesk dashboard with clock, weather, quote, network, and chat](imgbin/devdesk-v0.3-dashboard.png)
+![devdesk dashboard with clock, weather, quote, sample network, and chat](imgbin/devdesk-v0.3-dashboard.png)
 
 The clock shows the API-synced time and the America/New_York zone. Weather
 shows Beverly Hills, CA for zip 90210, 63 F, overcast, with high, low, and
-wind. The quote card shows a live quote and author. The network card shows the
-public IP, location, and ISP. The chat card is ready for input.
+wind. The quote card shows a live quote and author. The network card shows
+documentation-safe sample data: 203.0.113.42, Sample City, Sample State,
+United States, and Example ISP. The chat card is ready for input.
 
 ### Screenshot 2: live chat exchange
 
 ![devdesk chat with a question and an assistant reply](imgbin/devdesk-v0.3-chat.png)
 
-The question "What is a REST API in one sentence?" was sent through the chat
-pane. The assistant replied with a definition mentioning HTTP, standard
+The question "What is a REST API in one sentence?" was sent through the live
+chat pane. The assistant replied with a definition mentioning HTTP, standard
 verbs, CRUD, and resource URLs. The dashboard cards kept their values while
 the request ran, which shows the worker queue did not block the window.
 
@@ -315,16 +308,18 @@ scheduling. The queue and generation numbers kept the UI responsive and made
 stale responses harmless.
 
 The Nix environment removed the Tkinter and pytest mismatch in one step. The
-screenshots show every card populated from real APIs, and the chat pane
-completed a real exchange.
+screenshots show every card populated, with sample network data in place of the
+public IP and location, and the chat pane completed a real exchange.
 
 ### Limitations
 
 - The app depends on free public APIs. Rate limits and outages are out of my
   control. The status strip reports failures, but a card cannot refresh while
   its API is down.
-- The time zone is fixed to America/New_York for the API request. A different
-  system zone would need a settings field or an IANA zone lookup.
+- The clock always requests the `America/New_York` zone from timeapi.io. It
+  only falls back to the real local system zone if that API call fails, so the
+  displayed zone label can change with network conditions instead of
+  reflecting the user's actual location.
 - Chat history is in memory only. Closing the app clears the transcript.
 - The automated suite covers services, not Tkinter. GUI behavior is verified
   manually with screenshots.
@@ -339,8 +334,8 @@ The work was done in the opencode CLI with the model
 `opencode/deepseek-v4.1-flash-free`. The assistant read the repository
 standards, probed the APIs with live requests, wrote the scaffold, services,
 tests, and Tkinter view, ran the test suite and live smoke checks, and
-drafted this document. Park reviewed the plan, approved the stack, and must
-edit or replace the `[AI INPUT]` thought drafts.
+drafted this document. Park reviewed the plan, approved the stack, and wrote
+the reflections in the Thoughts section.
 
 ### What I would do differently
 
@@ -402,13 +397,16 @@ tests/test_chat.py      6
 | `devdesk_quote.py` | 0.2 | Quote of the day |
 | `devdesk_network.py` | 0.2 | Public IP, location, ISP |
 | `devdesk_chat.py` | 0.2 | OpenAI-compatible chat client |
-| `tests/` | 0.2 | 37 mocked tests |
-| `shell.nix` | 1.1 | Python, Tkinter, pytest, PDF tools and fonts |
+| `tests/` | 0.3 | 37 mocked tests |
+| `shell.nix` | 1.2 | Python, Tkinter, pytest, PDF tools and fonts |
 | `.gitignore` | 1.0 | Cache, runtime, and secret rules |
 | `docjar/park.jones.psd.md` | 1.0 | Program development specification |
-| `results.md` | 1.3 | Life-cycle test log |
+| `results.md` | 1.4 | Life-cycle test log |
 | `README.md` | 1.3 | Run commands, module map, versions |
-| `docjar/notebin/wk8/prompts.md` | 1.2 | Prompt and AI response log |
+| `AIREADTHIS.md` | 1.1 | Per-prompt checklist and canonical paths |
+| `AGENTS.md` | 1.1 | Repo rules, status, and canonical paths |
+| `STANDARDS.md` | 1.1 | Repo authority and canonical paths |
+| `docjar/notebin/wk8/prompts.md` | 2.0 | Prompt and AI response log |
 | `docjar/notebin/wk8/imgbin/` | n/a | Screenshots used above |
 
 ### D. Run commands
@@ -416,7 +414,7 @@ tests/test_chat.py      6
 ```sh
 nix-shell
 run
-test
+runtests
 pdf
 ```
 

@@ -8,7 +8,7 @@ How: Inject fake sessions from conftest and never call a live endpoint.
 Run with: python3 -m pytest -v
 """
 
-# version: 0.2
+# version: 0.3
 
 from __future__ import annotations
 
@@ -21,12 +21,12 @@ from devdesk_network import fetch_network
 from tests.conftest import FakeResponse, FakeSession
 
 NETWORK_PAYLOAD = {
-    "ip": "74.139.132.7",
+    "ip": "203.0.113.42",
     "success": True,
-    "city": "Cynthiana",
-    "region": "Kentucky",
+    "city": "Sample City",
+    "region": "Sample State",
     "country": "United States",
-    "connection": {"isp": "Charter Communications Inc"},
+    "connection": {"isp": "Example ISP"},
 }
 
 
@@ -34,11 +34,11 @@ def test_parses_network_details(fake_session: Callable[..., FakeSession]) -> Non
     session = fake_session(FakeResponse(NETWORK_PAYLOAD))
     network = fetch_network(session=session)
 
-    assert network.ip_address == "74.139.132.7"
-    assert network.city == "Cynthiana"
-    assert network.region == "Kentucky"
+    assert network.ip_address == "203.0.113.42"
+    assert network.city == "Sample City"
+    assert network.region == "Sample State"
     assert network.country == "United States"
-    assert network.isp == "Charter Communications Inc"
+    assert network.isp == "Example ISP"
     assert network.source == "ipwho.is"
 
 

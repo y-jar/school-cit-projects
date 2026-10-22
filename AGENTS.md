@@ -1,13 +1,15 @@
 # AGENTS.md - devdesk (CIT 244 wk8)
 
+<!-- version: 1.1 -->
+
 ## What this repo is
 
 devdesk: a fresh desktop dashboard app for CIT 244 Python II, week 8. It is a
 GUI app that uses APIs to display time, date, weather based on zip code, at
-least 2 more useful things, and an AI chat window. Nothing is built yet: this
-repo is being standardized before planning.
+least 2 more useful things, and an AI chat window. Built through v0.3; see
+`README.md` for commands and the module map.
 
-The assignment notes live in `notesjar/wk8/promptfromprofessor.md`.
+The assignment notes live in `docjar/notebin/wk8/promptfromprofessor.md`.
 
 ## Ref protocol
 

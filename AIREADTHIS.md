@@ -1,7 +1,10 @@
+<!-- version: 1.1 -->
+
 For every prompt you must:
 - read STANDARDS.md first; it is the authority for this repo, along with the
   global AGENTS.md commit rules
-- the current assignment goal lives in notesjar/wk8/promptfromprofessor.md
+- the current assignment goal lives in
+  docjar/notebin/wk8/promptfromprofessor.md
 - make a version number in every file you create or substantially edit,
   and bump versions per STANDARDS.md section 4
 - no em dashes anywhere: use commas, colons, or parentheses
@@ -19,7 +22,7 @@ For every prompt you must:
   park.jones.devdeskwk8.md plus the same-named .pdf, following the
   skeleton in STANDARDS.md section 7
 - never commit unless explicitly asked
-- paste what i explicetly said inside notesjar/wk8/prompts.md example:
+- paste what i explicetly said inside docjar/notebin/wk8/prompts.md example:
 ```md
 ##prompt:
 words aiwdnawjdnajw

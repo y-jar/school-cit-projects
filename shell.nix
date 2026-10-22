@@ -1,5 +1,5 @@
 # shell.nix - devdesk development environment (CIT 244 wk8)
-# version: 1.1
+# version: 1.2
 {
   pkgs ? import <nixpkgs> { },
 }:
@@ -40,14 +40,14 @@ pkgs.mkShell {
     echo -e " \e[1;33mdevdesk\e[0m - CIT 244 wk8"
     echo -e "| Commands:"
     echo -e "|   'run'  -> python3 park.jones.devdesk.py"
-    echo -e "|   'test' -> python3 -m pytest -v"
+    echo -e "|   'runtests' -> python3 -m pytest -v"
     echo -e "|   'pdf'  -> export the week 8 deliverable with pandoc + typst"
     echo -e "|"
 
     # Launch the dashboard.
     alias run="python3 park.jones.devdesk.py"
     # Run the full unit test suite.
-    alias test="python3 -m pytest -v"
+    alias runtests="python3 -m pytest -v"
     # Export the markdown deliverable to PDF beside it. Images resolve from
     # the wk8 directory, so the export runs there in a subshell.
     pdf() {

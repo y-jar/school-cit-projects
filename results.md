@@ -2,7 +2,9 @@
 
 Version: v0.3 | Latest run: 2026-10-21 | Runner: nix-shell --run "python3 -m pytest -v" | 37/37 passed
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
+
+Network identity values are redacted from the public run snippets below.
 
 ## v0.3 run - 2026-10-21 (latest, 37/37 automated passed)
 
@@ -25,7 +27,7 @@ live desktop session and are listed separately from pytest.
 | Manual | Chat | Sent "What is a REST API in one sentence?" and received an assistant reply | Pass |
 | Manual | Settings | Zip changed, saved `devdesk_settings.json`, and reloaded on close | Pass |
 | Manual | Close | Window closed cleanly, exit 0, executor shut down | Pass |
-| Manual | Export | `nix-shell --run "pdf"` produced the 327K deliverable PDF with screenshots | Pass |
+| Manual | Export | `nix-shell --run "pdf"` produced the 335K deliverable PDF with screenshots | Pass |
 
 ### Failed tests and fixes
 
@@ -48,7 +50,7 @@ exit 0
 
 $ nix-shell --run "pdf"
 exit 0
-docjar/notebin/wk8/park.jones.devdeskwk8.pdf  327K
+docjar/notebin/wk8/park.jones.devdeskwk8.pdf  335K
 
 $ python3 /tmp/opencode/manual_gui_check.py
 invalid zip status: Enter a five digit US zip code.
@@ -56,13 +58,13 @@ valid zip status: Looking up weather for 10001...
 weather place: New York City, NY
 weather temp: 51°F
 weather condition: Overcast
-network ip: 74.139.132.7
+network ip: [redacted]
 quote author: - Rumi
 clock source: America/New_York  (timeapi.io)
 closed cleanly
 ```
 
-Screenshots:
+Screenshots use sample network data:
 
 - `docjar/notebin/wk8/imgbin/devdesk-v0.3-dashboard.png`
 - `docjar/notebin/wk8/imgbin/devdesk-v0.3-chat.png`
@@ -117,7 +119,7 @@ $ nix-shell --run "python3 -c '...service smoke test...'"
 clock: 22:08:37 Wednesday, October 21, 2026 timeapi.io
 weather: Beverly Hills CA 62.8 Slight rain 72.4 60.7 4.8
 quote: Be active! Take on responsibility! Work for the things you b | Abdul Kalam
-network: 74.139.132.7 Cynthiana Kentucky United States Charter Communications Inc
+network: [redacted] [redacted] [redacted] United States [redacted]
 chat: devdesk ready
 ```
 
@@ -156,42 +158,19 @@ no tests ran in 0.00s
 
 ## Thoughts (Jar) - v0.3
 
-[AI INPUT] Draft candidate, edit or replace: The dashboard finally feels like
-something I would keep open. The left column carries the facts and the right
-column is the conversation. Moving the network card to the left made the two
-halves balance and gave the chat the full height.
-
-[AI INPUT] Draft candidate, edit or replace: The worker queue was the right
-call. Every refresh returns to the same poll loop, and stale responses are
-dropped by generation number. The timer bug I caught in review is a reminder
-that `after` loops need one owner, not one per refresh.
-
-[AI INPUT] Draft candidate, edit or replace: The chat reply came back in a few
-seconds with live data still on screen, which is the exact behavior I wanted
-from the assignment.
+- privacy leak. might not be ideal for a portfolio
+- the prompt log needs to be added every time i state a prompt to the model but the model is being weird again.
+- the clock seems to always request America/New_York from the API reguardless of local. might need to tweak or ask about. 
+- (kinda a personal prefrence) but shell.nix's test alias still shadows the posix test builtin name. kinda harmless but not standard.
+- had to delete notesjar/wk8 as the model just made a new dir for all the deliverables. kinda annoying instead of using the dir i set up but i did kinda do that to myself. i was working on other things and didnt notice me not being attentive. 
+- AGAIN PRVIVAVCY leak, is kinda bad. we cant have that.
+- ill need to make a very well formated prompt for the model so it doesnt goof up this time.
+- the colors look good. kinda what i thought of and wanted. less work asking i guess..
 
 ## Thoughts (Jar) - v0.2
 
-[AI INPUT] Draft candidate, edit or replace: The service layer feels clean
-because every module returns a small frozen dataclass and raises one error
-type. The first test run caught two status-code losses that would have made
-the weather card say "not found" without the view knowing why. Keeping the
-status on wrapped errors is worth the extra lines.
-
-[AI INPUT] Draft candidate, edit or replace: The live smoke run is the part I
-trust most. All five external services answered and the chat reply came back
-exactly as asked. The risk is still free API limits and outages, so the next
-version needs to prove the dashboard stays usable when a card fails.
+- No notes as ai ran through
 
 ## Thoughts (Jar) - v0.1
 
-[AI INPUT] Draft candidate, edit or replace: The scaffolding round fixed the
-main environment problem early. The ambient Python had requests but no
-pytest and no `_tkinter`, so the Nix shell now supplies one interpreter with
-all three. The PSD locked the API choices before code existed, which made the
-service tests straightforward.
-
-[AI INPUT] Draft candidate, edit or replace: I wanted the first working
-version to launch with a usable zip code and real values, not placeholder
-text. That meant the service layer and the GUI needed to land close together,
-even though they are separate milestones in the version plan.
+- No notes as ai ran through
