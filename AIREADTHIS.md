@@ -19,3 +19,21 @@ For every prompt you must:
   park.jones.devdeskwk8.md plus the same-named .pdf, following the
   skeleton in STANDARDS.md section 7
 - never commit unless explicitly asked
+- paste what i explicetly said inside notesjar/wk8/prompts.md example:
+```md
+##prompt:
+words aiwdnawjdnajw
+awdawda
+wdawdw
+
+##AIOUTPUT
+1092380192830912893
+---------------------------------
+##prompt:
+words aiwdnawjdnajw
+awdawdaawdaw a awd wa 
+aw aw dawd dwa
+
+##AIOUTPUT
+10928309128309182093
+```
