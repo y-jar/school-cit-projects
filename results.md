@@ -10,11 +10,72 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.4 -->
+<!-- version: 1.5 -->
 
-Version: v1.4 | Latest run: 2026-10-31 | Runner: `.venv/bin/flask --app app run --debug` | 4/4 passed
+Version: v1.5 | Latest run: 2026-10-31 | Runner: `curl` endpoint checks against `.venv/bin/flask --app app run --debug` | 9/9 passed
 
-## v1.4 run - 2026-10-31 (latest, 4/4 passed)
+## v1.5 run - 2026-10-31 (latest, 9/9 passed)
+
+This version landed the analytical API: `service.py` (v1.0) owns every
+read query so routes stay logic-free, and `app.py` (bumped to 1.1) grew six
+JSON endpoints: summary, trends, top-models, top-locations, forecast
+(3-month and 12-month rolling SMA plus numpy linear projection), and
+health (missing months per pair, > 3 sigma outliers). Filters
+(location, model, from, to) built in the controller, Q-parameters bound in
+parameterized SQL.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Api | Summary | count 1650, total units 34208, range 2021-01 to 2026-06 | Pass |
+| Api | Trends | 66 monthly groups, header values 364/388 match a manual pandas groupby sum | Pass |
+| Api | Top models | F-Series first with 15130 units | Pass |
+| Api | Top locations | Lexington first with 11242 units | Pass |
+| Api | Forecast | slope 2.46/mo matches an independent numpy fit; projection rises 600.8 to 627.9 (not flat) | Pass |
+| Api | Health | 1650 records, 0 missing months, 0 outliers on the clean dataset | Pass |
+| Api | Filters | trends with Lexington + F-Series + 2021-01 to 2021-03 returns 53/57/61 | Pass |
+| Api | Bad input | from=banana degrades to unbounded, no crash, still 1650 | Pass |
+| Env | Syntax | `py_compile app.py service.py` clean | Pass |
+
+Note: the synthetic outlier test (> 3 sigma, 100-unit row) is deferred to
+its psd-designated slot, an inserted bad row in a later stage.
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| First `service.py` draft had an `if False else` stale branch, a double WHERE composition in `fetch_top_models`/`fetch_monthly_trends` (parameters applied twice), dead `.where(NaN)` masks and an unused `DB_PATH` import | Drafting error, caught in pre-run code review | Clean rewrite with one `_build_and_query()` composer, dead code deleted; sizes match the outline in the psd |
+| Terminal `pkill -f "flask --app app"` killed the tool shell itself | The pattern matched this own command line | Bracket class trick `pkill -f "flask --app ap[p]"` so the pattern cannot self-match |
+
+### Live-run snippet
+
+```text
+$ curl -s http://localhost:5000/api/summary
+{"first_month": "2021-01", "last_month": "2026-06", "record_count": 1650, "total_units": 34208}
+$ curl -s http://localhost:5000/api/trends?location=Lexington&model=F-Series&from=2021-01&to=2021-03
+[{"month": 1, "rows": 1, "units": 53, "year": 2021},
+ {"month": 2, "rows": 1, "units": 57, "year": 2021},
+ {"month": 3, "rows": 1, "units": 61, "year": 2021}]
+$ curl -s http://localhost:5000/api/forecast
+slope/mo 2.46, forecast 2026-07 to 2027-06, 600.8 ... 627.9
+```
+
+## Thoughts (Jar) - v1.5
+
+[AI INPUT]
+Getting the query building into one `_build_and_query()` composer instead
+of per-route string surgery is what made the endpoint pass on the first
+boot after the rewrite: six routes, one pattern, and the 53/57/61 known
+values came through unchanged. The independent numpy cross-check matters
+here, because a forecast that is only self-consistent can be quietly wrong;
+matching slope 2.46 by hand pinned it down. Health's clean dataset output
+(0 missing, 0 outliers) is a real test only once we insert a bad row and
+watch the flag flip, which routes into a later stage. Seasonality shows in
+the data (monthly sums range widely versus the slope), so the SMA lines
+should look meaningful on the charts next stage.
+
+---
+
+## v1.4 run - 2026-10-31 (archived, 4/4 passed)
 
 This version landed the Flask frame: `app.py` with the single `/` route,
 `templates/base.html` (persistent sidebar nav, content block, locally

@@ -252,3 +252,94 @@ the route, no business logic in the view, no em dashes, no commits
 without ask.
 
 ---------------------------------
+
+##prompt:
+commit
+
+##AIOUTPUT
+Staged app.py, templates/, static/css/, README.md, results.md,
+docjar/prompts.md and committed:
+
+```text
+[main b562402] frame: app shell + sidebar layout + vendored chartjs wired
+ 7 files changed, 309 insertions(+), 9 deletions(-)
+ create mode 100644 app.py
+ create mode 100644 static/css/style.css
+ create mode 100644 templates/base.html
+ create mode 100644 templates/dashboard.html
+```
+
+Then presented the API endpoints stage plan: nine atomic steps starting
+with service.py as the query layer, then one curl evidence cycle through
+summary, trends, top-models, top-locations, forecast, health, pointing out
+that filters land as parameterized SQL in service.py and that health
+counts happen in SQL rather than Python loops. Noted the notable design
+decision: no SQLAlchemy, raw parameterized SQL only.
+
+---------------------------------
+
+##prompt:
+looks about right, lets go
+
+##AIOUTPUT
+Executed the API endpoints stage:
+
+Step 1, wrote service.py (v1.0): Filters dataclass (location, model,
+from_idx, to_idx as month index year*12+month-1), month_index() and
+_split_month_index() helpers, one _build_and_query() composer, and
+fetch_summary, fetch_monthly_trends, fetch_top_models, fetch_top_locations,
+build_forecast, fetch_health. First draft had real defects an
+honest self-review caught before running: an if False stale clause, a
+double WHERE composition bug in two fetchers, dead .where(NaN) masks, an
+unused DB_PATH import, and a redundant second polyfit. All deleted in a
+clean rewrite. fetch_health computes missing months by set difference per
+(location, model) pair and flags rows beyond pair mean + 3 population
+sigmas via pandas groupby transforms.
+
+Step 2, app.py bumped to 1.1: six new routes, each one line of service
+call + jsonify. _filters_from_args() in the controller accepts YYYY or
+YYYY-MM, returns None bounds on unparsable values so bad input degrades
+gracefully. Fixed the first draft's string type hints by importing
+Response properly.
+
+Step 3, curl evidence (server via .venv/bin/flask --app app run --debug):
+```json
+$ curl -s http://localhost:5000/api/summary
+{"first_month": "2021-01", "last_month": "2026-06", "record_count": 1650, "total_units": 34208}
+```
+Cross-checks: trends returned 66 groups, header months 364 and 388 units,
+identical to an independent pandas groupby on the csv, total 34208. Top
+models: F-Series 15130, Explorer 6728, Escape 5866, Bronco 4617, Mustang
+1867. Top locations: Lexington 11242, Maysville 7037, Georgetown 6379,
+Ashland 5098, Morehead 4452.
+```text
+$ curl -s ".../api/forecast"
+window: based on 66 months of history | slope/mo: 2.46
+sma12 tail: [578.2, 581.0, 584.8]
+forecast months: 2026-07 .. 2027-06
+forecast units: 600.8 ... 627.9 (rising, not flat)
+```
+An offline numpy fit on the csv monthly sums reproduced slope 2.46 and
+first projected 600.8 exactly.
+```text
+$ curl -s ".../api/health"
+record_count 1650, missing combos 0, outliers 0 (clean dataset, as expected)
+```
+Filtered trends check: Lexington + F-Series + 2021-01..2021-03 gave 53,
+57, 61, and the known psd value 53 is in there. Sanity: from=banana gave
+the unbounded summary instead of a 500.
+
+Step 4, one operator error logged: pkill -f "flask --app app" matched the
+own tool command line and killed the shell, reissued with the bracket
+pattern "flask --app ap[p]" and confirmed SERVER_STOPPED.
+
+Step 5, logging: results.md bumped to 1.5 (9/9 passed, failed-table
+records the draft defects and the pkill incident, v1.4 archived), README
+bumped to 1.4 (service.py and endpoints in the module map, status line),
+this log appended. Commit deferred to an explicit ask.
+
+Rules kept: version comments bumped everywhere, type hints with a real
+Response type, SQL out of the view layer, parameterized queries only,
+failures logged, no em dashes.
+
+---------------------------------

@@ -3,13 +3,13 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
 
 ## Status
 
-v1.4: flask frame live. `GET /` serves the styled dashboard shell with the
-sidebar and locally vendored Chart.js. Data layer (v1.3) feeds it in later
-stages via the API and import routes.
+v1.5: analytical API live. Six JSON endpoints over the CSV dataset with
+location/model/date filters; all curl-verified against manual sums and an
+independent numpy regression check.
 
 ## Run
 
@@ -27,7 +27,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 | Module | Responsibility |
 |--------|----------------|
 | `build_db.py` | csv validation + idempotent sqlite ingestion into dealer.db; `validate_and_import()` is the single source of import logic (reused by the Flask import route) |
-| `app.py` | flask app shell; `/` renders the dashboard view |
+| `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out |
+| `app.py` | flask app: `/` view, `/api/summary`, `/api/trends`, `/api/top-models`, `/api/top-locations`, `/api/forecast`, `/api/health`; query params to Filters objects only, no logic |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
 | `templates/dashboard.html` | dashboard view (extends base), empty at frame stage |
 | `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards |
@@ -45,3 +46,6 @@ uv pip install --python .venv/bin/python -r requirements.txt
 - v1.4: flask frame. `app.py` `/` route, `base.html` + `dashboard.html`,
   local Chart.js wiring, high-contrast CSS. Verified: `/`, css, vendored js
   all HTTP 200.
+- v1.5: analytical API. Six endpoints with shared filters
+  (location/model/from/to), SMA + regression forecast (slope 2.46/mo on
+  this dataset), health report with missing months and 3-sigma outliers.
