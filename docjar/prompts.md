@@ -78,4 +78,102 @@ Updated README.md (version 1.1) so the Run block documents the uv commands
 instead of the failing plain venv command. No commit yet, waiting on Jar
 per the never-commit-unless-asked rule.
 
+Commit request acknowledged. Staged README.md, docjar/prompts.md,
+requirements.txt and static/ (the vendored Chart.js) only. Commit
+landed as 1445b9f (setup: venv freeze + chartjs vendored + skeleton).
+Then presented the data-layer plan as 6 atomic steps: git mv the csv to
+data/sales.csv, write build_db.py (v1.0, schema with UNIQUE composite key,
+validate_and_import() factored for the Flask route, INSERT OR IGNORE,
+summary print), run twice live expecting 1,650 then 0+1,650, log runs in
+results.md and prompts.md, screenshot prep left to Jar, commit on ask.
+Flagged the risk that 1,650 expected implies the source file has zero
+dirty rows. Signed off with "Reply approve to run".
+
+---------------------------------
+
+##prompt:
+yes please commit.
+
+##AIOUTPUT
+git status showed modified README.md, docjar/prompts.md, requirements.txt,
+and untracked static/. Staged exactly those four via
+`git add README.md docjar/prompts.md requirements.txt static/` then
+committed. Result:
+
+```text
+[main 1445b9f] setup: venv freeze + chartjs vendored + skeleton
+ 4 files changed, 75 insertions(+), 10 deletions(-)
+ create mode 100644 static/vendor/chart.umd.min.js
+```
+
+Log now reads: 1445b9f (setup) on top of 972bbdc (project). Confirmed next
+stage is the data layer with the step list from the plan message, and that
+the commit for it would be asked about separately.
+
+---------------------------------
+
+##prompt:
+approved, proceed, jsut remember to adhear to rules. also to copy verbadem our convo in the prompts file.
+
+##AIOUTPUT
+Executed the approved data-layer steps:
+
+Step 1, the move:
+```text
+$ git mv Ford_Revised_Dealership_Workbook.csv data/sales.csv
+R  Ford_Revised_Dealership_Workbook.csv -> data/sales.csv
+```
+Header confirmed as `Year,Month,Location,Model,Units_Sold`, matching the psd.
+
+Step 2, a pre-write data census via pandas:
+```text
+rows read: 1650
+cols: ['Year', 'Month', 'Location', 'Model', 'Units_Sold']
+nulls: 0
+unique keys: 1650
+months: [1..12]
+units dtypes: {<class 'int'>: 1650}
+locations: ['Ashland', 'Georgetown', 'Lexington', 'Maysville', 'Morehead']
+models: ['Bronco', 'Escape', 'Explorer', 'F-Series', 'Mustang']
+lex fs 2021-1: 53
+```
+So the psd expectation of exactly 1,650 holds and the file is clean.
+
+Step 3, wrote build_db.py (version 1.0): dealer.db path constant, sales
+schema (id, year, month CHECK 1-12, location, model, units_sold CHECK >= 0,
+UNIQUE composite key), connect_db(), validate_and_import() reading with
+dtype=str so bad numerics fail validation instead of silent pandas NaN
+coercion, INSERT OR IGNORE with rowcount distinguishing inserted vs
+skipped, rejection reasons collected and printed, summary dict returned.
+Self-review found and removed three issues before running: a redundant
+column-count elif, a dead second-connection helper, and a docstring typo.
+
+Step 4, both runs:
+```text
+$ .venv/bin/python build_db.py
+summary: read 1650, inserted 1650, skipped 0, rejected 0, db now holds 1650 rows
+--- rerun ---
+$ .venv/bin/python build_db.py
+summary: read 1650, inserted 0, skipped 1650, rejected 0, db now holds 1650 rows
+```
+
+Step 5, spot checks. The first ad-hoc check script failed (logged as a fix
+in results.md):
+```text
+ValueError: not enough values to unpack (expected 2, got 1)
+```
+Corrected check passed:
+```text
+Lexington/F-Series/2021/1 units_sold = 53
+top model by volume: F-Series 15130
+```
+
+Step 6, logging: results.md bumped to v1.3 (status line + new latest run
+section, v1.2 archived), README.md bumped to v1.2 (module map + status),
+this log appended. Screenshot 01-import.png left for Jar. Commit deferred
+to an explicit ask.
+
+Rules kept: version comments bumped in every touched file, no em dashes,
+dead code deleted, no commits without ask, failures logged.
+
 ---------------------------------

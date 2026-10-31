@@ -10,9 +10,61 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.2 -->
+<!-- version: 1.3 -->
 
-## v1.2 run - 2026-10-31 (latest, 0/0 passed)
+Version: v1.3 | Latest run: 2026-10-31 | Runner: `.venv/bin/python build_db.py` | 3/3 passed
+
+## v1.3 run - 2026-10-31 (latest, 3/3 passed)
+
+This version landed the data layer: `data/sales.csv` (moved into the repo
+layout), `build_db.py` with the `sales` schema (id + UNIQUE composite key
+`year, month, location, model`), validation (non-null fields, month 1-12,
+units integer >= 0) factored into `validate_and_import()` for later reuse by
+the Flask import route, and idempotent `INSERT OR IGNORE` ingestion.
+First run: 1,650 inserted. Rerun: 0 inserted, 1,650 skipped.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Data | Import first run | read 1650, inserted 1650, skipped 0, rejected 0, db holds 1650 | Pass |
+| Data | Idempotent rerun | read 1650, inserted 0, skipped 1650, db holds 1650 | Pass |
+| Data | Known-value queries | Lexington/F-Series/2021/1 = 53; F-Series is top model (15,130 units summed) | Pass |
+
+Note: the spot check also confirmed F-Series as the top model by summed volume.
+
+### Failed tests and fixes
+
+One external check-script failure during verification (the app itself
+passed); recorded for the full life-cycle log.
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| Spot-check snippet raised `ValueError: not enough values to unpack (expected 2, got 1)` at the fetchone line | Ad-hoc check script unpacked one returned column into two variables | Rewrote the check to fetch the single column via `fetchone()[0]`; org-level rerun passed |
+
+### Live-run snippet
+
+```text
+$ .venv/bin/python build_db.py
+summary: read 1650, inserted 1650, skipped 0, rejected 0, db now holds 1650 rows
+--- rerun ---
+$ .venv/bin/python build_db.py
+summary: read 1650, inserted 0, skipped 1650, rejected 0, db now holds 1650 rows
+$ SELECT units_sold ... Lexington F-Series 2021 month 1 -> 53
+```
+
+## Thoughts (Jar) - v1.3
+
+[AI INPUT]
+The UNIQUE-composite-key trick paid off immediately: dedup required zero
+extra logic, both runs came back with exact expected counts, and the
+known-value query matched the psd. Risk to watch: nothing rejected anything
+on the clean source file, so the rejected path is untested so far; the 10-row
+truncated-file test with a bad month will exercise it later in the Import UI stage.
+
+---
+
+<!-- ARCHIVED BELOW -->
+
+## v1.2 run - 2026-10-31 (archived, 0/0 passed)
 
 This version establishes the core ASDSS directory structure and standards. No application logic or testing has been implemented yet.
 
