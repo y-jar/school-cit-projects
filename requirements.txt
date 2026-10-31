@@ -1,0 +1,8 @@
+# requirements.txt - ASDSS
+# version: 1.0
+
+# unpinned at scaffold; pin with pip freeze once the venv is set up
+flask
+pandas
+numpy
+pytest

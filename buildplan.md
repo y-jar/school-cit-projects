@@ -1,12 +1,21 @@
 ## build plan
 
-#### PRE-STEP: Environment Preparation (CRITICAL)
-Before starting, the workspace must be organized to match the `asdss/` structure.
-1. `mkdir -p asdss/data asdss/templates asdss/static/js asdss/static/css asdss/static/vendor asdss/tests asdss/docjar/notebin/wk9/imgbin asdss/docjar/notebin/wk9/prompts.md`
-2. `mv *.md asdss/` (except for the buildplan itself)
-3. `mv Ford_Revised_Dealership_Workbook.csv asdss/data/sales.csv`
-4. `mv Ford_Revised_Dealership_Workbook.xlsx asdss/data/`
-5. `cd asdss`
+# version: 1.1
+
+#### PRE-STEP: Environment Preparation (SUPERSEDED 2026-10-31)
+This block is superseded. The repo already IS the project root, and the
+layout stays flat per STANDARDS.md section 1: `.py` sources, `results.md`,
+`.gitignore`, and `README.md` at the root, with `docjar/` and `data/` as
+subdirectories. Do not create an `asdss/` subdirectory or move the docs.
+The data file moves from `Ford_Revised_Dealership_Workbook.csv` to
+`data/sales.csv` during the Data layer stage below, not in a pre-step.
+Original block, kept for reference only:
+
+> 1. `mkdir -p asdss/data asdss/templates asdss/static/js asdss/static/css asdss/static/vendor asdss/tests asdss/docjar/notebin/wk9/imgbin asdss/docjar/notebin/wk9/prompts.md`
+> 2. `mv *.md asdss/` (except for the buildplan itself)
+> 3. `mv Ford_Revised_Dealership_Workbook.csv asdss/data/sales.csv`
+> 4. `mv Ford_Revised_Dealership_Workbook.xlsx asdss/data/`
+> 5. `cd asdss`
 
 #### Setup
 1. build: set up git, setup python venv and source it.

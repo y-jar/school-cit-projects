@@ -1,5 +1,7 @@
 # .gitignore - ASDSS
 
+# version: 1.0
+
 # Python
 __pycache__/
 *.py[cod]
@@ -10,7 +12,7 @@ ENV/
 
 # Data & DB
 dealer.db
-data/sales.csv
+Ford_Revised_Dealership_Workbook.xlsx
 
 # Documentation/Deliverables
 docjar/notebin/wk9/imgbin/*.tmp
