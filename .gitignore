@@ -31,3 +31,4 @@ devdesk_chat_history.json
 *.key
 *.pem
 secrets/
+*.bundle
