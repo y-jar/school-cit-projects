@@ -1,34 +1,23 @@
-# .gitignore - devdesk
-# version: 1.0
-# Runtime files only: caches, local data, and secrets stay out of git.
+# .gitignore - ASDSS
 
-# Python caches and bytecode
+# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-
-# Test caches and coverage
-.pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.mypy_cache/
-.ruff_cache/
-
-# Virtual environments
+*$py.class
 .venv/
 venv/
-env/
+ENV/
 
-# Local runtime data
-devdesk_settings.json
-devdesk_chat_history.json
+# Data & DB
+dealer.db
+data/sales.csv
 
-# Secrets and API keys
-.env
-.env.*
-*.key
-*.pem
-secrets/
-*.bundle
+# Documentation/Deliverables
+docjar/notebin/wk9/imgbin/*.tmp
+screenshots/
+
+# IDEs/OS
+.DS_Store
+.vscode/
+.idea/
+wk9.bundle

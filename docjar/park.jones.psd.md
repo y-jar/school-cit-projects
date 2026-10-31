@@ -39,7 +39,7 @@ A dedicated panel shall monitor the integrity of the dataset, displaying:
 * **Record Count:** Total number of active rows.
 * **Temporal Coverage:** The start and end date range covered by the data.
 * **Completeness Check:** Identification of any missing months per unique `(Location, Model)` combination.
-* **Outlier Detection:** Flags any record where `Units_Sold` is $> 3\sigma$ (three standard deviations) from the historical average of that specific `Model`.
+* **Outlier Detection:** Flags any record where `Units_Sold` is $> 3\sigma$ (three standard deviations) from the historical average of that specific **(Location, Model) pair**.
 
 ## 3. System Architecture
 
@@ -91,7 +91,7 @@ The dashboard is inherently dynamic.
     * Query `Lexington, F-Series, Jan 2021` $\rightarrow$ Expected: `53`.
     * Verify tooltip/chart matches query result.
 * **Outlier Detection Test:**
-    * Insert/Verify `Maysville, Mustang, Sep 2021` $\rightarrow$ Expected: `1` unit $\rightarrow$ Flag as outlier.
+    * **Synthetic Test:** Manually insert a record with an extreme `Units_Sold` value (e.g., 100) for a specific `(Location, Model)` and verify the Data Health panel flags it as an outlier.
 * **Seasonality Test:** Aggregate sales by month-of-year across the entire dataset; confirm a visible peak in Spring/Summer.
 
 ### 5.2 Logic & UI Tests
@@ -99,3 +99,4 @@ The dashboard is inherently dynamic.
 * **Forecast Sanity Test:** Verify that the forecast line follows the existing trend and is not a flat line.
 * **Ranking Test:** Verify that "Lexington, F-Series" correctly appears at the top of the volume ranking.
 * **Export Test:** Verify that both CSV and PNG exports are generated with the correct filtered data.
+
