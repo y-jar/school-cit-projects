@@ -3,7 +3,7 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 ## Status
 
@@ -14,9 +14,13 @@ modules yet.
 
 ```bash
 # not runnable yet: app modules land in the build stages
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+# note: plain `python3 -m venv` fails on this box (repo path contains a colon)
+# so the venv is created with uv; deps are already pinned in requirements.txt
+uv venv .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+# flask commands, once app.py lands:
+.venv/bin/python build_db.py
+.venv/bin/flask --app app run --debug
 ```
 
 ## Module map

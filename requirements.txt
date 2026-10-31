@@ -1,8 +1,24 @@
 # requirements.txt - ASDSS
-# version: 1.0
+# version: 1.1
 
-# unpinned at scaffold; pin with pip freeze once the venv is set up
-flask
-pandas
-numpy
-pytest
+# frozen from the .venv environment (CPython 3.14.6, created with uv on
+# 2026-10-31). Direct deps: flask, pandas, numpy, pytest. Recreate with
+# `uv venv .venv` then `uv pip install --python .venv/bin/python -r requirements.txt`
+# (plain `python3 -m venv` fails on this machine: the repo path contains a colon)
+blinker==1.9.0
+click==8.5.0
+flask==3.1.3
+iniconfig==2.3.1
+itsdangerous==2.2.0
+jinja2==3.1.6
+markupsafe==3.0.4
+numpy==2.5.4
+packaging==26.3
+pandas==3.1.0
+pluggy==1.7.0
+pygments==2.21.0
+pytest==9.2.0
+python-dateutil==3.0.0
+six==1.17.0
+tzdata==2026.6
+werkzeug==3.1.9
