@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- version: 1.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ASDSS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav id="sidebar">
+    <div id="sidebar-brand">ASDSS</div>
+    <a href="/" class="nav-item active">Dashboard</a>
+    <a href="#" class="nav-item">Import</a>
+    <a href="#" class="nav-item">Data Health</a>
+  </nav>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <!-- Chart.js vendored locally, no CDN per portability requirement -->
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+</body>
+</html>

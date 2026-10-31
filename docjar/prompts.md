@@ -177,3 +177,78 @@ Rules kept: version comments bumped in every touched file, no em dashes,
 dead code deleted, no commits without ask, failures logged.
 
 ---------------------------------
+
+##prompt:
+commit please
+
+##AIOUTPUT
+git status showed README.md, docjar/prompts.md, results.md modified,
+build_db.py new, and the csv move already staged by git mv
+(R Ford_Revised_Dealership_Workbook.csv -> data/sales.csv). Staged the
+five and committed:
+
+```text
+[main eb21a82] data: build_db ingester + csv move + results v1.3
+ 5 files changed, 312 insertions(+), 6 deletions(-)
+ create mode 100644 build_db.py
+ rename Ford_Revised_Dealership_Workbook.csv => data/sales.csv (100%)
+```
+
+Confirmed dealer.db stayed ignored, and announced the Flask frame stage
+(app.py single / route, base.html sidebar + local Chart.js,
+dashboard.html, live check at localhost:5000, then results.md + prompts.md
+and a commit on ask).
+
+---------------------------------
+
+##prompt:
+alright, lets do the next stage
+
+##AIOUTPUT
+Built the Flask frame in atomic steps:
+
+Step 1, app.py (v1.0): header docstring (name, what it does, how to run),
+flask app with one `@app.route("/")` returning render_template
+("dashboard.html"), type hint -> str, comment stating the view holds no
+business logic at frame stage.
+
+Step 2, templates/base.html (v1.0): doctype, stylesheet link via
+url_for static, persistent sidebar with ASDSS brand and three nav items
+(Dashboard active, Import, Data Health placeholders), content block,
+and the locally vendored Chart.js script tag with a no-CDN note.
+
+Step 3, templates/dashboard.html (v1.0): extends base, title block,
+content block placeholder text that charts land in later stages.
+
+Step 4, static/css/style.css (v1.0): high-contrast theme from CSS custom
+properties (dark bg, panel, cyan accent), flex body with fixed-width
+sidebar, active nav highlight, plus ready-made .chart-grid, .chart-card,
+.stat-grid, .stat-card styles for the frontend stages.
+
+Step 5, live check on http://localhost:5000:
+```text
+--- / status ---
+HTTP 200
+ASDSS
+chart.umd.min.js
+nav-item active
+style.css
+--- static assets status ---
+style.css HTTP 200
+chart.js HTTP 200 size 210082 bytes
+```
+Flask debug log shows all three GETs returning 200. The 210082-byte body
+matches the vendored file on disk exactly, evidence the app serves
+identically offline.
+
+Step 6, logging: results.md bumped to v1.4 (status line, new latest run
+4/4 passed, v1.3 archived), README.md bumped to v1.3 (status, run block
+now showing the working flask command, module map rows for app.py,
+templates, css), this log appended. Screenshot 02-skeleton.png left for
+Jar. Commit deferred to an explicit ask.
+
+Rules kept: version comments bumped in every touched file, type hints on
+the route, no business logic in the view, no em dashes, no commits
+without ask.
+
+---------------------------------

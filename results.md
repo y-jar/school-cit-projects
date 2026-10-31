@@ -10,11 +10,61 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
 
-Version: v1.3 | Latest run: 2026-10-31 | Runner: `.venv/bin/python build_db.py` | 3/3 passed
+Version: v1.4 | Latest run: 2026-10-31 | Runner: `.venv/bin/flask --app app run --debug` | 4/4 passed
 
-## v1.3 run - 2026-10-31 (latest, 3/3 passed)
+## v1.4 run - 2026-10-31 (latest, 4/4 passed)
+
+This version landed the Flask frame: `app.py` with the single `/` route,
+`templates/base.html` (persistent sidebar nav, content block, locally
+vendored Chart.js script tag, no CDN), `templates/dashboard.html` extending
+the base, and the high-contrast `static/css/style.css` (sidebar, stat card
+and chart card styles ready for later stages). No data wired yet; API,
+import, and health stages follow.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Web | Dashboard route | `GET /` returns HTTP 200 | Pass |
+| Web | Local CSS asset | `GET /static/css/style.css` returns HTTP 200 | Pass |
+| Web | Vendored Chart.js | `GET /static/vendor/chart.umd.min.js` returns 200, 210082 bytes (matches file) | Pass |
+| Web | Rendered content | HTML contains ASDSS brand, active nav item, both asset links | Pass |
+
+### Failed tests and fixes
+
+No failures this version. Code review completed before boot.
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| N/A            | N/A             | N/A |
+
+### Live-run snippet
+
+```text
+$ curl -s -o dash.html -w "HTTP %{http_code}\n" http://localhost:5000/
+HTTP 200
+$ curl -s -o /dev/null -w "chart.js HTTP %{http_code} size %{size_download} bytes\n" http://localhost:5000/static/vendor/chart.umd.min.js
+chart.js HTTP 200 size 210082 bytes
+127.0.0.1 - - "GET / HTTP/1.1" 200 -
+127.0.0.1 - - "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - "GET /static/vendor/chart.umd.min.js HTTP/1.1" 200 -
+```
+
+## Thoughts (Jar) - v1.4
+
+[AI INPUT]
+The frame came up on the first boot with no serve errors. Where vendoring
+pays off: the 210,082-byte response body exactly matches
+static/vendor/chart.umd.min.js on disk, which is concrete evidence the app
+would run identically offline for grading. Layering note for later stages:
+the dashboard view currently holds no business logic, so API endpoints must
+go through a service layer, not inline SQL in the route. Screenshot
+02-skeleton.png still shows an empty dashboard: that is expected at frame
+stage, but worth re-capturing after the charts land so the difference is visible.
+
+---
+
+## v1.3 run - 2026-10-31 (archived, 3/3 passed)
 
 This version landed the data layer: `data/sales.csv` (moved into the repo
 layout), `build_db.py` with the `sales` schema (id + UNIQUE composite key
