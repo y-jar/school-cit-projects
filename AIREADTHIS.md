@@ -22,7 +22,7 @@ For every prompt you must:
   park.jones.asdsswk9.md plus the same-named .pdf, following the
   skeleton in STANDARDS.md section 7
 - never commit unless explicitly asked
-- paste what i explicetly said inside docjar/notebin/wk9/prompts.md example:
+- paste what i explicetly said inside docjar/prompts.md example:
 ```md
 ##prompt:
 words aiwdnawjdnajw
@@ -38,4 +38,3 @@ aw aw dawd dwa
 ##AIOUTPUT
 10928309128309182093
 ```
-

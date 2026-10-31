@@ -102,3 +102,6 @@ ford-dealer-app/
 #### Test run and packaging.
 
 `>>` moved over to a diff file so i can paste it rapidly to the local model, i hear they struggle more.
+
+
+I tweaks the build plan so the model can go and just jump into it with all the tool reqs they need.
