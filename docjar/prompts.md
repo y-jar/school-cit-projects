@@ -505,3 +505,83 @@ fixture errors both logged with what went wrong and the fix, no em
 dashes.
 
 ---------------------------------
+
+##prompt:
+commit yes
+
+##AIOUTPUT
+Staged app.py, build_db.py, templates/import.html, templates/base.html,
+static/css/style.css, README.md, results.md, docjar/prompts.md:
+```text
+[main 0df34ea] import: upload ui + mode flags + flash summary
+ 8 files changed, 339 insertions(+), 38 deletions(-)
+```
+Jar's imgbin screenshots stayed untracked (offered to commit on ask).
+Presented the Data Health + exports plan: fetch_filtered_rows() in
+service.py, /health + /export/csv routes, health.html, filter-bar export
+controls, psd synthetic outlier test with db restore afterward.
+
+---------------------------------
+
+##prompt:
+approve
+
+##AIOUTPUT
+Executed the Data Health + exports stage:
+
+Step 1, service.py bumped to 1.1: fetch_filtered_rows() returns raw
+Year/Month/Location/Model/Units_Sold dicts for the export route only.
+
+Step 2, app.py bumped to 1.3: /health renders health.html from
+fetch_health(); /export/csv builds a pandas frame from the filtered rows,
+streams text/csv with Content-Disposition attachment
+asdss_export.csv; always exports the current view, never silently the
+whole table.
+
+Step 3, templates/health.html (v1.0): stat cards + two tables with
+empty-state messages. base.html bumped to 1.3: Data Health link live with
+endpoint-driven active state. app.js bumped to 1.1: exportCsvLink() keeps
+the CSV href in lockstep with the chart filter query, exportChartPng()
+downloads the active trends chart via toBase64Image; dashboard bumped to
+1.2 for the two controls; style.css bumped to 1.3 for link/button and
+health-table styles.
+
+Step 4, clean-dataset checks: /health 200 with "No gaps" and "No
+outliers" messages; api/health 1650 records, 0 missing, 0 outliers.
+
+Step 5, psd synthetic outlier test. Inserted a 100-unit
+Lexington/F-Series row at 2026-08 (one month past the range end):
+health returned outliers: [] BUT missing surfaced 2026-07 for the pair
+and last_month moved to 2026-08. Direct statistics read:
+n 67, mean 75.54, pstdev 10.37, threshold 106.63, so 100 sits under
+the pair's own inflated 3-sigma bar. This was a test-design lesson, not an
+app defect, and it went to the results.md failed table.
+
+Step 6, moved the synthetic row to the low-volume Lexington/Mustang pair
+(deviation from the psd's "e.g. 100" wording, same mechanism, logged):
+threshold 44.29, health then flagged
+{'location': 'Lexington', 'model': 'Mustang', 'month': '2026-08',
+ 'pair_mean': 11.0, 'pair_std': 11.1, 'units_sold': 100} and the
+/health page rendered the flagged row in the outlier table.
+
+Step 7, exports: unfiltered returns 1652 csv lines (header + 1651 with
+synthetic present) with the attachment header; ?location=Lexington gives
+332 lines, and grep confirms the only non-Lexington line is the header.
+PNG export is browser-side behavior for Jar's screenshots (no JS engine
+on this machine).
+
+Step 8, cleanup: synthetic row deleted exactly (total_changes 1), summary
+back to 1650 records / 34208 units / 2021-01..2026-06, health clean
+again. Server stopped.
+
+Step 9, logging: results.md bumped to 1.8 (10/10 passed, failed-table
+holds the sigma self-inflation lesson, v1.7 archived), README bumped to
+1.7, this log appended. Screenshots 10-health and 11-export left for
+Jar. Commit deferred to an explicit ask.
+
+Rules kept: version comments bumped in every touched file, exports reuse
+the same Filters path as the charts (shared _filters_from_args), no
+cross-layer SQL, the synthetic test's deviation documented, delete verified
+by count, no em dashes.
+
+---------------------------------

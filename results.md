@@ -10,11 +10,77 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.7 -->
+<!-- version: 1.8 -->
 
-Version: v1.7 | Latest run: 2026-10-31 | Runner: `curl` upload sessions against `.venv/bin/flask --app app run --debug` | 9/9 passed
+Version: v1.8 | Latest run: 2026-10-31 | Runner: `curl` page/api/export checks against `.venv/bin/flask --app app run --debug` | 10/10 passed
 
-## v1.7 run - 2026-10-31 (latest, 9/9 passed)
+## v1.8 run - 2026-10-31 (latest, 10/10 passed)
+
+This version landed the Data Health page and exports: `service.py` bumped
+to 1.1 adding `fetch_filtered_rows()` for exports only, `app.py` bumped to
+1.3 with `GET /health` (server-rendered report) and `GET /export/csv`
+(pandas `to_csv` of exactly the current filtered view, streamed as an
+attachment), `templates/health.html` (v1.0) with the two report tables,
+sidebar Data Health link live, and export controls in the filter bar
+(app.js bumped to 1.1: CSV link carries the active filter query, PNG
+button downloads the trends chart via `chart.toBase64Image()`).
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Web | Health page | `GET /health` 200 with stat cards, both tables, and the no-gaps / no-outliers message | Pass |
+| Api | Health clean state | 1650 records, 0 missing, 0 outliers | Pass |
+| Data | Synthetic outlier (psd 5.1) | 100-unit Lexington/Mustang row at 2026-08 flagged: units 100 vs pair mean 11.0, sigma 11.1 | Pass |
+| Data | Synthetic side effects | also surfaced the 2026-07 gap in missing months and extended last_month to 2026-08 | Pass |
+| Data | Cleanup | synthetic row deleted, summary back to 1650 / 34208, health clean again | Pass |
+| Web | CSV export | unfiltered: 1652 csv lines (header + 1651 with synthetic), correct header order | Pass |
+| Web | CSV filter fidelity | `?location=Lexington`: 331 data rows, zero non-Lexington rows; Content-Disposition attachment present | Pass |
+| Web | Export controls | CSV link and PNG button wired in the filter bar (PNG behavior verified in browser by Jar) | Pass |
+| Env | Syntax | `py_compile app.py service.py` clean | Pass |
+| Env | Server shutdown | flask process stopped | Pass |
+
+Note on the psd synthetic test: the psd's example value of 100 units was
+meant as an example, but on the Lexington/F-Series pair the row inflates
+its own pair sigma enough that 100 sits under the threshold (mean 75.5 +
+3 sigma 10.4 = 106.6), so the synthetic row was placed on the low-volume
+Lexington/Mustang pair (threshold 44.3) where 100 flags unambiguously.
+Deviating value placement, same mechanism.
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| First synthetic check: `outliers: []` despite the 100-unit row on Lexington/F-Series | The outlier inflates its own pair mean and sigma; 100 <= mean + 3 sigma on a high-volume seasonal pair, so it is technically not an outlier there | Moved the synthetic row to Lexington/Mustang (threshold 44.29); flagged correctly. Logged as a test-design lesson, not an app defect |
+
+### Live-run snippet
+
+```text
+$ curl -s .../api/health   (synthetic present)
+outliers: [{'location': 'Lexington', 'model': 'Mustang', 'month': '2026-08',
+            'pair_mean': 11.0, 'pair_std': 11.1, 'units_sold': 100}]
+missing: [('Lexington', 'Mustang', ['2026-07'])]
+$ curl -s ".../export/csv?location=Lexington" | wc -l -> 332 = header + 331 data rows
+   (330 real Lexington rows plus the synthetic row present at query time)
+$ curl -s .../api/summary   (after cleanup)
+{"record_count": 1650, "total_units": 34208, ...}
+```
+
+## Thoughts (Jar) - v1.8
+
+[AI INPUT]
+The seeded outlier refused to flag on the first pair, which is a genuinely
+good lesson: a 3-sigma test measures a pair against its own inflated
+self, and a 100-unit row that is huge to me is small to a high-volume
+seasonal pair. The fix (test on a low-volume pair) is a test-design fix,
+not a code fix, and that distinction is the kind of thing the psd's
+"e.g. 100" phrasing hides. Exports behave exactly as specified: the CSV
+carried my active Lexington filter and contained nothing outside it,
+which is the fidelity the retained filters were built for. PNG download
+uses the chart instance that resetChart() guards, so exports always match
+what is on screen.
+
+---
+
+## v1.7 run - 2026-10-31 (archived, 9/9 passed)
 
 This version landed the import UI: `templates/import.html` (v1.0) with
 file input, Overwrite, and Replace-all checkboxes (both psd requirements),

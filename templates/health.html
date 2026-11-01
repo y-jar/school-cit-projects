@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+<!-- version: 1.0 -->
+
+{% block title %}ASDSS Data Health{% endblock %}
+
+{% block content %}
+<h1>Data Health</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Record count</div><div class="stat-value">{{ report.record_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">Total units</div><div class="stat-value">{{ report.total_units }}</div></div>
+  <div class="stat-card"><div class="stat-label">First month</div><div class="stat-value">{{ report.first_month }}</div></div>
+  <div class="stat-card"><div class="stat-label">Last month</div><div class="stat-value">{{ report.last_month }}</div></div>
+</div>
+
+<section class="chart-card health-section">
+  <h2>Missing months per (location, model)</h2>
+  {% if report.missing_combinations %}
+    <table class="health-table">
+      <thead><tr><th>Location</th><th>Model</th><th>Missing count</th><th>Missing months</th></tr></thead>
+      <tbody>
+      {% for combo in report.missing_combinations %}
+        <tr>
+          <td>{{ combo.location }}</td><td>{{ combo.model }}</td>
+          <td>{{ combo.missing_count }}</td>
+          <td>{{ combo.missing_months | join(", ") }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="health-ok">No gaps: every (location, model) pair covers every month in range.</p>
+  {% endif %}
+</section>
+
+<section class="chart-card health-section">
+  <h2>Outliers (units &gt; 3 sigma above the pair mean)</h2>
+  {% if report.outliers %}
+    <table class="health-table">
+      <thead><tr><th>Location</th><th>Model</th><th>Month</th><th>Units sold</th><th>Pair mean</th><th>Pair sigma</th></tr></thead>
+      <tbody>
+      {% for outlier in report.outliers %}
+        <tr class="outlier-row">
+          <td>{{ outlier.location }}</td><td>{{ outlier.model }}</td>
+          <td>{{ outlier.month }}</td>
+          <td>{{ outlier.units_sold }}</td>
+          <td>{{ outlier.pair_mean }}</td>
+          <td>{{ outlier.pair_std }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="health-ok">No outliers above 3 sigma from any pair mean.</p>
+  {% endif %}
+</section>
+{% endblock %}

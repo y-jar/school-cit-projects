@@ -16,7 +16,7 @@ Endpoints served:
 - /api/health        -> fetch_health (missing months, > 3 sigma outliers)
 """
 
-# version: 1.0
+# version: 1.1
 
 from dataclasses import dataclass
 
@@ -178,6 +178,28 @@ def build_forecast(filters: Filters) -> dict[str, object]:
         "forecast_units": projected.tolist(),
         "slope_per_month": round(float(slope), 2),
     }
+
+
+def fetch_filtered_rows(filters: Filters) -> list[dict[str, object]]:
+    """Raw rows of the current filtered view, for the CSV export route."""
+    conn = connect_db()
+    try:
+        sql, params = _build_and_query(
+            filters,
+            "SELECT year, month, location, model, units_sold FROM sales",
+            " ORDER BY year, month, location, model",
+        )
+        rows = conn.execute(sql, params).fetchall()
+    finally:
+        conn.close()
+    return [
+        {
+            "Year": row["year"], "Month": row["month"],
+            "Location": row["location"], "Model": row["model"],
+            "Units_Sold": row["units_sold"],
+        }
+        for row in rows
+    ]
 
 
 def fetch_health() -> dict[str, object]:

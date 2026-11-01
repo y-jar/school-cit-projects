@@ -1,5 +1,5 @@
 /* style.css - ASDSS high-contrast theme
-   version: 1.2 */
+   version: 1.3 */
 
 :root {
   --bg-dark: #10151c;      /* page background */
@@ -185,5 +185,49 @@ form button[type="submit"] {
   border-radius: 4px;
   background: var(--panel);
 }
+
+/* export controls inline with the filter bar */
+.export-link {
+  align-self: end;
+  background: var(--panel);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.45rem 0.9rem;
+  text-decoration: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.export-link:hover { border-color: var(--accent); }
+
+/* data health tables */
+.health-section { margin-top: 1.2rem; }
+
+.health-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.health-table th,
+.health-table td {
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.health-table th {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.health-table .outlier-row { background: #2a1a1c; color: var(--bad); }
+
+.health-ok { color: var(--ok); }
+
 
 

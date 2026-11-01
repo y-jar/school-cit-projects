@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 {% block title %}ASDSS Dashboard{% endblock %}
 
@@ -30,6 +30,8 @@
       <option value="">End</option>
     </select>
   </label>
+  <a id="export-csv" href="/export/csv" class="export-link">Export CSV</a>
+  <button type="button" id="export-png" class="export-link">Export PNG</button>
 </div>
 
 <div class="stat-grid">

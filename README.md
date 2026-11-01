@@ -3,14 +3,14 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.6 -->
+<!-- version: 1.7 -->
 
 ## Status
 
-v1.7: import UI live. Upload a CSV at /import: append with dedup by
-default, overwrite existing keys or replace the whole table by checkbox.
-Upload route reuses `validate_and_import()` verbatim; flash shows the
-added / skipped / rejected split.
+v1.8: data health page + exports live. /health renders the completeness
+and outlier tables server-side; /export/csv streams the active filtered
+view; the filter bar carries an Export CSV link and an Export PNG button
+for the trends chart.
 
 ## Run
 
@@ -29,10 +29,11 @@ uv pip install --python .venv/bin/python -r requirements.txt
 |--------|----------------|
 | `build_db.py` | csv validation + idempotent sqlite ingestion into dealer.db; `validate_and_import()` is the single source of import logic (append / overwrite / replace_all modes) |
 | `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out |
-| `app.py` | flask app: `/` view, six `/api/*` endpoints, `GET/POST /import` (reuses validate_and_import); query params to Filters objects only, no logic |
+| `app.py` | flask app: `/` view, six `/api/*` endpoints, `GET/POST /import` (reuses validate_and_import), `GET /health` page, `GET /export/csv` of the filtered view; query params to Filters objects only, no logic |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
-| `templates/dashboard.html` | dashboard: four stat cards, four charts, filter bar (extends base) |
+| `templates/dashboard.html` | dashboard: four stat cards, four charts, filter bar + export controls (extends base) |
 | `templates/import.html` | upload form with file input, Overwrite and Replace-all checkboxes, flash summaries |
+| `templates/health.html` | data health report: counts, coverage, missing-months table, outlier table |
 | `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards, filter bar, import form |
 | `static/js/app.js` | dashboard behavior: fetches API json, draws 4 charts with destroy-before-redraw, wires filters and error banner |
 | `static/vendor/chart.umd.min.js` | vendored Chart.js v4.6.1, local, no CDN |
@@ -60,3 +61,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
   append (dedup), overwrite (OR REPLACE), and replace_all (wipe + reload)
   modes; flash shows the added / skipped / rejected summary; sessions get
   a dev-fallback SECRET_KEY. All modes curl-verified.
+- v1.8: data health + exports. /health completeness and outlier tables,
+  /export/csv of the active view (attachment), filter-bar Export CSV/PNG
+  controls. Synthetic 100-unit row flagged on the low-volume pair, then
+  removed; db verified back to 1650 rows.

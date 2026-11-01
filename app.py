@@ -12,7 +12,10 @@ Flask application for the Auto Sales Decision Support System. Routes:
 - GET /api/top-locations location ranking by units
 - GET /api/forecast      SMA series + linear trend projection
 - GET /api/health        missing months and outlier report
-- GET, POST /import      csv upload page; POST reuses validate_and_import()
+- GET /import            csv upload page
+- GET /health            data health report page
+- GET /export/csv        download of the current filtered view
+- POST /import           upload handler reusing validate_and_import()
 All API routes accept location, model, from, to query params where noted.
 
 How to use:
@@ -20,12 +23,14 @@ How to use:
 then open http://localhost:5000
 """
 
-# version: 1.2
+# version: 1.3
 
+import io
 import os
 import tempfile
 from pathlib import Path
 
+import pandas as pd
 from flask import (Flask, Response, flash, jsonify, redirect, render_template,
                    request, url_for)
 from markupsafe import Markup
@@ -101,6 +106,26 @@ def api_forecast() -> Response:
 def api_health() -> Response:
     # dataset-wide report, intentionally unfiltered
     return jsonify(service.fetch_health())
+
+
+@app.route("/health")
+def health_page() -> str:
+    # dataset-wide integrity report, intentionally unfiltered
+    return render_template("health.html", report=service.fetch_health())
+
+
+@app.route("/export/csv")
+def export_csv() -> Response:
+    # export exactly the current filtered view, never the whole table
+    rows = service.fetch_filtered_rows(_filters_from_args())
+    frame = pd.DataFrame(rows, columns=["Year", "Month", "Location", "Model", "Units_Sold"])
+    buffer = io.StringIO()
+    frame.to_csv(buffer, index=False)
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=asdss_export.csv"},
+    )
 
 
 @app.route("/import", methods=["GET", "POST"])

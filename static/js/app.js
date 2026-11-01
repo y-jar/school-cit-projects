@@ -5,7 +5,7 @@
    locally vendored Chart.js. All data stays server-side JSON: this file
    renders, it does not aggregate.
 
-   version: 1.0 */
+   version: 1.1 */
 
 const chartInstances = {};
 const ENDPOINTS = {
@@ -202,7 +202,28 @@ function drawForecast() {
     .catch(showError);
 }
 
+/* chart image download: Canvas API toBase64Image produces a data url */
+function exportChartPng() {
+  const chart = chartInstances["chart-trends"];
+  if (!chart) {
+    showError("No trend chart drawn yet, cannot export.");
+    return;
+  }
+  const link = document.createElement("a");
+  link.download = "asdss_trends.png";
+  link.href = chart.toBase64Image("image/png", 1);
+  link.click();
+}
+
+function exportCsvLink() {
+  // link carries the exact same filter query the charts use
+  document.getElementById("export-csv").setAttribute(
+    "href", "/export/csv" + currentFiltersQuery()
+  );
+}
+
 function refreshAll() {
+  exportCsvLink();
   return Promise.all([
     refreshSummary(),
     drawTrends(),
@@ -246,6 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const selectId of ["filter-location", "filter-model", "filter-from", "filter-to"]) {
     document.getElementById(selectId).addEventListener("change", refreshAll);
   }
+  document.getElementById("export-png").addEventListener("click", exportChartPng);
   clearError();
   refreshAll().then(populateFilters);
 });
