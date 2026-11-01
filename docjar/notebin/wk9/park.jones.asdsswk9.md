@@ -7,7 +7,7 @@
 | Field | Value |
 |---|---|
 | Course / week | CIT 244: Python II, week 9 |
-| Student | Jar |
+| Student | Park, Jones |
 | Project | ASDSS: Auto Sales Decision Support System |
 | Versions covered | v1.0 scaffold through v1.10 bug-fix round |
 | Date | 2026-11-01 |
@@ -159,7 +159,7 @@ row indexing, fixed by positional unpacking in `fetch_health()`.
 
 ### 4.9 Browser-testing fixes: year-range semantics, empty-view guard
 
-Jar's post-suite browser session was logged in `error log.md` (its content
+Park, Jones's post-suite browser session was logged in `error log.md` (its content
 is archived here; the scratch file was deleted once in). Two things it
 captures:
 
@@ -185,7 +185,7 @@ an empty filtered view returns a graceful payload
 instead of crashing. `static/js/app.js` (bumped to 1.2) consumes that
 payload into the dashboard's error banner and skips the chart draw. A new
 HTTP-layer suite, `tests/test_api_filters.py` (v1.0), pins both behaviors
-on the Flask test client and grew the full suite to 11 tests. Jar
+on the Flask test client and grew the full suite to 11 tests. Park, Jones
 re-tested in the browser and confirmed the year-to-year filter renders.
 
 ## 5. Thoughts and prompt timeline
@@ -215,7 +215,7 @@ re-tested in the browser and confirmed the year-to-year filter renders.
    inflated self is a genuinely non-obvious property; the psd's "e.g. 100"
    example does not flag everywhere it claims, and the deviation is logged.
 8. Tests. Eight facts, one real bug found (Row factory), isolation proven
-   by count. The known year-filter bug (section 4.9) was found by Jar in
+   by count. The known year-filter bug (section 4.9) was found by Park, Jones in
    browser testing right after, the exact bug class this suite could not see.
 9. Fixes. The reported 500 decomposed into two stacked defects: a wrong
    lower bound creating empty views, and a missing guard converting them
@@ -248,7 +248,7 @@ All in `docjar/notebin/wk9/imgbin/`, chronological:
 ![Post-fix verification: 2026-to-2026 year range renders all charts](imgbin/bugfix.png)
 
 Terminal-stage evidence is pasted as text rather than screenshotted (per
-Jar's call): the import engine's 1,650-then-skip sequence and the green
+Park, Jones's call): the import engine's 1,650-then-skip sequence and the green
 pytest output both live in the appendix, and are reproducible with the
 commands in 9.4.
 
@@ -338,7 +338,7 @@ regression tests now pin.
 | import fixture | dup row counted rejected (8/0/2, expected 8/1/1) | fixture hand-wrote location-first column order | corrected fixture; app behavior was right |
 | health synthetic test | 100-unit seed not flagged on Lexington/F-Series | row inflates its own pair mean + 3 sigma | moved seed to low-volume pair (threshold 44.3), flagged; design lesson logged |
 | verification suite | `TypeError: tuple indices ... not str` on db copy | missing Row factory on plain connection | positional unpacking in `fetch_health()` |
-| browser testing (Jar) | `/api/forecast?from=2026&to=2026` HTTP 500 | year-only "from" maps to December; empty history crashes forecast builder | January-of-year lower bound + empty-view error payload (v1.10), pinned by tests/test_api_filters.py |
+| browser testing (Park, Jones) | `/api/forecast?from=2026&to=2026` HTTP 500 | year-only "from" maps to December; empty history crashes forecast builder | January-of-year lower bound + empty-view error payload (v1.10), pinned by tests/test_api_filters.py |
 
 ### 9.3 Files touched
 
