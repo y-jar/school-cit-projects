@@ -10,11 +10,69 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.9 -->
+<!-- version: 1.10 -->
 
-Version: v1.9 | Latest run: 2026-10-31 | Runner: `.venv/bin/python -m pytest -v` | 9/9 passed
+Version: v1.10 | Latest run: 2026-11-01 | Runner: `.venv/bin/python -m pytest -v` | 11/11 passed
 
-## v1.9 run - 2026-10-31 (latest, 9/9 passed)
+## v1.10 run - 2026-11-01 (latest, 11/11 passed)
+
+This version fixed the bug reported in Jar's browser testing (error
+log.md) and restored the database. Three changes: `app.py` bumped to 1.4
+(a bare-year `from` bound now defaults to January instead of December, so
+`from=2026&to=2026` covers all of 2026 rather than silently excluding
+it), `service.py` bumped to 1.3 (`build_forecast()` returns a graceful
+error payload for an empty filtered view instead of an IndexError 500),
+and `static/js/app.js` bumped to 1.2 (the dashboard consumes
+`forecast.error` into the banner and skips the chart draw). New
+`tests/test_api_filters.py` (v1.0) locks the HTTP layer down with three
+Flask test-client regression tests. Also restored db to pristine
+1,650 / 34,208 (4 fixture-demo rows from the import-test session had
+persisted).
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Fix | Year-range semantics | `trends?from=2026&to=2026` returns months 1..6 of 2026, not empty | Pass |
+| Fix | Regression of the 500 | `forecast?from=2026&to=2026` returns 200 with a 6-month history + 12-month projection | Pass |
+| Fix | Empty view guard | `forecast?location=Nowhere` returns 200 with `{"error": ...}`, never a 500 | Pass |
+| Fix | Frontend handling | app.js early-returns on `forecast.error`, shows the banner, destroys the chart | Pass (structural: no JS engine, browser proof by Jar) |
+| Data | Pristine restore | replace-all reload: 1650 rows / 34208 units, health clean | Pass |
+| Env | Suite | 11 tests pass (3 new + 8 existing) | Pass |
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| (this version's whole point, from error log.md) `/api/forecast?from=2026&to=2026` HTTP 500 | Two stacked bugs: year-only `from` mapped to December (throwing away Jan-Nov 2026), and `build_forecast` crashed on empty `history[0]` | Both fixed: January default for the lower bound, error-payload guard for empty history; pinned by test_forecast_on_year_range_renders_without_error and test_forecast_on_empty_view_is_graceful |
+
+### Live-run snippet
+
+```text
+$ curl -s ".../api/forecast?from=2026&to=2026"
+months: ['2026-01' .. '2026-06'], forecast begins 2026-07, window "based on 6 months of history"
+$ curl -s ".../api/forecast?location=Nowhere"
+{"error": "No data matches the selected filters, nothing to forecast."}   (HTTP 200)
+$ .venv/bin/python -m pytest -v
+tests/test_api_filters.py .............. 3 passed | tests/test_queries.py 8 passed
+============================== 11 passed in 0.20s ===============================
+```
+
+## Thoughts (Jar) - v1.10
+
+[AI INPUT]
+The stacked-bug shape of this one is the instructive part: the year-bound
+semantics bug alone produced an empty list, and the missing guard turned
+that silent filter weirdness into a visible 500. Fixing only the guard
+would have hidden the filter bug behind pretty banners forever; fixing
+only the bound would still 500 on genuinely empty views like
+location=Nowhere. Both tests pin both halves, so a future regression of
+either surfaces as a named failing test instead of a mystery screenshot.
+The db restore goes in the same changelog entry because a stale database
+is exactly the kind of ambiguity that makes later sessions doubt their
+own expected values.
+
+---
+
+## v1.9 run - 2026-10-31 (archived, 9/9 passed)
 
 This version landed the verification suite: `tests/test_queries.py` (v1.0)
 hits dealer.db directly through the service layer, covering every psd

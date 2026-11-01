@@ -668,6 +668,85 @@ em dashes.
 can you generate a new csv file for a test import and also do commit
 
 ##AIOUTPUT
+Created tests/fixtures/import_test_partial.csv (8 designed rows: 4 fresh,
+1 duplicate, months 13 and 0, negative units). Live /import run gave the
+designed split `added 4 / skipped 1 / rejected 3`, then a replace-all
+restore verified 1650/34208. Committed:
+```text
+[main d67aa11] tests: pytest suite + import fixture + conn refactor
+ 7 files changed, 319 insertions(+), 20 deletions(-)
+```
+Then drafted the deliverable park.jones.asdsswk9.md per the STANDARDS
+section 7 skeleton (8 code-review subsections, thoughts timeline, 7 real
+screenshots captioned, 3 pending captures listed honestly, 52/52 test
+summary, limitations including the year-filter bug and the fixture-row
+db drift, appendix with the problems-and-fixes table). Read error log.md
+during drafting and found the browser bug: forecast 500 with
+from=2026&to=2026. Also measured the db at 1654 rows (4 fixture rows had
+persisted from Jar's browser import session). Presented the ranked bug
+queue.
+
+---------------------------------
+
+##prompt:
+lets work on it. shouldnt be too hard to fix these.
+
+##AIOUTPUT
+Executed the bug-fix round in steps:
+
+Fix 1 (app.py to 1.4): _filters_from_args() month_bound() gains
+default_month. The from bound defaults to January, the to bound keeps
+December, so a bare year means the entire year. Before the fix, from=2026
+mapped to December and silently excluded Jan-Nov 2026.
+
+Fix 2 (service.py to 1.3): build_forecast() returns
+{"error": "No data matches the selected filters, nothing to forecast."}
+when the filtered history list is empty, instead of IndexError on
+history[0] (service.py:154 at the time of the report).
+
+Fix 3 (app.js to 1.2): drawForecast() consumes forecast.error: shows the
+banner, clears the caption, destroys the chart context, and returns
+before drawing.
+
+Fix 4 (db restore): replace-all reload of data/sales.csv brought
+1654 -> 1650 rows / 34208 units, closing the fixture-demo drift that
+would have broken the 1650-row pytest assertions.
+
+Fix 5 (tests/test_api_filters.py, v1.0): three Flask test-client
+regression tests pin the exact reported behavior: year range covers
+whole year (months 1..6 of 2026), the reported URL renders with a
+6-month history and 12-month projection (window label "based on 6 months
+of history"), and a genuinely matching-nothing filter (location=Nowhere)
+returns 200 with the error payload, never a 500.
+
+Verification:
+```text
+$ .venv/bin/python -m pytest -v
+tests/test_api_filters.py 3 passed | tests/test_queries.py 8 passed
+============================== 11 passed in 0.20s ===============================
+$ curl ".../api/forecast?from=2026&to=2026"    -> HTTP 200, months 2026-01..2026-06
+$ curl ".../api/forecast?location=Nowhere"     -> HTTP 200, {"error": "..."}
+```
+Server stopped after the live checks. results.md bumped to 1.10 (11/11,
+the stacked-bug analysis in Thoughts marked [AI INPUT], v1.9 archived),
+README bumped to 1.9, this log appended. Commit deferred to an explicit
+ask.
+
+Design note worth keeping: the two bugs stacked (wrong lower bound
+created empty lists; missing guard converted them to a 500), so both got
+independent regression tests, and fixing only one half would have hidden
+the other forever.
+
+Rules kept: version comments bumped everywhere, graceful degradation at
+the view boundary (banner, not crash), regression tests before declaring
+victory, no em dashes.
+
+---------------------------------
+
+##prompt:
+can you generate a new csv file for a test import and also do commit
+
+##AIOUTPUT
 Created tests/fixtures/import_test_partial.csv, a reusable 8-row fixture
 (4 fresh rows for 2026-07/2026-08, 1 exact duplicate of the known
 Lexington/F-Series/2021/1 row, 1 month=13, 1 month=0, 1 negative units).

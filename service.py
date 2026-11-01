@@ -16,7 +16,7 @@ Endpoints served:
 - /api/health        -> fetch_health (missing months, > 3 sigma outliers)
 """
 
-# version: 1.2
+# version: 1.3
 
 import sqlite3
 from dataclasses import dataclass
@@ -147,6 +147,12 @@ def build_forecast(filters: Filters) -> dict[str, object]:
     the projection keeps the trend instead of flattening.
     """
     history: list[dict[str, int]] = fetch_monthly_trends(filters)
+
+    if not history:
+        # empty filtered view: report it instead of crashing on history[0]
+        return {
+            "error": "No data matches the selected filters, nothing to forecast.",
+        }
 
     units_series = pd.Series([entry["units"] for entry in history])
     sma3 = units_series.rolling(window=3, min_periods=1).mean().round(1)

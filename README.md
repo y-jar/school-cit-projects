@@ -3,13 +3,14 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.8 -->
+<!-- version: 1.9 -->
 
 ## Status
 
-v1.9: verification suite live. `pytest -v` runs 8 direct-database tests
-covering every psd section 5 fact, with the one mutating test isolated to
-a tmp copy. App, api, imports, health, and exports are all in place.
+v1.10: bug-fix round. Year-range filters now mean whole years
+(from=2026&to=2026 covers Jan-Dec 2026), empty filtered views degrade to
+a dashboard banner instead of a 500, and an HTTP-layer regression suite
+(11 tests total) pins both. Database restored to the pristine 1,650.
 
 ## Run
 
@@ -31,6 +32,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 | `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out; `fetch_health()` accepts an external connection for testing |
 | `app.py` | flask app: `/` view, six `/api/*` endpoints, `GET/POST /import` (reuses validate_and_import), `GET /health` page, `GET /export/csv` of the filtered view; query params to Filters objects only, no logic |
 | `tests/test_queries.py` | pytest suite hitting the db directly through the service layer; the mutating outlier test runs on a tmp db copy |
+| `tests/test_api_filters.py` | HTTP-layer suite on the flask test client: year-range semantics, empty-view graceful payloads |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
 | `templates/dashboard.html` | dashboard: four stat cards, four charts, filter bar + export controls (extends base) |
 | `templates/import.html` | upload form with file input, Overwrite and Replace-all checkboxes, flash summaries |
@@ -70,3 +72,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
   (1650 rows, Lexington-53, rankings, filtered Q1, pristine health,
   tmp-copy synthetic outlier flagged); one real Row-factory bug found and
   fixed along the way. .pytest_cache gitignored.
+- v1.10: bug fixes from browser testing. Bare-year from-bound means
+  January (whole-year filtering restored), forecast on an empty filtered
+  view returns an error payload consumed by the dashboard banner, and
+  tests/test_api_filters.py adds 3 regression tests (11 total). db
+  restored to pristine 1650 after the fixture demo.

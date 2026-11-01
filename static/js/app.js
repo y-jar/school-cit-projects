@@ -5,7 +5,7 @@
    locally vendored Chart.js. All data stays server-side JSON: this file
    renders, it does not aggregate.
 
-   version: 1.1 */
+   version: 1.2 */
 
 const chartInstances = {};
 const ENDPOINTS = {
@@ -145,6 +145,13 @@ function drawTopLocations() {
 function drawForecast() {
   return fetchJson(ENDPOINTS.forecast + currentFiltersQuery())
     .then((forecast) => {
+      if (forecast.error) {
+        // server guarantees this shape on an empty filtered view
+        resetChart("chart-forecast");
+        document.getElementById("forecast-caption").textContent = "";
+        showError(forecast.error);
+        return;
+      }
       const context = resetChart("chart-forecast");
       const lastUnits = forecast.units[forecast.units.length - 1];
       // datasets shorter than the label list would start at index 0, so the

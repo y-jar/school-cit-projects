@@ -23,7 +23,7 @@ How to use:
 then open http://localhost:5000
 """
 
-# version: 1.3
+# version: 1.4
 
 import io
 import os
@@ -49,16 +49,18 @@ app.config["SECRET_KEY"] = os.environ.get("ASDSS_SECRET_KEY", "asdss-dev-2026-fa
 def _filters_from_args() -> service.Filters:
     """Translate query params into a service Filters object.
 
-    from/to accept "YYYY" or "YYYY-MM" strings; anything unparsable
-    contributes no bound so the dashboard never crashes on bad input.
+    from/to accept "YYYY" or "YYYY-MM" strings. A bare year means the whole
+    year: the from bound defaults to January, the to bound to December.
+    Anything unparsable contributes no bound so the dashboard never
+    crashes on bad input.
     """
-    def month_bound(text: str | None) -> int | None:
+    def month_bound(text: str | None, default_month: int) -> int | None:
         if not text:
             return None
         parts = text.split("-")
         try:
             year = int(parts[0])
-            month = int(parts[1]) if len(parts) > 1 else 12
+            month = int(parts[1]) if len(parts) > 1 else default_month
         except ValueError:
             return None
         return service.month_index(year, month) if 1 <= month <= 12 else None
@@ -66,8 +68,8 @@ def _filters_from_args() -> service.Filters:
     return service.Filters(
         location=request.args.get("location") or None,
         model=request.args.get("model") or None,
-        from_idx=month_bound(request.args.get("from")),
-        to_idx=month_bound(request.args.get("to")),
+        from_idx=month_bound(request.args.get("from"), default_month=1),
+        to_idx=month_bound(request.args.get("to"), default_month=12),
     )
 
 
