@@ -343,3 +343,74 @@ Response type, SQL out of the view layer, parameterized queries only,
 failures logged, no em dashes.
 
 ---------------------------------
+
+##prompt:
+yes commit
+
+##AIOUTPUT
+Staged app.py, service.py, README.md, results.md, docjar/prompts.md and
+committed:
+```text
+[main 60c9737] api: service layer + six analytics endpoints
+ 5 files changed, 484 insertions(+), 14 deletions(-)
+ create mode 100644 service.py
+```
+Then presented the frontend charts plan: app.js with a destroy-first
+resetChart() wrapper, one chart at a time (trends line, top-models bar,
+top-locations bar, forecast dashed overlay), filters wired to re-fetch
+and redraw, dropdowns populated from the rankings endpoints, risk noted
+for forecast dataset ordering and 66-month tick density.
+
+---------------------------------
+
+##prompt:
+yup, continue
+
+##AIOUTPUT
+Executed the frontend charts stage:
+
+Step 1, static/js/app.js (v1.0): fetchJson helper with status checks,
+showError/clearError banner functions, resetChart() destroying the old
+instance before every redraw, currentFiltersQuery() building the query
+string, refreshSummary + drawTrends + drawTopModels + drawTopLocations +
+drawForecast all reading json only (no aggregation client-side), and
+populateFilters pulling answer lists from the rankings endpoints so
+dropdowns cannot drift from the data (year options from the summary
+range, default "to" = last full year).
+
+Step 2, review before running caught a real Chart.js v4 trap: a dataset
+shorter than the label list starts at label index 0, so the dashed
+projection would have drawn over the first 13 months, not the last. Fixed
+with null padding so it begins at the last observed month. Deleted the
+unused lastMonth variable and a redundant selected assignment.
+
+Step 3, templates/dashboard.html bumped to 1.1: error banner, filter bar
+with location/model/from-year/to-year selects, four stat cards, and the
+canvas layout (trends and forecast full width). templates/base.html
+bumped to 1.1 with the local js/app.js script tag. style.css bumped to
+1.1 with filter bar, banner, caption, and span-2 styles.
+
+Step 4, verification: no JS engine exists on the machine (node, deno, bun
+all absent) so node --check was impossible; fell back to a
+delimiter-balance scan (balanced, 12 functions) plus an API-accuracy
+read-through, and logged both the limitation and catch in results.md.
+Live run:
+```text
+GET / -> 200 (all 4 canvas ids, 4 filter ids, both script tags present)
+GET /static/js/app.js -> 200 (8357 bytes)
+GET /static/css/style.css -> 200
+GET /api/summary?location=Lexington -> {record_count: 330, total_units: 11242}
+GET /api/top-locations?model=Mustang -> Lexington first with 636
+```
+filter-to/default range behaved; server confirmed stopped afterwards.
+
+Step 5, logging: results.md bumped to 1.6 (8/8 passed, v1.5 archived,
+failed-table records the projection-alignment catch and the missing JS
+engine), README bumped to 1.5, this log appended. Screenshots 03-trends
+through 07-filtered left for Jar, who sees the browser. Commit deferred.
+
+Rules kept: version comments bumped in every touched file, json-only
+rendering, filter query built once and shared, errors surfaced as
+messages not crashes, failures logged honestly, no em dashes.
+
+---------------------------------

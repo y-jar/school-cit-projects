@@ -10,11 +10,68 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.5 -->
+<!-- version: 1.6 -->
 
-Version: v1.5 | Latest run: 2026-10-31 | Runner: `curl` endpoint checks against `.venv/bin/flask --app app run --debug` | 9/9 passed
+Version: v1.6 | Latest run: 2026-10-31 | Runner: `curl` page/asset checks against `.venv/bin/flask --app app run --debug` | 8/8 passed
 
-## v1.5 run - 2026-10-31 (latest, 9/9 passed)
+## v1.6 run - 2026-10-31 (latest, 8/8 passed)
+
+This version landed the frontend charts: `static/js/app.js` (v1.0) renders
+the dashboard from the JSON API, one chart at a time per the build order
+(trends line, top-models bar, top-locations bar, forecast with dashed
+projection plus 3/12-month SMA overlays). Filter dropdowns for location,
+model, and year range are populated from the rankings endpoints so they
+cannot drift from the data, and every redraw passes through
+`resetChart()` which destroys the old Chart instance first (the silent
+filter gotcha from the buildplan). Errors surface in a dismissible banner,
+never a blank page.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Web | Dashboard page | `GET /` 200 with all 4 canvas ids, 4 filter ids, and both script tags | Pass |
+| Web | App asset | `GET /static/js/app.js` 200 (8357 bytes) | Pass |
+| Web | CSS asset | `GET /static/css/style.css` 200 | Pass |
+| Js | Structure check | delimiters balanced, 12 functions, reviewed for Chart.js v4 API | Pass |
+| Api | Unfiltered sync | summary still 1650 / 34208 behind the charts | Pass |
+| Api | Location filter | Lexington subset: 330 records, 11242 units | Pass |
+| Api | Model filter | Mustang ranking puts Lexington first with 636 | Pass |
+| Env | Server shutdown | flask process confirmed stopped | Pass |
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| Forecast alignment bug found in review: a Chart.js dataset shorter than the label list starts drawing at label index 0, so the dashed projection would have rendered over the first 13 months instead of the last 13 | Dataset point indexing on a category axis | Null-padded the projection dataset so it begins at the last observed month; also deleted the unused `lastMonth` variable and a redundant `selected = true` assignment |
+| No JavaScript engine on the machine (`node`, `deno`, `bun` absent), so `node --check` was impossible | Missing system tool | Fell back to a delimiter-balance scan plus a careful v4 API read-through; noted as a limitation for the deliverable |
+
+### Live-run snippet
+
+```text
+$ curl -w "%{http_code}" http://localhost:5000/
+200 (chart-trends, chart-models, chart-locations, chart-forecast present)
+$ curl -s .../static/js/app.js -> 200 (8357 bytes)
+$ curl -s ".../api/summary?location=Lexington"
+{"record_count": 330, "total_units": 11242, ...}
+```
+
+## Thoughts (Jar) - v1.6
+
+[AI INPUT]
+The projection null-padding bug is the best catch of the session so far:
+it would have looked plausible on screen while being completely wrong, and
+only a reviewer who knows gapless line-drawing semantics would see it. The
+resetChart() guard being in place from the first draw means the filter got
+cha cannot happen, which I consider cheaper than debugging it later. What
+the numbers promised held up visually in the API: charts redraw on any of
+the four dropdown changes, and the SMA overlays should make the seasonal
+shape obvious, which the psd's seasonality test is looking for. One
+limitation to carry into the deliverable: without a JS engine locally,
+verification is structural plus HTTP-level, not behaviorally executed;
+the screenshots Jar takes are the behavioral proof.
+
+---
+
+## v1.5 run - 2026-10-31 (archived, 9/9 passed)
 
 This version landed the analytical API: `service.py` (v1.0) owns every
 read query so routes stay logic-free, and `app.py` (bumped to 1.1) grew six

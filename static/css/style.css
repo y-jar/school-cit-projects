@@ -1,5 +1,5 @@
 /* style.css - ASDSS high-contrast theme
-   version: 1.0 */
+   version: 1.1 */
 
 :root {
   --bg-dark: #10151c;      /* page background */
@@ -104,3 +104,47 @@ h2 { font-size: 1.1rem; color: var(--text-dim); }
 }
 
 .stat-card .stat-value { font-size: 1.5rem; font-weight: 700; }
+
+/* filter bar above the dashboard charts */
+.filter-bar {
+  display: flex;
+  gap: 1.2rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.filter-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.filter-bar select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  min-width: 130px;
+}
+
+.error-banner {
+  display: none;
+  margin: 0.8rem 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--bad);
+  border-radius: 4px;
+  background: #2a1a1c;
+  color: var(--bad);
+}
+
+.dim-caption { color: var(--text-dim); font-size: 0.9rem; min-height: 1.1rem; }
+
+/* charts span two grid columns when on wide cards */
+.chart-card.span-2 { grid-column: 1 / -1; }
+

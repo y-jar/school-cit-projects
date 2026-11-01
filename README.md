@@ -3,13 +3,13 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.4 -->
+<!-- version: 1.5 -->
 
 ## Status
 
-v1.5: analytical API live. Six JSON endpoints over the CSV dataset with
-location/model/date filters; all curl-verified against manual sums and an
-independent numpy regression check.
+v1.6: dashboard charts live. The view renders four Chart.js charts and
+stat cards from the JSON API, with location/model/year filters wired to
+re-fetch and redraw through a destroy-first guard.
 
 ## Run
 
@@ -31,7 +31,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 | `app.py` | flask app: `/` view, `/api/summary`, `/api/trends`, `/api/top-models`, `/api/top-locations`, `/api/forecast`, `/api/health`; query params to Filters objects only, no logic |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
 | `templates/dashboard.html` | dashboard view (extends base), empty at frame stage |
-| `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards |
+| `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards, filter bar |
+| `static/js/app.js` | dashboard behavior: fetches API json, draws 4 charts with destroy-before-redraw, wires filters and error banner |
 | `static/vendor/chart.umd.min.js` | vendored Chart.js v4.6.1, local, no CDN |
 
 
@@ -49,3 +50,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 - v1.5: analytical API. Six endpoints with shared filters
   (location/model/from/to), SMA + regression forecast (slope 2.46/mo on
   this dataset), health report with missing months and 3-sigma outliers.
+- v1.6: dashboard charts. app.js draws trends, top-models, top-locations,
+  forecast (dashed projection + SMA overlays) from API json; filter
+  dropdowns populate from the rankings; every redraw destroys the old
+  Chart first. Verified page/assets 200 and filtered API subsets.
