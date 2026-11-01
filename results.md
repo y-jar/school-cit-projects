@@ -58,17 +58,7 @@ tests/test_api_filters.py .............. 3 passed | tests/test_queries.py 8 pass
 
 ## Thoughts (Jar) - v1.10
 
-[AI INPUT]
-The stacked-bug shape of this one is the instructive part: the year-bound
-semantics bug alone produced an empty list, and the missing guard turned
-that silent filter weirdness into a visible 500. Fixing only the guard
-would have hidden the filter bug behind pretty banners forever; fixing
-only the bound would still 500 on genuinely empty views like
-location=Nowhere. Both tests pin both halves, so a future regression of
-either surfaces as a named failing test instead of a mystery screenshot.
-The db restore goes in the same changelog entry because a stale database
-is exactly the kind of ambiguity that makes later sessions doubt their
-own expected values.
+The bugs were fixed, no notes.
 
 ---
 
@@ -128,6 +118,8 @@ database for the one mutating test and the row count is asserted
 unchanged after the run. All eight tests trace to a named line of the
 psd's test plan, so the grader can walk fact by fact. Screenshot of the
 green output is Jar's to capture for the deliverable.
+
+**No notes from me**
 
 ---
 
@@ -195,6 +187,8 @@ which is the fidelity the retained filters were built for. PNG download
 uses the chart instance that resetChart() guards, so exports always match
 what is on screen.
 
+**No notes from me**
+
 ---
 
 ## v1.7 run - 2026-10-31 (archived, 9/9 passed)
@@ -252,6 +246,9 @@ the life-cycle log meaningful. What the tests prove out: the append/
 dedup default really is idempotent on screen, overwrite really rewrites
 values, and replace-all really wipes. Screenshots 08 and 09 belong to
 Jar in the browser since that is where the flash lives.
+
+
+**No notes from me**
 
 ---
 
@@ -360,6 +357,8 @@ watch the flag flip, which routes into a later stage. Seasonality shows in
 the data (monthly sums range widely versus the slope), so the SMA lines
 should look meaningful on the charts next stage.
 
+**No notes from me**
+
 ---
 
 ## v1.4 run - 2026-10-31 (archived, 4/4 passed)
@@ -410,6 +409,8 @@ go through a service layer, not inline SQL in the route. Screenshot
 02-skeleton.png still shows an empty dashboard: that is expected at frame
 stage, but worth re-capturing after the charts land so the difference is visible.
 
+**No notes from me**
+
 ---
 
 ## v1.3 run - 2026-10-31 (archived, 3/3 passed)
@@ -458,6 +459,8 @@ known-value query matched the psd. Risk to watch: nothing rejected anything
 on the clean source file, so the rejected path is untested so far; the 10-row
 truncated-file test with a bad month will exercise it later in the Import UI stage.
 
+**No notes from me**
+
 ---
 
 <!-- ARCHIVED BELOW -->
@@ -493,6 +496,8 @@ Python 3.13.17
 Preparing the repository for ASDSS. 
 The build plan is finalized. 
 Transitioning from devdesk to ASDSS.
+
+**No notes from me**
 
 ---
 
