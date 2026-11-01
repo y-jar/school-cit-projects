@@ -12,6 +12,7 @@ Flask application for the Auto Sales Decision Support System. Routes:
 - GET /api/top-locations location ranking by units
 - GET /api/forecast      SMA series + linear trend projection
 - GET /api/health        missing months and outlier report
+- GET, POST /import      csv upload page; POST reuses validate_and_import()
 All API routes accept location, model, from, to query params where noted.
 
 How to use:
@@ -19,13 +20,25 @@ How to use:
 then open http://localhost:5000
 """
 
-# version: 1.1
+# version: 1.2
 
-from flask import Flask, Response, jsonify, request, render_template
+import os
+import tempfile
+from pathlib import Path
+
+from flask import (Flask, Response, flash, jsonify, redirect, render_template,
+                   request, url_for)
+from markupsafe import Markup
 
 import service
+from build_db import connect_db, validate_and_import
 
 app = Flask(__name__)
+
+# flash() messages ride on the session, which needs a key. The fallback is
+# a dev teaching value, never real credentials: set ASDSS_SECRET_KEY to
+# override anywhere this runs seriously.
+app.config["SECRET_KEY"] = os.environ.get("ASDSS_SECRET_KEY", "asdss-dev-2026-fallback")
 
 
 def _filters_from_args() -> service.Filters:
@@ -88,6 +101,51 @@ def api_forecast() -> Response:
 def api_health() -> Response:
     # dataset-wide report, intentionally unfiltered
     return jsonify(service.fetch_health())
+
+
+@app.route("/import", methods=["GET", "POST"])
+def import_csv() -> Response:
+    # the critical buildplan constraint lives here: this route imports
+    # validate_and_import() from build_db.py, it never re-implements
+    # validation on its own
+    if request.method == "POST":
+        upload = request.files.get("file")
+        if upload is None or upload.filename == "":
+            flash(Markup("No file selected: choose a .csv file first."))
+            return redirect(url_for("import_csv"))
+
+        overwrite = request.form.get("overwrite") is not None
+        replace_all = request.form.get("replace_all") is not None
+        # replace_all wins when both boxes are ticked: oldest data loses
+        mode = "replace_all" if replace_all else ("overwrite" if overwrite else "append")
+
+        # save to a temp path so validate_and_import() can read like a file
+        with tempfile.NamedTemporaryFile(
+            suffix=".csv", prefix="asdss_upload_", delete=False
+        ) as temp_file:
+            upload.save(temp_file.name)
+            temporary_path = Path(temp_file.name)
+
+        try:
+            conn = connect_db()
+            try:
+                summary = validate_and_import(temporary_path, conn, mode=mode)
+            finally:
+                conn.close()
+        except Exception as error_message:
+            flash(Markup(f"Import failed: {error_message}"))
+            return redirect(url_for("import_csv"))
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+        flash(Markup(
+            f"<b>Import summary: added {summary['rows_inserted']} / "
+            f"skipped {summary['rows_skipped']} / "
+            f"rejected {summary['rows_rejected']}</b>"
+        ))
+        return redirect(url_for("import_csv"))
+
+    return render_template("import.html")
 
 
 if __name__ == "__main__":

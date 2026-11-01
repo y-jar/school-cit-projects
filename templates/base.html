@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -10,8 +10,8 @@
 <body>
   <nav id="sidebar">
     <div id="sidebar-brand">ASDSS</div>
-    <a href="/" class="nav-item active">Dashboard</a>
-    <a href="#" class="nav-item">Import</a>
+    <a href="/" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="/import" class="nav-item {% if request.endpoint == 'import_csv' %}active{% endif %}">Import</a>
     <a href="#" class="nav-item">Data Health</a>
   </nav>
   <main id="content">

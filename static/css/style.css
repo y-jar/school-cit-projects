@@ -1,5 +1,5 @@
 /* style.css - ASDSS high-contrast theme
-   version: 1.1 */
+   version: 1.2 */
 
 :root {
   --bg-dark: #10151c;      /* page background */
@@ -147,4 +147,43 @@ h2 { font-size: 1.1rem; color: var(--text-dim); }
 
 /* charts span two grid columns when on wide cards */
 .chart-card.span-2 { grid-column: 1 / -1; }
+
+/* import page */
+form input[type="file"] {
+  display: block;
+  margin: 0.4rem 0 1rem;
+  color: var(--text);
+}
+
+.import-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.option-row { font-size: 0.95rem; color: var(--text); }
+
+form button[type="submit"] {
+  background: var(--accent);
+  color: #08202c;
+  border: none;
+  border-radius: 4px;
+  padding: 0.55rem 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-help { color: var(--text-dim); font-size: 0.9rem; max-width: 560px; }
+
+.flash-stack { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+
+.flash {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
 

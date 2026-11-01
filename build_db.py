@@ -18,7 +18,7 @@ First run inserts every valid row; reruns are idempotent (0 inserted,
 skipped rows reported again, since the UNIQUE table key makes dedup free).
 """
 
-# version: 1.0
+# version: 1.1
 
 import sqlite3
 from pathlib import Path
@@ -55,16 +55,23 @@ def connect_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
 
 
 def validate_and_import(
-    csv_path: Path, conn: sqlite3.Connection
+    csv_path: Path, conn: sqlite3.Connection, mode: str = "append"
 ) -> dict[str, int]:
-    """Validate every CSV row, then INSERT OR IGNORE into sales.
+    """Validate every CSV row, then load it into sales under one of three modes.
+
+    mode: "append" inserts-or-ignores on duplicate keys (idempotent default),
+    "overwrite" uses INSERT OR REPLACE so an existing key gets the new value,
+    "replace_all" wipes the table first and reloads every valid row.
 
     Kept as one factored function on purpose: the Flask /import route in
     app.py must reuse this exact function, not a second copy of the logic.
 
     Returns a summary dict: rows_read, rows_inserted, rows_skipped, rows_rejected.
-    Skipped = valid row whose key already existed. Rejected = failed validation.
+    Skipped = valid row whose key already existed (append only). Rejected =
+    failed validation.
     """
+    if mode not in ("append", "overwrite", "replace_all"):
+        raise ValueError(f"unknown import mode: {mode}")
     rows_read = rows_inserted = rows_skipped = rows_rejected = 0
     rejected_samples: list[str] = []
 
@@ -75,10 +82,21 @@ def validate_and_import(
     if missing:
         raise ValueError(f"CSV header mismatch, missing: {sorted(missing)}")
 
-    insert_sql = (
-        "INSERT OR IGNORE INTO sales "
-        "(year, month, location, model, units_sold) VALUES (?, ?, ?, ?, ?)"
-    )
+    insert_sql: str
+    if mode == "overwrite":
+        # OR REPLACE: same key becomes an update to the newer units value
+        insert_sql = (
+            "INSERT OR REPLACE INTO sales "
+            "(year, month, location, model, units_sold) VALUES (?, ?, ?, ?, ?)"
+        )
+    else:
+        insert_sql = (
+            "INSERT OR IGNORE INTO sales "
+            "(year, month, location, model, units_sold) VALUES (?, ?, ?, ?, ?)"
+        )
+
+    if mode == "replace_all":
+        conn.execute("DELETE FROM sales")
 
     for index, row in dataframe.iterrows():
         rows_read += 1
@@ -113,7 +131,8 @@ def validate_and_import(
             insert_sql,
             (year_number, month_number, location, model, units_number),
         )
-        # rowcount is 1 for a fresh insert, 0 when UNIQUE matched (skipped)
+        # wrote = 1 for INSERT, OR REPLACE, and skip-free modes; rowcount is
+        # 0 only when the IGNORE clause matched an existing key (append mode)
         if cursor.rowcount == 1:
             rows_inserted += 1
         else:

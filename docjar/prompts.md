@@ -414,3 +414,94 @@ rendering, filter query built once and shared, errors surfaced as
 messages not crashes, failures logged honestly, no em dashes.
 
 ---------------------------------
+
+##prompt:
+yes commit
+
+##AIOUTPUT
+git status showed README.md, docjar/prompts.md, results.md,
+static/css/style.css, templates/base.html, templates/dashboard.html
+modified and static/js/ new. Staged all seven and committed:
+```text
+[main ab24959] frontend: dashboard charts + filters + destroy-first redraw
+ 7 files changed, 480 insertions(+), 12 deletions(-)
+ create mode 100644 static/js/app.js
+```
+Also reported Jar's screenshots already accumulating untracked in
+docjar/notebin/wk9/imgbin/ (03-trends, filtered-results, dashboard visual
+test) and offered to commit them when asked. Presented the Import UI plan:
+import.html with Overwrite and Replace-all checkboxes per psd 2.1,
+POST /import reusing validate_and_import() with temp-file save
+(critical buildplan constraint: no duplicated validation logic),
+mode flags added to build_db.py, five upload scenarios, restore integrity
+check at the end.
+
+---------------------------------
+
+##prompt:
+approve.
+
+##AIOUTPUT
+Executed the Import UI stage:
+
+Step 1, build_db.py bumped to 1.1: validate_and_import() gained the mode
+parameter ("append" default INSERT OR IGNORE, "overwrite" INSERT OR
+REPLACE so same-key rows update to the new value, "replace_all" deletes
+first then loads) with an unknown-mode ValueError guard; main() still
+defaults to append so CLI reruns stay idempotent.
+
+Step 2, app.py bumped to 1.2: GET/POST /import. POST saves the upload to
+a tempfile, opens connect_db(), calls validate_and_import(path, conn,
+mode) from build_db.py exactly (never a copy), flashes the bold summary,
+and redirects (PRG pattern). replace_all wins when both checkboxes are
+ticked. Also added the secret key fix once the first run crashed.
+
+Step 3, templates/import.html (v1.0): file input, both checkboxes, flash
+render block, help text. base.html bumped to 1.2: Import link live and
+nav active state driven by request.endpoint. style.css bumped to 1.2:
+import form, flash, option-row styles.
+
+Step 4, first live run FAILED: every POST raised RuntimeError, "The
+session is unavailable because no secret key was set", because flash()
+rides on the session cookie. Diagnosed from the flask log, added
+SECRET_KEY with an environment variable first, documented dev fallback
+that is never real credentials. (Also noted: the strange grep hits in the
+first attempt were Flask debugger source listings, not a rendering bug.)
+
+Step 5, rerun then exposed a curl lesson: POST returned 302 + GET 200 per
+the server log but greps found nothing, because plain -L does not resend
+the Flask session cookie, so flashes vanished. Re-ran with -c/-b cookie
+jar. Results:
+```text
+re-upload sales.csv (append)  -> added 0 / skipped 1650 / rejected 0
+10-row file, 1 dup + 1 bad mo -> added 8 / rejected 2 (suspicious)
+same csv + overwrite          -> added 1650 / skipped 0 / rejected 0
+same csv + replace_all        -> added 1650 / skipped 0 / rejected 0
+```
+
+Step 6, the suspicious count: direct reproduction printed
+`rejected -> line 6: non-numeric value in Year/Month/Units: Lexington,
+F-Series, 53`. Fixture bug, not app bug: the duplicated row was
+hand-written location-first, violating the Year,Month,Location,Model,
+Units_Sold contract, so the app rejected the malformed row correctly.
+Fixed the fixture to 2021,1,Lexington,F-Series,53; rerun gave the exact
+expected split: added 8 / skipped 1 / rejected 1.
+
+Step 7, restore path: replace_all reload of data/sales.csv, verified
+summary back to 1650 rows / 34208 units / range 2021-01..2026-06 and the
+known Lexington/F-Series 2021-01 = 53. Server stopped, cookie jar deleted.
+
+Step 8, logging: results.md bumped to 1.7 (9/9 passed, failed-table
+records the secret-key crash, the fixture error (app behavior was
+correct), and the cookie-jar lesson, v1.6 archived), README bumped to
+1.6 (status, module map rows, per-version entry), this log appended.
+Screenshots 08-import-dedup and 09-import-badrows left for Jar.
+Commit deferred to an explicit ask.
+
+Rules kept: single source of import truth (route imports the factored
+function), version bumps everywhere, temp file deleted in a finally
+block, secrets never hardcoded as real values in git, failures and
+fixture errors both logged with what went wrong and the fix, no em
+dashes.
+
+---------------------------------

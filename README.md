@@ -3,13 +3,14 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.5 -->
+<!-- version: 1.6 -->
 
 ## Status
 
-v1.6: dashboard charts live. The view renders four Chart.js charts and
-stat cards from the JSON API, with location/model/year filters wired to
-re-fetch and redraw through a destroy-first guard.
+v1.7: import UI live. Upload a CSV at /import: append with dedup by
+default, overwrite existing keys or replace the whole table by checkbox.
+Upload route reuses `validate_and_import()` verbatim; flash shows the
+added / skipped / rejected split.
 
 ## Run
 
@@ -26,12 +27,13 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 | Module | Responsibility |
 |--------|----------------|
-| `build_db.py` | csv validation + idempotent sqlite ingestion into dealer.db; `validate_and_import()` is the single source of import logic (reused by the Flask import route) |
+| `build_db.py` | csv validation + idempotent sqlite ingestion into dealer.db; `validate_and_import()` is the single source of import logic (append / overwrite / replace_all modes) |
 | `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out |
-| `app.py` | flask app: `/` view, `/api/summary`, `/api/trends`, `/api/top-models`, `/api/top-locations`, `/api/forecast`, `/api/health`; query params to Filters objects only, no logic |
+| `app.py` | flask app: `/` view, six `/api/*` endpoints, `GET/POST /import` (reuses validate_and_import); query params to Filters objects only, no logic |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
-| `templates/dashboard.html` | dashboard view (extends base), empty at frame stage |
-| `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards, filter bar |
+| `templates/dashboard.html` | dashboard: four stat cards, four charts, filter bar (extends base) |
+| `templates/import.html` | upload form with file input, Overwrite and Replace-all checkboxes, flash summaries |
+| `static/css/style.css` | high-contrast theme: sidebar, stat cards, chart cards, filter bar, import form |
 | `static/js/app.js` | dashboard behavior: fetches API json, draws 4 charts with destroy-before-redraw, wires filters and error banner |
 | `static/vendor/chart.umd.min.js` | vendored Chart.js v4.6.1, local, no CDN |
 
@@ -54,3 +56,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
   forecast (dashed projection + SMA overlays) from API json; filter
   dropdowns populate from the rankings; every redraw destroys the old
   Chart first. Verified page/assets 200 and filtered API subsets.
+- v1.7: import UI. /import uploads reuse validate_and_import() with
+  append (dedup), overwrite (OR REPLACE), and replace_all (wipe + reload)
+  modes; flash shows the added / skipped / rejected summary; sessions get
+  a dev-fallback SECRET_KEY. All modes curl-verified.

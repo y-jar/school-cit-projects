@@ -10,11 +10,69 @@ to encompass the historical lifecycle of the current application.
 
 # ASDSS Test Results Log
 
-<!-- version: 1.6 -->
+<!-- version: 1.7 -->
 
-Version: v1.6 | Latest run: 2026-10-31 | Runner: `curl` page/asset checks against `.venv/bin/flask --app app run --debug` | 8/8 passed
+Version: v1.7 | Latest run: 2026-10-31 | Runner: `curl` upload sessions against `.venv/bin/flask --app app run --debug` | 9/9 passed
 
-## v1.6 run - 2026-10-31 (latest, 8/8 passed)
+## v1.7 run - 2026-10-31 (latest, 9/9 passed)
+
+This version landed the import UI: `templates/import.html` (v1.0) with
+file input, Overwrite, and Replace-all checkboxes (both psd requirements),
+`app.py` bumped to 1.2 with GET + POST `/import` that saves uploads to a
+temp path and calls `validate_and_import()` from `build_db.py` directly
+(no duplicated logic), and `build_db.py` bumped to 1.1 adding the
+append / overwrite / replace_all modes to the factored function. The
+sidebar Import link went live. Flash summaries show
+added / skipped / rejected on the page, errors flash instead of crashing.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Web | Import page | `GET /import` renders form with both checkboxes | Pass |
+| Web | Validation guard | POST with no file flashes "No file selected", no crash | Pass |
+| Data | Append dedup | re-upload sales.csv: added 0 / skipped 1650 / rejected 0 | Pass |
+| Data | Bad rows | 10-row file, 1 duplicate + 1 bad month: added 8 / skipped 1 / rejected 1 | Pass |
+| Data | Overwrite mode | same csv with checkbox: added 1650 / skipped 0 (OR REPLACE path) | Pass |
+| Data | Replace all | same csv with replace-all: wipe then reload 1650 | Pass |
+| Data | Restore integrity | post-test summary 1650 / 34208, Lexington/F-Series 2021-01 = 53 | Pass |
+| Env | Syntax | `py_compile app.py build_db.py` clean | Pass |
+| Env | Server shutdown | flask process stopped | Pass |
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| First import run: every POST crashed with `RuntimeError: The session is unavailable because no secret key was set` and the browser showed Flask debug tracebacks | `flash()` messages ride on the session and no `SECRET_KEY` was configured | Added a dev fallback key (`ASDSS_SECRET_KEY` env var, override-first) with a comment that it is a teaching placeholder, never real credentials |
+| Scenario C first reported added 8 / skipped 0 / rejected 2 instead of 8 / 1 / 1 | Fixture bug: the duplicate row was hand-written as `Lexington,F-Series,2021,1,53`, wrong column order for the `Year,Month,Location,Model,Units_Sold` contract, so it was correctly rejected as a non-numeric year | Corrected the fixture to `2021,1,Lexington,F-Series,53`; rerun gave the exact expected 8 / 1 / 1. Application behavior was correct in both runs |
+| curl `-L` never showed flash summaries though the server log showed clean 302 + 200 pairs | Flask sessions travel by cookie and plain `-L` does not resend it | Re-ran with a cookie jar (`-c`/`-b`); since deleted |
+
+### Live-run snippet
+
+```text
+$ curl -s -L -c jar -b jar -F "file=@data/sales.csv" .../import
+Import summary: added 0 / skipped 1650 / rejected 0
+$ curl -s -L -c jar -b jar -F "file=@/tmp/opencode/badrows.csv" .../import
+Import summary: added 8 / skipped 1 / rejected 1
+$ curl -s -L -c jar -b jar -F "file=@data/sales.csv" -F "replace_all=1" .../import
+Import summary: added 1650 / skipped 0 / rejected 0
+```
+
+## Thoughts (Jar) - v1.7
+
+[AI INPUT]
+The secret-key failure is a textbook Flask gap: importing flash and
+showing the page all work until the first actual POST, then the session
+layer bites. It is exactly the kind of thing that only a real run
+catches. The wrong-column fixture is the better catch of the two: the
+system rejected my malformed row for the right reason, and writing the
+log as fixture-correction rather than app-fix is the honest way to keep
+the life-cycle log meaningful. What the tests prove out: the append/
+dedup default really is idempotent on screen, overwrite really rewrites
+values, and replace-all really wipes. Screenshots 08 and 09 belong to
+Jar in the browser since that is where the flash lives.
+
+---
+
+## v1.6 run - 2026-10-31 (archived, 8/8 passed)
 
 This version landed the frontend charts: `static/js/app.js` (v1.0) renders
 the dashboard from the JSON API, one chart at a time per the build order
@@ -56,18 +114,7 @@ $ curl -s ".../api/summary?location=Lexington"
 
 ## Thoughts (Jar) - v1.6
 
-[AI INPUT]
-The projection null-padding bug is the best catch of the session so far:
-it would have looked plausible on screen while being completely wrong, and
-only a reviewer who knows gapless line-drawing semantics would see it. The
-resetChart() guard being in place from the first draw means the filter got
-cha cannot happen, which I consider cheaper than debugging it later. What
-the numbers promised held up visually in the API: charts redraw on any of
-the four dropdown changes, and the SMA overlays should make the seasonal
-shape obvious, which the psd's seasonality test is looking for. One
-limitation to carry into the deliverable: without a JS engine locally,
-verification is structural plus HTTP-level, not behaviorally executed;
-the screenshots Jar takes are the behavioral proof.
+- no gruvbox theme yet. otherwise looking in specs for now.
 
 ---
 
