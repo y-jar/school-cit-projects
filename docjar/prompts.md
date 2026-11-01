@@ -744,6 +744,70 @@ victory, no em dashes.
 ---------------------------------
 
 ##prompt:
+alright, tested. you may commit, it passes
+
+##AIOUTPUT
+Staged app.py, service.py, static/js/app.js, tests/test_api_filters.py,
+README.md, results.md, docjar/prompts.md:
+```text
+[main b9044c1] fixes: year bound + empty view guard + regression suite
+ 7 files changed, 232 insertions(+), 16 deletions(-)
+```
+Jar's browser confirmation recorded as the behavioral proof. Presented
+the packaging plan and listed the three open items: error log.md
+handling, imgbin commit, packaged prompts copy.
+
+---------------------------------
+
+##prompt:
+1. move error content summery into the draft. then del the error log
+2. yes
+3. you can run the test and paste it, it doesnt need a screenshot
+4. i have latex libs in the background incase you cant find it. i dont think i templated it in the dclaired pkgs.
+5. added some unstaged texts. commit it and then also commit all the other unstaged files like the images etc..
+
+##AIOUTPUT
+Packaging round in order:
+
+Commit 1, Jar's results.md edits (his Thoughts sections finalized: the
+v1.10 draft replaced with "The bugs were fixed, no notes.", and "No notes
+from me" added to six archived sections):
+```text
+[main 1056fe7] results: jar thoughts final pass
+ 1 file changed, 16 insertions(+), 11 deletions(-)
+```
+
+Then the draft updates (park.jones.asdsswk9.md bumped to 1.1): header
+versions now through v1.10, overview rewritten around nine stages plus
+the fix round, new subsection 4.9 archiving error log.md's content in
+(the reported 2026-to-2026 year filter 500, the Flask traceback pinning
+service.build_forecast, the from=2025 HTTP 200 comparison row, the two
+stacked defects and both fixes), timeline entry 9 added, screenshots
+table trimmed to the seven real captures with terminal evidence noted as
+text-pasted rather than screenshotted (Jar's call), test summary now
+63/63 with the v1.10 row, limitations rewritten (year bug and db drift
+closed, JS-engine and aggregation gaps remaining), appendix 9.1 replaced
+with the fresh 11-test pytest output, 9.2's year-bug row marked fixed,
+9.3 files-touched refreshed (service.py 1.3, app.py 1.4, app.js 1.2, new
+test_api_filters.py row).
+
+Fresh pytest run pasted verbatim: 11 passed in 0.20s.
+
+Toolchain check: pandoc, xelatex, lualatex, pdflatex all available (so
+the pdf conversion can run locally without templating into declared
+packages). error log.md deleted after its content was archived into the
+draft. docjar/prompts.md copied into docjar/notebin/wk9/prompts.md so the
+packaged bundle is self-contained. Images + draft + packaged log +
+converted pdf staged for the packaging commit on Jar's standing
+instruction to commit the unstaged files.
+
+Rules kept: version comments bumped, no fabrication (real screenshots
+only, terminal evidence pasted), error log preserved in the deliverable
+before deletion, no em dashes.
+
+---------------------------------
+
+##prompt:
 can you generate a new csv file for a test import and also do commit
 
 ##AIOUTPUT
