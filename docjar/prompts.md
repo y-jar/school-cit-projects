@@ -585,3 +585,104 @@ cross-layer SQL, the synthetic test's deviation documented, delete verified
 by count, no em dashes.
 
 ---------------------------------
+
+##prompt:
+commit please
+
+##AIOUTPUT
+Staged the ten changed files (app.py, service.py, health.html, base.html,
+dashboard.html, style.css, app.js, README.md, results.md, prompts.md):
+```text
+[main 8ef8d40] health: report page + csv/png exports
+ 10 files changed, 341 insertions(+), 18 deletions(-)
+```
+Noted Jar's untracked imgbin screenshots and a new "error log.md" at the
+root, both left alone pending Jar's packaging decision. Presented the
+final test + packaging plan: optional-conn refactor in service.py,
+tests/test_queries.py with 8 psd-traceable facts, pytest green run and
+screenshot, docs, then packaging as its own separate gate with a draft
+review before PDF conversion.
+
+---------------------------------
+
+##prompt:
+approve
+
+##AIOUTPUT
+Executed the test stage:
+
+Step 1, service.py bumped to 1.2: fetch_health() takes an optional
+connection (tests run against a db copy) and, after the pytest failure
+below, unpacks cursor rows positionally so it works with any connection
+factory. Default behavior unchanged: the real dealer.db path still
+self-connects and closes.
+
+Step 2, tests/test_queries.py (v1.0): header docstring per dev
+expectations, 8 tests each tracing to a psd fact: database_row_count
+=1650, known_value Lexington/F-Series/2021/1 =53, fseries_top_model,
+lexington_top_location, filtered Q1 trends 53/57/61, pristine health
+clean + totals, and synthetic_outlier_flagged which shutil.copies
+dealer.db to tmp, seeds a 100-unit Lexington/Mustang row on the copy,
+and asserts the exact flagged entry, never mutating the real db.
+
+Step 3, first pytest run FAILED exactly where a hand test could not:
+```text
+TypeError: tuple indices must be integers or slices, not str  (service.py pair-key line)
+FAILED tests/test_queries.py::test_synthetic_outlier_flagged_on_db_copy - 1 failed, 7 passed
+```
+Cause: the tmp db copy used plain sqlite3.connect without the Row
+factory that connect_db() sets, so name indexing broke. Fixed
+fetch_health() to positional unpacking in both loops. Lines 53/57/61,
+1650/34208, and the ranking facts all came back identical.
+
+Rerun:
+```text
+tests/test_queries.py::test_database_row_count PASSED                    [ 12%]
+tests/test_queries.py::test_known_value_lexington_fseries_2021_01 PASSED [ 25%]
+tests/test_queries.py::test_fseries_is_top_model PASSED                  [ 37%]
+tests/test_queries.py::test_lexington_is_top_location PASSED             [ 50%]
+tests/test_queries.py::test_filtered_trends_q1_lexington_fseries PASSED  [ 62%]
+tests/test_queries.py::test_pristine_health_is_clean PASSED              [ 75%]
+tests/test_queries.py::test_pristine_health_totals PASSED                [ 87%]
+tests/test_queries.py::test_synthetic_outlier_flagged_on_db_copy PASSED  [100%]
+============================== 8 passed in 0.13s ===============================
+```
+
+Isolation proof: dealer.db re-counted at 1650 rows after the run.
+
+Step 4, .gitignore bumped to 1.1 adding .pytest_cache/ (found untracked
+after the first run). results.md bumped to 1.9 (8/8 passed, the TypeError
+in the failed table with cause + fix, v1.8 archived), README bumped to
+1.8 (pytest in the run block, tests row in the module map, per-version
+entry), this log appended. Screenshot 12-pytest left for Jar. Commit
+deferred; packaging stays a separate gate.
+
+Rules kept: version comments bumped in every touched file, tests
+import the service layer instead of duplicating SQL, the mutating test
+isolated to tmp, real test-run failures logged with cause and fix, no
+em dashes.
+
+---------------------------------
+
+##prompt:
+can you generate a new csv file for a test import and also do commit
+
+##AIOUTPUT
+Created tests/fixtures/import_test_partial.csv, a reusable 8-row fixture
+(4 fresh rows for 2026-07/2026-08, 1 exact duplicate of the known
+Lexington/F-Series/2021/1 row, 1 month=13, 1 month=0, 1 negative units).
+Ran it through the live /import route:
+```text
+Import summary: added 4 / skipped 1 / rejected 3
+```
+Exactly as designed, then restored the database with a replace-all
+reload and re-verified 1650 rows / 34208 units / 2021-01..2026-06.
+The fixture is tracked so it can be re-uploaded any time for a repeatable
+demo split. Also noted the shell footgun recurred: a composite command
+containing both the server start text and the pkill pattern killed its
+own process, so the test cycle and the shutdown were split into two
+calls. Committed the test stage on Jar's request. Also flagged that the
+fixture upload adds real rows until the replace-all restore, so pytest
+must run after any restore (or the row count test fails until restored).
+
+---------------------------------

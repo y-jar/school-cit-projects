@@ -3,14 +3,13 @@
 CIT 244 Python II, week 9. Flask + SQLite + Chart.js decision support tool
 for regional auto dealership sales data.
 
-<!-- version: 1.7 -->
+<!-- version: 1.8 -->
 
 ## Status
 
-v1.8: data health page + exports live. /health renders the completeness
-and outlier tables server-side; /export/csv streams the active filtered
-view; the filter bar carries an Export CSV link and an Export PNG button
-for the trends chart.
+v1.9: verification suite live. `pytest -v` runs 8 direct-database tests
+covering every psd section 5 fact, with the one mutating test isolated to
+a tmp copy. App, api, imports, health, and exports are all in place.
 
 ## Run
 
@@ -20,7 +19,8 @@ for the trends chart.
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python build_db.py
-.venv/bin/flask --app app run --debug   # then open http://localhost:5000
+.venv/bin/python -m pytest -v
+.venv/bin/flask --app app run --debug   # then open http://localhost:5000 (/import, /health, /export/csv live)
 ```
 
 ## Module map
@@ -28,8 +28,9 @@ uv pip install --python .venv/bin/python -r requirements.txt
 | Module | Responsibility |
 |--------|----------------|
 | `build_db.py` | csv validation + idempotent sqlite ingestion into dealer.db; `validate_and_import()` is the single source of import logic (append / overwrite / replace_all modes) |
-| `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out |
+| `service.py` | query layer: owns all read SQL and the SMA + linear-regression forecast; json-ready dicts out; `fetch_health()` accepts an external connection for testing |
 | `app.py` | flask app: `/` view, six `/api/*` endpoints, `GET/POST /import` (reuses validate_and_import), `GET /health` page, `GET /export/csv` of the filtered view; query params to Filters objects only, no logic |
+| `tests/test_queries.py` | pytest suite hitting the db directly through the service layer; the mutating outlier test runs on a tmp db copy |
 | `templates/base.html` | high-contrast layout, sidebar nav, vendored Chart.js script tag |
 | `templates/dashboard.html` | dashboard: four stat cards, four charts, filter bar + export controls (extends base) |
 | `templates/import.html` | upload form with file input, Overwrite and Replace-all checkboxes, flash summaries |
@@ -65,3 +66,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
   /export/csv of the active view (attachment), filter-bar Export CSV/PNG
   controls. Synthetic 100-unit row flagged on the low-volume pair, then
   removed; db verified back to 1650 rows.
+- v1.9: verification suite. 8 direct-db tests per the psd test plan
+  (1650 rows, Lexington-53, rankings, filtered Q1, pristine health,
+  tmp-copy synthetic outlier flagged); one real Row-factory bug found and
+  fixed along the way. .pytest_cache gitignored.

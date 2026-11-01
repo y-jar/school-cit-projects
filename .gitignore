@@ -1,6 +1,6 @@
 # .gitignore - ASDSS
 
-# version: 1.0
+# version: 1.1
 
 # Python
 __pycache__/
@@ -9,6 +9,7 @@ __pycache__/
 .venv/
 venv/
 ENV/
+.pytest_cache/
 
 # Data & DB
 dealer.db

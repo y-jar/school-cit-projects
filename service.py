@@ -16,8 +16,9 @@ Endpoints served:
 - /api/health        -> fetch_health (missing months, > 3 sigma outliers)
 """
 
-# version: 1.1
+# version: 1.2
 
+import sqlite3
 from dataclasses import dataclass
 
 import numpy as np
@@ -202,26 +203,34 @@ def fetch_filtered_rows(filters: Filters) -> list[dict[str, object]]:
     ]
 
 
-def fetch_health() -> dict[str, object]:
+def fetch_health(conn: sqlite3.Connection | None = None) -> dict[str, object]:
     """Dataset-wide integrity report: counts, coverage, gaps, outliers.
 
     Completeness: every (location, model) pair must have one row for every
     month between the dataset's first and last observed month.
     Outliers: units_sold more than 3 population sigmas from the pair mean.
+    conn: optional open connection so tests can run against a db copy;
+    defaults to the real dealer.db.
     """
-    conn = connect_db()
+    if conn is None:
+        conn = connect_db()
+        owned = True
+    else:
+        owned = False
     try:
+        # positional unpack: works whether or not the caller set a Row factory
         rows = conn.execute(
             "SELECT location, model, year, month, units_sold FROM sales "
             "ORDER BY location, model, year, month"
         ).fetchall()
     finally:
-        conn.close()
+        if owned:
+            conn.close()
 
     months_seen: dict[tuple[str, str], set[int]] = {}
-    for row in rows:
-        pair_key = (row["location"], row["model"])
-        months_seen.setdefault(pair_key, set()).add(month_index(row["year"], row["month"]))
+    for location, model, year, month, units_sold in rows:
+        pair_key = (location, model)
+        months_seen.setdefault(pair_key, set()).add(month_index(year, month))
 
     missing: list[dict[str, object]] = []
     for (location, model), seen in sorted(months_seen.items()):
@@ -237,8 +246,8 @@ def fetch_health() -> dict[str, object]:
             })
 
     frame = pd.DataFrame(
-        [(row["location"], row["model"], row["year"], row["month"], row["units_sold"])
-         for row in rows],
+        [(location, model, year, month, units_sold)
+         for location, model, year, month, units_sold in rows],
         columns=["location", "model", "year", "month", "units_sold"],
     )
     # population std per pair: flag rows beyond mean + 3 sigma
