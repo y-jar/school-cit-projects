@@ -1,0 +1,32 @@
+# .gitignore - CleanDesk (CIT 244 wk10)
+# version: 1.0
+#
+# BUILD ROLE: keep caches and generated cleaning outputs out of the repo.
+# DELIVER ROLE: the professor should see sources, docs, inputs, and test
+# fixtures, not machine-local caches or throwaway cleaned files.
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# CleanDesk generated outputs. The original raw CSV is tracked.
+*_cleaned.csv
+failed_records.csv
+*.bak
+
+# Deliverable copies in testfiles/ are intentional uploads.
+!docjar/notebin/wk10/testfiles/*_cleaned.csv
+!docjar/notebin/wk10/testfiles/failed_records.csv
+
+# Screenshot working files
+docjar/notebin/wk10/imgbin/*.tmp
+
+# IDEs and OS
+.DS_Store
+.vscode/
+.idea/
