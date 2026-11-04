@@ -1,6 +1,6 @@
 # tests/fixtures - CleanDesk fixture contract
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -152,5 +152,6 @@ message and keeps the previous data.
   56 blank `phone`, 16 blank `hire_date`, 47 blank `salary`,
   40 blank `age`, 51 blank `performance_score`.
 
-The scaffold currently implements only schema notes, missing values, and
-duplicates. The remaining codes in the fixture table are the stage 2 work.
+The detection engine now implements every code in this contract. Stage 9
+still needs the fixture CSV files themselves and the pytest assertions that
+pin each expected count.

@@ -1,6 +1,6 @@
 # AGENTS.md - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -20,10 +20,11 @@ The app is deliberately generic: it is optimized for employee data but must
 not crash on a different CSV, a missing column, an unexpected column, blank
 rows, or an empty file.
 
-Current state: v0.1 runnable scaffold. The window opens, loads a CSV, shows
-the table, reports schema and basic missing/duplicate issues, supports
-search/filter, cell editing, row deletion, cleaned-copy save, and failed-row
-export. The full rule set in `docjar/park.jones.psd.md` is the build target.
+Current state: v0.2 detection engine. The window opens, loads a CSV, shows
+the table, reports schema notes, detects the full psd rule set, supports
+safe auto-fix, search/filter, cell editing, row deletion, cleaned-copy
+save, and failed-row export. The next targets are GUI verification with
+screenshots, the ten fixture CSVs, and packaging.
 
 The assignment prompt lives in `docjar/promptfromprofessor.md`.
 

@@ -1,6 +1,6 @@
 # build plan - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -36,6 +36,18 @@ stop and ask Jar.
   counts, plus the real raw CSV as a baseline.
 - Generic CSV: the app must load and display most comma-separated datasets.
   Employee-specific rules run only when their columns exist.
+
+## Current progress (2026-11-03)
+
+- Stage 1: green. `record_store.py` loads the raw file, reports schema
+  differences, skips blank rows, and refuses to overwrite the source.
+- Stage 2: green. `cleaning_rules.py` implements every psd section 3.3 rule.
+- Stage 3: green. Safe auto-fix is wired and tested.
+- Test baseline: 45 passed.
+- Next: stage 4 and stage 5 GUI verification with screenshots, then stage 9
+  fixtures with exact counts.
+
+Do not redo stages 1 to 3. Read the current code and tests first.
 
 ## Environment facts already checked
 
@@ -207,7 +219,7 @@ Files: `gui_app.py`.
 4. Double-clicking an issue selects its row and scrolls it into view.
 5. The status bar shows file path, row count, issue count, and schema notes.
 
-**Done when:** the raw file loads and the panel reports the scaffold rule
+**Done when:** the raw file loads and the panel reports the detection rule
 counts. Screenshot as `02-loaded.png`.
 
 ## Stage 6: correction and cleaned-copy save

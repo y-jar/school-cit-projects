@@ -1,14 +1,15 @@
-"""test_cleaning_rules.py - issue model and scaffold detection tests.
+"""test_cleaning_rules.py - issue model and detection rule tests.
 
 Jar
 CIT 244: Python II, week 10
 
-BUILD ROLE: each new rule in buildplan.md stage 2 gets a positive and a
+BUILD ROLE: each rule in buildplan.md stage 2 gets a positive and a
 negative test here. Do not test through the GUI.
-DELIVER ROLE: test evidence for the detection engine and the fixture counts.
+DELIVER ROLE: test evidence for the detection engine, the auto-fix path,
+and the fixture counts.
 """
 
-# version: 0.1
+# version: 0.2
 
 from datetime import datetime
 from decimal import Decimal
@@ -23,6 +24,37 @@ from cleaning_rules import (
     summarize_issues,
     uncleanable_row_indices,
 )
+
+BASE_ROW: dict[str, str] = {
+    "employee_id": "1",
+    "first_name": "Ada",
+    "last_name": "Lovelace",
+    "email": "ada@example.com",
+    "phone": "(555) 123-4567",
+    "department": "Sales",
+    "hire_date": "2020-01-02",
+    "salary": "50000.00",
+    "age": "30",
+    "city": "Raleigh",
+    "state": "NC",
+    "performance_score": "5",
+}
+
+
+def make_row(**overrides: str) -> dict[str, str]:
+    """Return a clean employee row with the requested fields replaced."""
+
+    row = dict(BASE_ROW)
+    row.update(overrides)
+    return row
+
+
+def codes_for(**overrides: str) -> set[str]:
+    """Return the issue codes produced by one row with the given overrides."""
+
+    row = make_row(**overrides)
+    issues = detect_issues([row], list(row.keys()))
+    return {issue.code for issue in issues}
 
 
 def test_missing_values_split_by_critical_column() -> None:
@@ -162,3 +194,164 @@ def test_parse_supported_date() -> None:
     assert parsed == datetime(2018, 2, 22)
     assert date_format == "%d-%b-%Y"
     assert parse_supported_date("2020-13-40") == (None, None)
+
+
+def test_clean_full_row_has_no_issues() -> None:
+    row = make_row()
+
+    assert detect_issues([row], list(row.keys())) == []
+
+
+def test_detect_issues_skips_absent_columns() -> None:
+    rows = [{"name": "Ada", "amount": "5"}]
+
+    assert detect_issues(rows, ["name", "amount"]) == []
+
+
+def test_email_at_sign_is_auto_fixable() -> None:
+    issues = detect_issues(
+        [make_row(email="deborah.hallATcompany.com")], list(BASE_ROW.keys())
+    )
+    issue = next(issue for issue in issues if issue.code == "email_at_sign")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "deborah.hall@company.com"
+
+
+def test_invalid_email() -> None:
+    assert "invalid_email" in codes_for(email="not-an-email")
+
+
+def test_date_format_is_auto_fixable() -> None:
+    issues = detect_issues(
+        [make_row(hire_date="22-Feb-2018")], list(BASE_ROW.keys())
+    )
+    issue = next(issue for issue in issues if issue.code == "date_format")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "2018-02-22"
+
+
+def test_ambiguous_slash_date_is_not_auto_fixed() -> None:
+    codes = codes_for(hire_date="01/02/2020")
+
+    assert "ambiguous_date" in codes
+    assert "date_format" not in codes
+
+
+def test_invalid_date() -> None:
+    assert "invalid_date" in codes_for(hire_date="2020-13-40")
+
+
+def test_phone_format_is_auto_fixable() -> None:
+    issues = detect_issues([make_row(phone="8923132465")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "phone_format")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "(892) 313-2465"
+
+
+def test_invalid_phone() -> None:
+    assert "invalid_phone" in codes_for(phone="12345")
+
+
+def test_salary_format_is_auto_fixable() -> None:
+    issues = detect_issues(
+        [make_row(salary="$53,176.67")], list(BASE_ROW.keys())
+    )
+    issue = next(issue for issue in issues if issue.code == "salary_format")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "53176.67"
+
+
+def test_negative_salary_is_an_error() -> None:
+    issues = detect_issues([make_row(salary="-100")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "negative_salary")
+
+    assert issue.severity == "error"
+    assert not issue.auto_fixable
+
+
+def test_invalid_salary() -> None:
+    assert "invalid_salary" in codes_for(salary="abc")
+
+
+def test_age_out_of_range() -> None:
+    assert "age_out_of_range" in codes_for(age="10")
+
+
+def test_invalid_age() -> None:
+    assert "invalid_age" in codes_for(age="ten")
+
+
+def test_performance_out_of_range() -> None:
+    assert "performance_out_of_range" in codes_for(performance_score="11")
+
+
+def test_invalid_performance() -> None:
+    assert "invalid_performance" in codes_for(performance_score="high")
+
+
+def test_department_format_is_auto_fixable() -> None:
+    issues = detect_issues([make_row(department="hr")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "department_format")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "HR"
+
+
+def test_ambiguous_department_is_an_error() -> None:
+    issues = detect_issues([make_row(department="M")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "ambiguous_department")
+
+    assert issue.severity == "error"
+    assert not issue.auto_fixable
+
+
+def test_unknown_department_is_a_warning() -> None:
+    issues = detect_issues(
+        [make_row(department="Legal Services")], list(BASE_ROW.keys())
+    )
+    issue = next(issue for issue in issues if issue.code == "unknown_department")
+
+    assert issue.severity == "warning"
+
+
+def test_whitespace_is_auto_fixable() -> None:
+    issues = detect_issues([make_row(first_name="  Ada  ")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "whitespace")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "Ada"
+
+
+def test_state_format_is_auto_fixable() -> None:
+    issues = detect_issues([make_row(state="nc")], list(BASE_ROW.keys()))
+    issue = next(issue for issue in issues if issue.code == "state_format")
+
+    assert issue.auto_fixable is True
+    assert issue.suggested_value == "NC"
+
+
+def test_invalid_state() -> None:
+    assert "invalid_state" in codes_for(state="North Carolina")
+
+
+def test_auto_fix_then_detect_is_clean() -> None:
+    row = make_row(
+        first_name="  Ada  ",
+        email="adaATexample.com",
+        phone="5551234567",
+        department="hr",
+        hire_date="22-Feb-2018",
+        salary="$50,000.00",
+        state="nc",
+    )
+    columns = list(row.keys())
+    issues = detect_issues([row], columns)
+
+    fixed_rows, applied = apply_auto_fixes([row], issues)
+
+    assert applied == 7
+    assert detect_issues(fixed_rows, columns) == []

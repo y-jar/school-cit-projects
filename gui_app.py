@@ -24,7 +24,7 @@ This module is the screenshot subject and a code review subject. Keep widget
 names and user-visible text stable enough to caption in the write-up.
 """
 
-# version: 0.1
+# version: 0.2
 
 from __future__ import annotations
 
@@ -507,7 +507,7 @@ class CleanDeskApp:
         if applied == 0:
             messagebox.showinfo(
                 "Auto-fix",
-                "No auto-fixable issues are implemented for this scaffold yet.",
+                "No auto-fixable issues remain in the current data.",
                 parent=self.root,
             )
             return

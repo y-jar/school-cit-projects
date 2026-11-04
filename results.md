@@ -1,20 +1,129 @@
 # CleanDesk Test Results Log
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
-Version: v0.1 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 22/22 passed
+Version: v0.2 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 45/45 passed
 
-## v0.1 run - 2026-11-03 (latest, 22/22 passed)
+## v0.2 run - 2026-11-03 (latest, 45/45 passed)
 
-This is the scaffold version. It adds the authority docs, the psd, the
-build plan, the Tkinter shell, the CSV loader with schema reporting, the
-basic issue model, cell editing, row deletion, search, issue filtering,
-cleaned-copy save, failed-row export, and 22 pytest checks. The full rule
-set in `docjar/park.jones.psd.md` section 3.3 is the build target.
+This version completes the detection engine from buildplan.md stage 2 and
+the safe auto-fix path from stage 3. `cleaning_rules.py` now detects schema
+notes, missing values, duplicate rows and ids, email problems, date
+problems, phone formats, salary formats, age and performance bounds,
+department variants, whitespace, and state formats. Auto-fix applies only
+the safe suggestions allowed by the psd.
 
-The test run used the real raw CSV and temporary CSV files. The GUI module
-imports cleanly under `shell.nix` (Tk 8.6). A full window launch was not
-run in this headless session, so the screenshot evidence is still open.
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Env | Nix shell | Python 3.13.17, pytest 9.0.3, Tk 8.6 import | Pass |
+| Data | Raw load | 1,050 rows, 12 columns, no schema notes | Pass |
+| Data | Empty, header-only | `DataLoadError` for both | Pass |
+| Data | Blank rows | two blank rows skipped | Pass |
+| Data | Schema | missing and unexpected columns reported | Pass |
+| Data | Short and long rows | padding and extra-cell reporting | Pass |
+| Data | Duplicate headers | `email_2` suffix and duplicate list | Pass |
+| Safety | Original write | cleaned copy refuses original path | Pass |
+| Safety | Cleaned copy | new file written, original bytes unchanged | Pass |
+| Safety | Failed export | only selected rows written | Pass |
+| Rule | Missing values | error for critical column, warning otherwise | Pass |
+| Rule | Duplicates | duplicate row and duplicate id | Pass |
+| Rule | Email | AT repair and invalid pattern | Pass |
+| Rule | Date | format, ambiguous slash date, invalid date | Pass |
+| Rule | Phone | format normalized, wrong digit count rejected | Pass |
+| Rule | Salary | format, negative, invalid | Pass |
+| Rule | Age | integer and 18 to 100 bounds | Pass |
+| Rule | Performance | integer and 1 to 10 bounds | Pass |
+| Rule | Department | canonical map, ambiguous code, unknown value | Pass |
+| Rule | Text | whitespace, state case, invalid state | Pass |
+| Rule | Auto-fix | seven safe fixes leave a clean row | Pass |
+| Rule | Generic CSV | absent employee columns are skipped | Pass |
+| Baseline | Raw diagnostic | 825 issues before fixes, 452 after | Pass |
+
+### Raw-file diagnostic
+
+The raw CSV produced 825 issues before auto-fix:
+
+| Code | Count |
+|------|-------|
+| `missing_value` | 381 |
+| `department_format` | 95 |
+| `phone_format` | 91 |
+| `date_format` | 67 |
+| `whitespace` | 43 |
+| `age_out_of_range` | 41 |
+| `email_at_sign` | 40 |
+| `salary_format` | 37 |
+| `ambiguous_date` | 16 |
+| `duplicate_row` | 14 |
+
+Auto-fix applied 373 safe fixes. The remaining 452 issues are:
+
+| Code | Count |
+|------|-------|
+| `missing_value` | 381 |
+| `age_out_of_range` | 41 |
+| `ambiguous_date` | 16 |
+| `duplicate_row` | 14 |
+
+Those remaining codes are correctly not auto-fixed: blanks are not imputed,
+out-of-range ages need a human decision, ambiguous dates cannot be guessed,
+and duplicates need a per-row choice.
+
+### Failed tests and fixes
+
+No failures in this run.
+
+### Live-run snippet
+
+```text
+$ nix-shell --run 'python3 -m pytest -v'
+platform linux -- Python 3.13.17, pytest-9.0.3
+collected 45 items
+...
+============================== 45 passed in 0.04s ===============================
+
+$ nix-shell --run 'python3 - <<"PY" ... PY'
+rows 1050 columns 12
+issues 825
+...
+auto_fixes 373
+issues_after_fix 452
+
+$ nix-shell --run 'python3 -m pytest -q && python3 -m py_compile ...'
+44 passed in 0.06s
+compile-ok
+
+$ nix-shell --run 'python3 -m py_compile gui_app.py && python3 -m pytest -q'
+44 passed in 0.03s
+
+$ nix-shell --run 'python3 -m pytest -q'   # after the generic CSV test
+45 passed in 0.04s
+
+$ nix-shell --run 'python3 -m pytest -q'   # final check
+45 passed in 0.03s
+```
+
+## Thoughts (Jar) - v0.2
+
+[AI INPUT] Candidate draft, replace with Jar's own words: the detection
+engine now covers the whole psd rule set, and the auto-fix count shows how
+much of the raw file is safe to fix mechanically. The remaining work is the
+human decisions: blanks, impossible ages, ambiguous dates, and duplicates.
+
+<!--
+MODEL INSTRUCTION
+Replace the candidate draft with Jar's edited thoughts. Never present the
+draft as final.
+-->
+
+---
+
+## v0.1 run - 2026-11-03 (archived, 22/22 passed)
+
+This was the runnable scaffold: authority docs, psd, build plan, Tkinter
+shell, CSV loader with schema reporting, basic issue model, cell editing,
+row deletion, search, issue filtering, cleaned-copy save, failed-row export,
+and 22 pytest checks.
 
 | Cat | Area | Representative tests | Result |
 |-----|------|----------------------|--------|
@@ -60,9 +169,6 @@ tk 8.6 modules ok
 
 $ nix-shell --run 'python3 - <<"PY" ... PY'
 rows 1050 columns 12
-blank_rows_skipped 0
-missing_columns []
-unexpected_columns []
 issues 395
 {'duplicate_row': 14, 'missing_value': 381}
 uncleanable_rows 170
@@ -74,9 +180,3 @@ uncleanable_rows 170
 mirrors the week 9 process, keeps the original file read-only, and gives a
 local model one stage at a time. The open question is how far the app should
 auto-fix before the user decides, especially for dates and departments.
-
-<!--
-MODEL INSTRUCTION
-Replace the candidate draft with Jar's edited thoughts. Never present the
-draft as final.
--->

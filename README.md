@@ -4,15 +4,16 @@ CIT 244 Python II, week 10. A Tkinter desktop app that loads a CSV, flags
 data problems, supports correction, search, cleaned-copy save, and failed
 record export.
 
-<!-- version: 0.1 -->
+<!-- version: 0.2 -->
 
 ## Status
 
-v0.1 scaffold. The window opens, loads a CSV, displays the table, reports
-schema notes, detects missing values and duplicate rows, supports cell
-editing, row deletion, search, issue filtering, cleaned-copy save, and
-failed-row export. The current pytest baseline is 22 passed. The full rule
-set in `docjar/park.jones.psd.md` is the build target.
+v0.2 detection engine. The window opens, loads a CSV, displays the table,
+reports schema notes, and detects the full psd rule set: missing values,
+duplicates, email problems, date problems, phone formats, salary formats,
+age and performance bounds, department variants, whitespace, and state
+formats. Safe auto-fix is wired and tested. The current pytest baseline is
+45 passed.
 
 ## Run
 
@@ -55,3 +56,6 @@ nix-shell --run 'python3 -m pytest -v'
   loader with schema report, basic missing and duplicate detection,
   search and issue filter, cell editing, row deletion, cleaned-copy save,
   failed-row export, and pytest scaffold.
+- v0.2: detection engine. Full psd section 3.3 rule set, safe auto-fix
+  suggestions, 23 new rule tests (45 total), and a raw-file diagnostic:
+  825 issues before fixes and 452 after 373 safe fixes.

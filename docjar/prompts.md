@@ -4,7 +4,7 @@
 short, accurate summary of what the model did. Full details live in the
 deliverable. Never write a reply that did not happen. -->
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 ##prompt:
 read this repo: /home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk9
@@ -54,5 +54,21 @@ issue model, Tkinter shell, entry point, and pytest files. Ran
 Tkinter 8.6 and module imports under `shell.nix`. A raw-file diagnostic
 reported 381 missing values, 14 duplicate rows, and 170 uncleanable rows.
 A full GUI launch was not run in the headless session.
+
+---------------------------------
+
+##prompt:
+alright ran a test, it functions. lets keep at the next stage. go!
+
+##AIOUTPUT
+Implemented buildplan stage 2 and the safe auto-fix path from stage 3. Added
+email, date, phone, salary, age, performance, department, whitespace, and
+state rules to `cleaning_rules.py`, with auto-fix suggestions only where
+the psd allows them. Added 23 rule tests, bringing the suite to 45. Ran
+`nix-shell --run 'python3 -m pytest -v'`: 45 passed. Raw-file diagnostic:
+825 issues before fixes, 373 safe fixes applied, 452 issues remaining
+(381 missing values, 41 out-of-range ages, 16 ambiguous dates, 14 duplicate
+rows). Updated results.md, README.md, AGENTS.md, buildplan.md, and the
+fixture contract to record v0.2 progress.
 
 ---------------------------------
