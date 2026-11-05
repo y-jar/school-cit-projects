@@ -9,7 +9,7 @@ DELIVER ROLE: the test evidence that the app handles each required CSV case
 and still reports the expected raw-file baseline.
 """
 
-# version: 0.1
+# version: 0.2
 
 from pathlib import Path
 
@@ -171,3 +171,10 @@ def test_raw_auto_fix_result() -> None:
         "duplicate_row": 14,
         "missing_value": 381,
     }
+
+    fixed_again, second_applied = cleaning_rules.apply_auto_fixes(
+        fixed_rows, remaining
+    )
+
+    assert second_applied == 0
+    assert fixed_again == fixed_rows

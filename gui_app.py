@@ -24,7 +24,7 @@ This module is the screenshot subject and a code review subject. Keep widget
 names and user-visible text stable enough to caption in the write-up.
 """
 
-# version: 0.2
+# version: 0.2.1
 
 from __future__ import annotations
 
@@ -74,8 +74,10 @@ class CleanDeskApp:
         self.root = root
         self.dataset: record_store.Dataset | None = None
         self.issues: list[cleaning_rules.Issue] = []
+        self.issues_by_row: dict[int, list[cleaning_rules.Issue]] = {}
         self.table: ttk.Treeview | None = None
         self.issue_lookup: dict[str, cleaning_rules.Issue] = {}
+        self.is_closing = False
 
         self.search_var = tk.StringVar()
         self.filter_var = tk.StringVar(value="All rows")
@@ -86,9 +88,104 @@ class CleanDeskApp:
         self.root.title("CleanDesk - Employee Data Cleaner")
         self.root.geometry("1240x760")
         self.root.minsize(900, 560)
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self._build_layout()
         self._set_empty_state()
+
+    def _on_close(self) -> None:
+        """Mark the app closed before Tk destroys the root."""
+
+        self.is_closing = True
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            return
+
+    def _root_alive(self) -> bool:
+        """Return False once the window has closed or Tk has torn down."""
+
+        if self.is_closing:
+            return False
+        try:
+            return bool(self.root.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def _show_info(self, title: str, message: str) -> None:
+        """Show an info dialog only while the root still exists."""
+
+        if not self._root_alive():
+            return
+        try:
+            messagebox.showinfo(title, message, parent=self.root)
+        except tk.TclError:
+            return
+
+    def _show_error(self, title: str, message: str) -> None:
+        """Show an error dialog only while the root still exists."""
+
+        if not self._root_alive():
+            return
+        try:
+            messagebox.showerror(title, message, parent=self.root)
+        except tk.TclError:
+            return
+
+    def _ask_yes_no(self, title: str, message: str) -> bool:
+        """Return False when the window closes before the user answers."""
+
+        if not self._root_alive():
+            return False
+        try:
+            return bool(messagebox.askyesno(title, message, parent=self.root))
+        except tk.TclError:
+            return False
+
+    def _ask_open_path(self, initial_directory: Path) -> str:
+        """Ask for a CSV path, returning an empty string on close or error."""
+
+        if not self._root_alive():
+            return ""
+        try:
+            return filedialog.askopenfilename(
+                title="Open CSV",
+                initialdir=str(initial_directory),
+                filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
+            )
+        except tk.TclError:
+            return ""
+
+    def _ask_save_path(self, title: str, default_path: Path) -> str:
+        """Ask for an output path, returning an empty string on close or error."""
+
+        if not self._root_alive():
+            return ""
+        try:
+            return filedialog.asksaveasfilename(
+                title=title,
+                initialdir=str(default_path.parent),
+                initialfile=default_path.name,
+                defaultextension=".csv",
+                filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
+            )
+        except tk.TclError:
+            return ""
+
+    def _ask_string(self, title: str, prompt: str, initial_value: str) -> str | None:
+        """Ask for one cell value, returning None on close or error."""
+
+        if not self._root_alive():
+            return None
+        try:
+            return simpledialog.askstring(
+                title,
+                prompt,
+                initialvalue=initial_value,
+                parent=self.root,
+            )
+        except tk.TclError:
+            return None
 
     def _build_layout(self) -> None:
         """Create the persistent widgets. The table is rebuilt per file."""
@@ -230,11 +327,7 @@ class CleanDeskApp:
             if self.dataset is not None and self.dataset.path is not None
             else Path("data")
         )
-        selected = filedialog.askopenfilename(
-            title="Open CSV",
-            initialdir=str(initial_directory),
-            filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
-        )
+        selected = self._ask_open_path(initial_directory)
         if selected:
             self._load_path(Path(selected))
 
@@ -244,7 +337,7 @@ class CleanDeskApp:
         try:
             dataset = record_store.load_csv(path)
         except record_store.DataLoadError as error:
-            messagebox.showerror("CleanDesk", str(error), parent=self.root)
+            self._show_error("CleanDesk", str(error))
             return
 
         self.dataset = dataset
@@ -265,6 +358,10 @@ class CleanDeskApp:
             self.dataset.unexpected_columns,
             self.dataset.source_lines,
         )
+        self.issues_by_row = {}
+        for issue in self.issues:
+            if issue.row_index is not None:
+                self.issues_by_row.setdefault(issue.row_index, []).append(issue)
 
     def _refresh(self) -> None:
         """Rebuild the table, issue list, summary, schema line, and status."""
@@ -296,9 +393,7 @@ class CleanDeskApp:
                 if search_text not in haystack:
                     continue
 
-            row_issues = [
-                issue for issue in self.issues if issue.row_index == row_index
-            ]
+            row_issues = self.issues_by_row.get(row_index, [])
 
             if filter_name == "All flagged rows" and not row_issues:
                 continue
@@ -324,9 +419,7 @@ class CleanDeskApp:
         for row_index in self._matching_row_indices():
             row = self.dataset.rows[row_index]
             values = [row.get(column, "") for column in self.dataset.columns]
-            row_issues = [
-                issue for issue in self.issues if issue.row_index == row_index
-            ]
+            row_issues = self.issues_by_row.get(row_index, [])
             tags: tuple[str, ...] = ()
             if any(
                 issue.severity == cleaning_rules.SEVERITY_ERROR
@@ -401,17 +494,18 @@ class CleanDeskApp:
     def _on_issue_double_click(self, event: tk.Event) -> None:
         """Jump from an issue to its row."""
 
-        selected = self.issue_table.selection()
-        if not selected:
-            return
+        item_id = self.issue_table.identify_row(event.y)
+        if not item_id:
+            selected = self.issue_table.selection()
+            if not selected:
+                return
+            item_id = selected[0]
 
-        issue = self.issue_lookup.get(selected[0])
+        issue = self.issue_lookup.get(item_id)
         if issue is None:
             return
         if issue.row_index is None:
-            messagebox.showinfo(
-                "Schema note", issue.message, parent=self.root
-            )
+            self._show_info("Schema note", issue.message)
             return
 
         self.search_var.set("")
@@ -444,20 +538,18 @@ class CleanDeskApp:
         column = self.dataset.columns[column_position]
         row_index = int(row_id)
         current_value = self.dataset.rows[row_index].get(column, "")
-        new_value = simpledialog.askstring(
+        new_value = self._ask_string(
             "Edit cell",
             f"Edit {column} (source line "
             f"{self.dataset.source_lines[row_index]}):",
-            initialvalue=current_value,
-            parent=self.root,
+            current_value,
         )
         if new_value is None:
             return
         if new_value.strip() == "" and current_value.strip() != "":
-            if not messagebox.askyesno(
+            if not self._ask_yes_no(
                 "Clear cell",
                 f"Set {column} to blank?",
-                parent=self.root,
             ):
                 return
 
@@ -469,23 +561,20 @@ class CleanDeskApp:
         """Remove the selected working row after confirmation."""
 
         if self.dataset is None or self.table is None:
-            messagebox.showinfo("CleanDesk", "Open a CSV first.", parent=self.root)
+            self._show_info("CleanDesk", "Open a CSV first.")
             return
 
         selected = self.table.selection()
         if not selected:
-            messagebox.showinfo(
-                "CleanDesk", "Select a row to delete.", parent=self.root
-            )
+            self._show_info("CleanDesk", "Select a row to delete.")
             return
 
         row_index = int(selected[0])
         source_line = self.dataset.source_lines[row_index]
-        if not messagebox.askyesno(
+        if not self._ask_yes_no(
             "Delete row",
             f"Remove the row from source line {source_line} "
             "from the working set?",
-            parent=self.root,
         ):
             return
 
@@ -498,32 +587,26 @@ class CleanDeskApp:
         """Apply only the safe, suggested fixes."""
 
         if self.dataset is None:
-            messagebox.showinfo("CleanDesk", "Open a CSV first.", parent=self.root)
+            self._show_info("CleanDesk", "Open a CSV first.")
             return
 
         fixed_rows, applied = cleaning_rules.apply_auto_fixes(
             self.dataset.rows, self.issues
         )
         if applied == 0:
-            messagebox.showinfo(
-                "Auto-fix",
-                "No auto-fixable issues remain in the current data.",
-                parent=self.root,
-            )
+            self.status_var.set("No auto-fixable issues remain in the current data.")
             return
 
         self.dataset.rows = fixed_rows
         self._redetect()
         self._refresh()
-        messagebox.showinfo(
-            "Auto-fix", f"Applied {applied} safe fixes.", parent=self.root
-        )
+        self.status_var.set(f"Applied {applied} safe fixes.")
 
     def _on_save_cleaned(self) -> None:
         """Write the working rows to a new cleaned CSV."""
 
         if self.dataset is None:
-            messagebox.showinfo("CleanDesk", "Open a CSV first.", parent=self.root)
+            self._show_info("CleanDesk", "Open a CSV first.")
             return
 
         default_path = (
@@ -531,13 +614,7 @@ class CleanDeskApp:
             if self.dataset.path is not None
             else Path("employee_data_cleaned.csv")
         )
-        selected = filedialog.asksaveasfilename(
-            title="Save cleaned copy",
-            initialdir=str(default_path.parent),
-            initialfile=default_path.name,
-            defaultextension=".csv",
-            filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
-        )
+        selected = self._ask_save_path("Save cleaned copy", default_path)
         if not selected:
             return
 
@@ -546,37 +623,28 @@ class CleanDeskApp:
                 self.dataset, Path(selected)
             )
         except (OSError, ValueError) as error:
-            messagebox.showerror("CleanDesk", str(error), parent=self.root)
+            self._show_error("CleanDesk", str(error))
             return
 
-        messagebox.showinfo(
-            "Saved", f"Cleaned copy written to:\n{written}", parent=self.root
-        )
+        self._show_info("Saved", f"Cleaned copy written to:\n{written}")
 
     def _on_export_failed(self) -> None:
         """Write the rows that still have error issues."""
 
         if self.dataset is None:
-            messagebox.showinfo("CleanDesk", "Open a CSV first.", parent=self.root)
+            self._show_info("CleanDesk", "Open a CSV first.")
             return
 
         failed_rows = cleaning_rules.uncleanable_row_indices(self.issues)
         if not failed_rows:
-            messagebox.showinfo(
+            self._show_info(
                 "Failed rows",
                 "No rows currently have unresolved error issues.",
-                parent=self.root,
             )
             return
 
         default_path = record_store.suggest_failed_path(self.dataset.path)
-        selected = filedialog.asksaveasfilename(
-            title="Export failed records",
-            initialdir=str(default_path.parent),
-            initialfile=default_path.name,
-            defaultextension=".csv",
-            filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
-        )
+        selected = self._ask_save_path("Export failed records", default_path)
         if not selected:
             return
 
@@ -585,13 +653,12 @@ class CleanDeskApp:
                 self.dataset, failed_rows, Path(selected)
             )
         except OSError as error:
-            messagebox.showerror("CleanDesk", str(error), parent=self.root)
+            self._show_error("CleanDesk", str(error))
             return
 
-        messagebox.showinfo(
+        self._show_info(
             "Exported",
             f"{len(failed_rows)} failed rows written to:\n{written}",
-            parent=self.root,
         )
 
 

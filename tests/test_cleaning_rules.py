@@ -9,7 +9,7 @@ DELIVER ROLE: test evidence for the detection engine, the auto-fix path,
 and the fixture counts.
 """
 
-# version: 0.2
+# version: 0.3
 
 from datetime import datetime
 from decimal import Decimal
@@ -355,3 +355,19 @@ def test_auto_fix_then_detect_is_clean() -> None:
 
     assert applied == 7
     assert detect_issues(fixed_rows, columns) == []
+
+
+def test_auto_fix_is_idempotent() -> None:
+    row = make_row(email="adaATexample.com", phone="5551234567")
+    columns = list(row.keys())
+    issues = detect_issues([row], columns)
+
+    fixed_rows, first_applied = apply_auto_fixes([row], issues)
+    remaining_issues = detect_issues(fixed_rows, columns)
+    fixed_again, second_applied = apply_auto_fixes(
+        fixed_rows, remaining_issues
+    )
+
+    assert first_applied == 2
+    assert second_applied == 0
+    assert fixed_again == fixed_rows

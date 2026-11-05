@@ -4,16 +4,17 @@ CIT 244 Python II, week 10. A Tkinter desktop app that loads a CSV, flags
 data problems, supports correction, search, cleaned-copy save, and failed
 record export.
 
-<!-- version: 0.3 -->
+<!-- version: 0.3.1 -->
 
 ## Status
 
-v0.3 fixture suite. The window opens, loads a CSV, displays the table,
+v0.3.1 GUI stability fix. The window opens, loads a CSV, displays the table,
 reports schema notes, and detects the full psd rule set: missing values,
 duplicates, email problems, date problems, phone formats, salary formats,
 age and performance bounds, department variants, whitespace, and state
-formats. Safe auto-fix is wired and tested. The ten required fixture CSVs
-now pin exact counts. The current pytest baseline is 57 passed.
+formats. Safe auto-fix is wired and tested. Dialog calls now guard against a
+closed root, and auto-fix feedback uses the status bar. The ten required
+fixture CSVs pin exact counts. The current pytest baseline is 58 passed.
 
 ## Run
 
@@ -63,3 +64,6 @@ nix-shell --run 'python3 -m pytest -v'
 - v0.3: fixture suite. Ten fixture CSVs under `tests/fixtures/`, 12 new
   exact-count tests (57 total), including the empty file, schema mismatch,
   all-problems file, raw baseline counts, and the auto-fix result.
+- v0.3.1: GUI stability fix. Close handler, root-alive guards, centralized
+  dialog wrappers, status-bar auto-fix feedback, cached per-row issues, and
+  an idempotence test (58 total).

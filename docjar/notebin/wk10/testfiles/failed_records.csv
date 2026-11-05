@@ -1,0 +1,224 @@
+employee_id,first_name,last_name,email,phone,department,hire_date,salary,age,city,state,performance_score
+1809,,Adams,jeffrey.adams@company.com,(496) 410-4967,Customer Support,2015-03-29,91383.10,24,Houston,TX,
+3132,,,kenneth.thompson@company.com,(343) 180-7392,Legal,2018-12-09,109565.38,45,Los Angeles,CA,4
+2728,Scott,Wright,scott.wright@company.com,(679) 496-3830,Finance,2015-04-11,118575.10,10,Fort Worth,TX,5
+2761,William,Scott,william.scott@company.com,(073) 446-7462,Operations,2021-01-10,64475.96,120,Dallas,TX,4
+2005,Edward,,edward.hernandez@company.com,(127) 102-6767,IT,2022-01-19,88243.74,39,Seattle,WA,2
+2807,Dorothy,Allen,DOROTHY.ALLEN@COMPANY.COM,(353) 160-7917,Operations,,65941.25,110,San Jose,CA,1
+2641,Karen,Lewis,,(450) 786-0435,Customer Support,2021-06-20,128214.19,22,Philadelphia,PA,5
+1074,Maria,,maria.young@company.com,(316) 117-2400,IT,2021-12-04,45321.02,62,Los Angeles,CA,3
+2528,,Wright,edward.wright@company.com,(500) 173-2590,Research,2015-02-10,74269.16,,New York,NY,5
+1720,Anthony,,anthony.johnson@company.com,(552) 472-8633,Operations,2020-04-25,140464.89,29,Seattle,WA,1
+1342,Samantha,,samantha.young@company.com,(309) 883-9205,Customer Support,2017-04-06,129010.74,55,New York,NY,3
+1329,,,nancy.hernandez@company.com,(651) 777-3926,HR,2023-01-17,125414.19,,Nashville,TN,2
+1026,Shirley,Smith,shirley.smith@company.com,(118) 244-9353,IT,2022-06-10,49083.76,16,San Jose,CA,3
+2912,Ashley,,ashley.hernandez@company.com,,Legal,2021-04-16,61373.41,63,Nashville,TN,
+2166,John,,john.roberts@company.com,(245) 279-0504,HR,2019-02-17,63834.44,54,Houston,TX,5
+2743,Karen,Thomas,,(179) 890-2237,Marketing,2023-02-17,53452.05,63,Charlotte,NC,4
+1985,Ashley,,ashley.flores@company.com,,Sales,2022-08-18,99047.75,62,Columbus,OH,3
+2073,Raymond,Torres,,(463) 339-9948,Sales,2016-04-01,74123.83,61,New York,NY,3
+1226,,Green,,,Engineering,2020-02-08,92653.66,25,Indianapolis,IN,
+2012,,Perez,jack.perez@company.com,,Research,2016-10-01,389.74,51,Chicago,IL,3
+2732,Thomas,Jackson,,(512) 244-4189,Sales,2015-10-20,82375.38,44,Jacksonville,FL,3
+3047,Jack,Mitchell,jack.mitchell@company.com,(469) 714-7973,Finance,2015-01-08,70162.38,13,Charlotte,NC,1
+2801,Joseph,,joseph.lopez@company.com,(967) 068-3353,Legal,2023-01-22,69258.09,51,Fort Worth,TX,1
+2955,Michael,Sanchez,michael.sanchez@company.com,(716) 753-2163,IT,2022-10-28,43067.64,119,Philadelphia,PA,1
+2658,Stephen,Lopez,,(728) 895-9274,Finance,2020-11-26,72908.64,23,San Jose,CA,1
+1466,,White,helen.white@company.com,(403) 127-7220,IT,2017-06-17,87671.11,62,San Francisco,CA,10
+2986,Pamela,,pamela.harris2@company.com,(048) 527-7586,Research,2015-12-11,141451.67,61,Austin,TX,2
+2039,John,Martin,,(107) 201-1379,Sales,2018-05-22,53176.67,51,Houston,TX,2
+2565,Jason,Smith,jason.smith@company.com,(600) 320-3197,HR,08/05/2016,403.09,,Indianapolis,IN,5
+2009,Michael,,michael.adams@company.com,(047) 158-0290,HR,2017-12-13,86035.62,,San Jose,CA,3
+1164,Jerry,Adams,,,Legal,2019-04-16,85993.47,46,Jacksonville,FL,4
+2698,Eric,,eric.sanchez2@company.com,(636) 050-2816,Sales,2015-08-01,80090.67,24,Austin,TX,7
+1442,Larry,Walker,larry.walker2@company.com,(847) 818-9137,Operations,2021-07-04,89524.02,27,Houston,TX,2
+3006,Stephen,Harris,stephen.harris@company.com,(759) 238-3193,Operations,2020-10-26,127826.84,10,Jacksonville,FL,8
+1163,Elizabeth,,elizabeth.allen@company.com,(908) 740-6403,Customer Support,2020-02-01,52118.04,48,Los Angeles,CA,
+1961,Jeffrey,,jeffrey.williams@company.com,(733) 337-3204,HR,2016-09-26,109424.78,39,Seattle,WA,1
+2667,,Mitchell,emma.mitchell@company.com,(688) 777-9256,Research,2017-10-12,61040.98,57,Seattle,WA,4
+1268,Elizabeth,Jackson,,(333) 468-0072,Sales,2015-07-23,55431.09,58,Fort Worth,TX,2
+3048,Cynthia,Johnson,,(590) 017-0679,HR,2019-05-10,48782.71,26,Nashville,TN,4
+3010,,Scott,jessica.scott@company.com,(945) 206-4191,Marketing,2021-08-17,48516.02,48,Nashville,TN,5
+2500,Janet,Anderson,janet.anderson@company.com,(567) 344-6717,Customer Support,2015-07-24,48863.41,14,San Francisco,CA,1
+2351,Alexander,Gonzalez,,(503) 100-6493,Marketing,2021-09-02,96929.67,,Charlotte,NC,5
+3111,Thomas,JACKSON,thomas.jackson2@company.com,(549) 203-6930,Marketing,2019-04-14,112313.94,11,Fort Worth,TX,2
+2034,,Carter,betty.carter@company.com,(570) 394-3804,Research,2022-09-26,110140.08,59,San Jose,CA,3
+1152,Katherine,,katherine.taylor@company.com,(421) 993-3083,Customer Support,04/07/2017,126590.83,39,San Antonio,TX,5
+2274,,Nguyen,christine.nguyen@company.com,(701) 426-2037,Research,2021-07-15,98825.49,29,San Jose,CA,5
+1490,,,brenda.robinson@company.com,(870) 494-7873,Research,2017-03-27,57902.69,46,Phoenix,AZ,3
+2069,Carol,Lopez,,(785) 249-1416,Customer Support,2017-10-03,79904.44,39,Jacksonville,FL,5
+1460,,Torres,jessica.torres@company.com,(158) 517-4328,Finance,2018-09-27,110956.42,47,Jacksonville,FL,1
+2032,Mark,,mark.carter@company.com,(608) 470-6810,HR,2016-07-17,91562.47,103,Phoenix,AZ,4
+2961,Rachel,Miller,,(166) 811-3397,Customer Support,2022-02-18,121074.78,34,Indianapolis,IN,3
+2803,Janet,Nguyen,janet.nguyen@company.com,(376) 734-8140,Sales,2017-03-08,62227.09,107,Chicago,IL,3
+1707,Samuel,Thomas,,(551) 842-6945,HR,2016-04-20,38149.80,44,Seattle,WA,5
+2925,,Rivera,eric.rivera@company.com,(310) 297-7115,HR,2017-10-15,84639.02,61,San Jose,CA,3
+2555,Angela,Sanchez,angela.sanchez@company.com,(241) 976-8784,Legal,2018-12-09,137711.41,13,Fort Worth,TX,2
+1584,Justin,Young,,(228) 277-2881,Legal,2022-09-23,137620.81,53,Charlotte,NC,4
+1974,,,samantha.flores@company.com,(295) 927-2827,Customer Support,2021-01-01,61366.00,44,Philadelphia,PA,1
+2285,Nicholas,TORRES,,(906) 246-7287,HR,2020-12-29,134.53,54,Dallas,TX,2
+2958,Heather,,heather.perez@company.com,(581) 476-2123,Engineering,2018-01-20,45462.16,60,Charlotte,NC,2
+2381,Timothy,Taylor,timothy.taylor@company.com,(472) 505-8333,HR,2021-04-11,74255.40,103,San Antonio,TX,2
+2878,,,michael.carter@company.com,(150) 101-6260,Engineering,2020-07-11,122379.22,59,Austin,TX,1
+2656,,Garcia,,(709) 264-0703,Operations,2017-03-29,138524.62,24,New York,NY,1
+2294,Michelle,,michelle.perez@company.com,(192) 920-7536,Research,2018-07-08,123982.98,25,Dallas,TX,1
+1249,Elizabeth,Perez,elizabeth.perez@company.com,(962) 015-3368,Research,2020-05-31,113382.00,17,Nashville,TN,2
+1166,Karen,,karen.moore@company.com,(033) 119-0790,HR,2015-05-12,124614.17,48,Houston,TX,5
+1127,Samantha,,samantha.sanchez@company.com,(297) 021-3556,Operations,2023-12-26,118239.08,32,San Francisco,CA,1
+1847,Edward,,edward.scott@company.com,(360) 765-8173,Finance,2018-03-10,135120.24,56,Indianapolis,IN,5
+1977,Lisa,Miller,lisa.miller@company.com,(786) 718-1535,Customer Support,2021-10-07,54612.03,17,San Antonio,TX,3
+3089,Jonathan,Walker,jonathan.walker@company.com,(042) 554-2805,Operations,03/12/2016,50459.93,59,San Diego,CA,5
+1334,Debra,Clark,debra.clark@company.com,(088) 117-2980,Marketing,2016-01-30,56984.17,16,Nashville,TN,5
+2376,George,,george.white2@company.com,(076) 634-9339,Sales,2021-07-08,68702.55,38,San Jose,CA,3
+1625,Emily,,emily.lewis@company.com,(956) 776-6575,IT,2017-07-31,915.74,51,Jacksonville,FL,5
+2942,Heather,,heather.miller@company.com,(483) 196-8636,Finance,2022-01-08,109790.83,45,Philadelphia,PA,2
+3016,,Mitchell,elizabeth.mitchell@company.com,(722) 870-3220,Sales,2018-11-15,98851.23,30,New York,NY,3
+2084,John,Allen,john.allen2@company.com,(223) 959-4737,IT,2019-06-02,52439.55,16,Los Angeles,CA,4
+1438,Donald,Ramirez,donald.ramirez@company.com,(668) 327-2386,Research,01/04/2022,72039.62,46,Fort Worth,TX,4
+2747,Nicole,,nicole.brown@company.com,,IT,2018-05-24,77546.55,95,Denver,CO,4
+1910,Stephanie,Green,stephanie.green@company.com,(810) 798-3342,Engineering,2020-09-09,45190.16,14,Austin,TX,5
+1384,Patrick,Williams,,(433) 504-8889,Finance,2015-03-08,93384.20,41,Nashville,TN,1
+1058,Laura,,laura.lewis@company.com,(913) 341-2328,Finance,2019-10-23,70675.69,61,Denver,CO,1
+2880,Anthony,Garcia,,,Customer Support,2022-05-16,81620.49,45,Phoenix,AZ,2
+1853,Donald,Lee,,(616) 202-8123,Customer Support,2020-10-08,97364.38,27,Indianapolis,IN,1
+2019,,Harris,dennis.harris@company.com,(650) 622-9231,Legal,2016-07-25,122344.39,46,New York,NY,2
+1219,Amy,Harris,amy.harris@company.com,,IT,08/08/2020,106274.81,26,San Diego,CA,5
+2713,Benjamin,Jackson,benjamin.jackson@company.com,,Engineering,03/07/2022,88602.09,41,Los Angeles,CA,1
+2296,,,anthony.clark@company.com,(189) 455-9067,Operations,2019-08-10,142417.47,63,San Diego,CA,9
+2661,,Mitchell,mary.mitchell2@company.com,(690) 912-3753,Finance,2018-05-06,55366.77,45,Phoenix,AZ,2
+1596,,Rodriguez,katherine.rodriguez@company.com,(325) 823-8687,Finance,2019-07-25,85720.10,62,Denver,CO,5
+2636,Pamela,Taylor,pamela.taylor@company.com,(485) 362-6890,Customer Support,2023-07-14,144725.36,10,Denver,CO,3
+2155,,Nelson,heather.nelson@company.com,(113) 717-8509,Sales,2015-12-09,72507.14,62,New York,NY,5
+2629,Maria,Gonzalez,,(119) 360-0608,IT,2016-12-28,52388.16,41,Nashville,TN,9
+1049,Ronald,Rivera,,(149) 190-5865,HR,2021-08-22,111895.74,62,Chicago,IL,2
+3017,,Flores,charles.flores@company.com,(802) 860-6048,Operations,2018-04-24,73810.45,24,Chicago,IL,3
+2349,Nancy,Lewis,nancy.lewis@company.com,(260) 151-5325,Operations,01/03/2019,131295.75,25,Denver,CO,1
+2465,James,Thompson,,(310) 505-2438,HR,2021-01-17,74022.68,56,Philadelphia,PA,4
+1646,Lisa,Campbell,,(839) 386-6133,Marketing,2019-08-30,,42,Los Angeles,CA,3
+2341,Brenda,Rivera,brenda.rivera@company.com,(876) 989-3652,Operations,2017-07-18,124747.91,119,San Jose,CA,5
+3140,Carol,,carol.jones@company.com,(239) 278-8447,Legal,2019-11-02,42648.56,56,Fort Worth,TX,1
+2812,,Clark,michael.clark@company.com,(845) 525-2741,Research,2022-06-04,57853.43,26,Columbus,OH,4
+2544,Gregory,,,(085) 481-8674,Research,2023-04-20,114650.61,24,Charlotte,NC,4
+3074,Steven,,steven.wright@company.com,(684) 187-6776,HR,2021-08-16,72321.34,37,Seattle,WA,4
+2750,,Johnson,nicole.johnson@company.com,(298) 861-8207,Operations,2021-02-19,131998.86,56,Chicago,IL,1
+1850,Lisa,,lisa.wilson2@company.com,(789) 307-4645,Customer Support,2017-10-20,46976.10,47,Denver,CO,5
+1773,,Rivera,kenneth.rivera@company.com,(148) 026-3257,Operations,2023-09-08,109041.26,104,San Francisco,CA,4
+1591,Donna,,donna.scott@company.com,(909) 837-8018,Engineering,2015-12-15,58589.66,61,Seattle,WA,5
+2699,,Rodriguez,george.rodriguez@company.com,,Sales,2017-12-10,74269.41,34,Nashville,TN,4
+1347,Joshua,Thompson,joshua.thompson@company.com,(733) 343-3339,HR,01/07/2018,57557.94,65,Denver,CO,2
+2300,Jason,Rodriguez,,(265) 401-6599,HR,2017-11-23,123485.51,46,Jacksonville,FL,2
+2780,Stephen,,stephen.adams@company.com,(315) 423-0600,Sales,2019-10-19,125950.59,64,Phoenix,AZ,
+1765,Samantha,Lewis,samantha.lewis2@company.com,(457) 314-4158,Engineering,2020-12-01,63736.01,111,San Francisco,CA,4
+1752,,,raymond.torres@company.com,(998) 028-4139,Research,2016-04-25,142423.00,44,Los Angeles,CA,4
+1512,,Brown,michelle.brown@company.com,(905) 616-5565,Sales,2015-07-04,371.95,45,Denver,CO,3
+1236,Justin,Nguyen,,(215) 107-0296,Finance,2015-03-31,144696.27,34,Chicago,IL,4
+2871,,Nguyen,sharon.nguyen2@company.com,(025) 285-4613,IT,2017-11-10,,62,San Diego,CA,3
+1140,,Jackson,michael.jackson@company.com,(953) 278-7747,Legal,2019-09-09,64564.92,32,Nashville,TN,3
+3156,Paul,Jackson,paul.jackson@company.com,(743) 338-4965,Finance,2018-12-31,73758.07,,Chicago,IL,4
+2662,Dennis,Jackson,,(553) 648-1875,HR,2018-07-27,52226.46,41,Fort Worth,TX,1
+1884,Carol,Rivera,carol.rivera@company.com,(607) 401-7750,Research,2017-03-20,93093.90,61,Dallas,TX,4
+1118,,THOMAS,melissa.thomas@company.com,(522) 047-2779,Legal,2019-03-16,62025.65,42,Chicago,IL,1
+1949,Ronald,Hernandez,,(342) 619-2372,Legal,2021-08-19,58690.73,44,Fort Worth,TX,1
+2056,,Harris,jerry.harris@company.com,(737) 112-2299,Sales,2017-01-18,61906.22,65,San Jose,CA,5
+1003,,Johnson,joseph.johnson@company.com,(196) 001-3389,Finance,2017-07-03,52930.56,28,San Diego,CA,5
+2933,,Nelson,stephen.nelson2@company.com,(334) 601-8422,Marketing,2016-12-07,45668.79,42,Charlotte,NC,1
+2126,James,,james.lee@company.com,(819) 277-8851,Customer Support,2016-07-03,128203.40,60,Chicago,IL,8
+2116,John,,john.allen3@company.com,(884) 136-8528,Finance,,43477.94,59,Nashville,TN,2
+2527,Michael,Williams,,(307) 028-6720,HR,2019-04-17,94264.93,28,San Jose,CA,4
+1890,,Walker,pamela.walker2@company.com,(809) 624-4063,HR,2018-01-30,117915.07,33,Columbus,OH,
+2479,Sharon,Green,sharon.green@company.com,(907) 472-9669,Sales,04/12/2023,69871.18,,Charlotte,NC,5
+2414,Betty,,betty.williams@company.com,(771) 195-2963,Research,2018-01-20,,61,Fort Worth,TX,2
+1677,,Jones,gary.jones@company.com,(312) 920-8751,IT,,114371.16,63,Denver,CO,1
+1278,Shirley,,shirley.martin@company.com,(697) 252-1752,Legal,2016-09-09,52698.08,34,Los Angeles,CA,3
+2291,Richard,Ramirez,richard.ramirez@company.com,,Operations,03/02/2017,112580.56,39,Los Angeles,CA,1
+2200,,Thomas,MICHAEL.THOMAS@COMPANY.COM,(781) 277-8221,Customer Support,2022-08-25,64763.48,28,San Antonio,TX,4
+1493,Samuel,,samuel.thomas@company.com,(597) 964-7158,Sales,2023-07-30,67662.22,26,Houston,TX,8
+2506,Eric,Sanchez,eric.sanchez@company.com,(388) 568-1193,IT,12/06/2015,57498.10,35,Houston,TX,1
+2354,Brandon,Hall,brandon.hall@company.com,,Finance,2015-10-22,96075.43,,Chicago,IL,5
+1088,Joseph,Nelson,joseph.nelson@company.com,(502) 402-6811,Sales,03/02/2015,76331.92,37,Phoenix,AZ,5
+2073,Raymond,Torres,,(463) 339-9948,Sales,2016-04-01,74123.83,61,New York,NY,3
+2324,Kathleen,,kathleen.moore@company.com,(695) 100-3076,Legal,2022-03-12,52793.04,42,Seattle,WA,3
+1187,Heather,Lee,HEATHER.LEE@COMPANY.COM,(586) 629-6194,Sales,2023-10-15,144206.69,53,Dallas,TX,2
+2404,Joshua,Anderson,joshua.anderson@company.com,(201) 362-6084,IT,2023-08-29,51056.64,14,San Jose,CA,3
+1636,Ryan,,ryan.thompson@company.com,(329) 676-2916,Finance,2021-11-15,126106.97,33,Fort Worth,TX,4
+1408,Eric,,eric.wright@company.com,(347) 644-7264,Legal,2021-04-03,79451.57,62,Los Angeles,CA,1
+3062,Kathleen,Roberts,kathleen.roberts2@company.com,(067) 618-3762,Legal,2020-04-03,135149.33,16,San Jose,CA,5
+1412,Kevin,,kevin.torres@company.com,(447) 421-2309,Marketing,2016-08-15,57138.74,25,Philadelphia,PA,4
+3101,Thomas,,thomas.johnson2@company.com,(182) 852-3329,Research,2018-12-06,45876.69,30,Phoenix,AZ,1
+2482,,Jackson,dorothy.jackson@company.com,(605) 210-2627,Operations,2023-11-20,,64,New York,NY,5
+2163,Emily,Green,,(026) 355-8243,Legal,2018-12-23,139237.16,45,Philadelphia,PA,3
+1010,Amy,,AMY.SANCHEZ@COMPANY.COM,(496) 965-3287,Customer Support,2017-12-20,52940.44,57,Phoenix,AZ,5
+2605,Daniel,Hernandez,daniel.hernandez2@company.com,(351) 025-5501,Operations,10/09/2017,60073.03,22,San Antonio,TX,2
+1785,,Brown,carolyn.brown@company.com,(324) 407-9311,HR,2016-08-13,98139.27,53,San Francisco,CA,6
+1005,Kimberly,Martinez,kimberly.martinez@company.com,(594) 078-1618,HR,2016-02-23,47923.81,13,Austin,TX,3
+3109,Dennis,Rivera,dennis.rivera@company.com,(299) 034-8042,Finance,2020-10-24,,14,San Diego,CA,1
+2823,,Hernandez,,(415) 780-9783,IT,2016-06-21,136818.33,22,Denver,CO,4
+3081,Karen,,karen.hernandez@company.com,(039) 098-4685,Legal,2017-05-10,69676.63,43,Denver,CO,3
+2114,Cynthia,Hill,cynthia.hill@company.com,(440) 394-6408,Research,2018-07-14,,11,San Diego,CA,4
+3022,,Flores,rachel.flores@company.com,(622) 901-1386,Research,2015-10-31,60042.38,64,San Diego,CA,
+2338,,King,katherine.king@company.com,(126) 168-5071,Marketing,2022-09-22,66014.48,50,Philadelphia,PA,2
+2552,Susan,,susan.scott@company.com,,Engineering,2015-10-12,637.08,62,Columbus,OH,3
+3133,,Baker,john.baker@company.com,(192) 615-4872,HR,2019-03-31,90978.81,57,Houston,TX,4
+2902,,Gonzalez,justin.gonzalez@company.com,,Research,2016-07-23,101154.75,44,Chicago,IL,4
+1673,Jessica,Allen,jessica.allen@company.com,(301) 367-4926,Operations,2019-11-12,141760.79,62,Denver,CO,4
+1800,,Jones,andrew.jones@company.com,(469) 081-9740,IT,2017-09-15,129291.89,61,Denver,CO,5
+1441,Sharon,Rodriguez,,(692) 786-8765,Engineering,2022-03-15,124235.75,51,Phoenix,AZ,5
+1293,Mark,Nelson,mark.nelson@company.com,(637) 562-8900,Operations,2020-11-12,111641.86,111,San Francisco,CA,1
+1618,Daniel,Gonzalez,daniel.gonzalez@company.com,(615) 347-3552,Sales,2017-12-08,135439.44,12,Philadelphia,PA,2
+1611,,Garcia,jessica.garcia@company.com,(070) 496-1108,Sales,2019-03-26,71520.90,26,Los Angeles,CA,2
+1178,Ryan,Hernandez,ryan.hernandez@company.com,(808) 010-0623,Operations,2016-07-27,115073.55,53,Philadelphia,PA,2
+2428,Alexander,Hill,alexander.hill@company.com,(086) 199-3145,Legal,2018-09-16,100311.48,114,San Antonio,TX,4
+2359,,Carter,kevin.carter@company.com,(921) 299-6426,Research,2023-11-10,143076.31,50,Seattle,WA,3
+1296,,Harris,samuel.harris@company.com,(177) 517-0166,Legal,2015-11-19,87123.12,58,San Diego,CA,4
+2112,Kathleen,Roberts,kathleen.roberts@company.com,(486) 899-9360,IT,2017-05-14,53815.23,15,San Antonio,TX,5
+2393,Maria,,maria.sanchez@company.com,(136) 955-2862,IT,2020-07-17,144299.64,24,Chicago,IL,2
+2702,Lisa,,,(566) 036-1624,Operations,2016-05-20,90785.61,53,Phoenix,AZ,1
+1737,Elizabeth,Ramirez,elizabeth.ramirez@company.com,(782) 659-6089,Operations,2016-11-04,59250.77,48,San Jose,CA,4
+3126,Raymond,Davis,raymond.davis@company.com,(785) 185-6905,Legal,2021-03-22,93961.29,48,San Diego,CA,5
+2582,,Harris,janet.harris@company.com,(467) 720-5171,Sales,2018-04-25,122184.16,49,Phoenix,AZ,3
+2737,Gary,Martin,gary.martin@company.com,(940) 598-0260,IT,2021-06-05,72439.88,13,New York,NY,2
+1217,,Rodriguez,frank.rodriguez@company.com,(554) 262-2189,Customer Support,2017-07-26,78988.48,28,Chicago,IL,1
+1873,Andrew,Lopez,andrew.lopez@company.com,(432) 447-4175,Finance,05/03/2021,71762.88,36,Phoenix,AZ,2
+3068,Scott,Thomas,,(022) 169-0887,Legal,2023-10-04,131585.32,32,Phoenix,AZ,4
+2412,Sarah,Clark,sarah.clark@company.com,(764) 979-7416,IT,06/09/2019,,56,Charlotte,NC,4
+1458,,Williams,susan.williams@company.com,(720) 064-2569,Engineering,2021-05-29,115847.33,50,Chicago,IL,
+1028,,Mitchell,christopher.mitchell@company.com,(128) 059-8262,Customer Support,2022-11-30,,22,Seattle,WA,1
+1789,,Johnson,charles.johnson@company.com,(409) 705-2774,Finance,2016-05-07,98370.37,22,Charlotte,NC,5
+1526,,Adams,john.adams@company.com,(486) 451-8376,Research,2023-04-17,108857.91,25,Los Angeles,CA,2
+2707,Carolyn,Hill,,(805) 702-3771,Customer Support,2022-01-13,109749.13,51,Dallas,TX,4
+2963,Christopher,,christopher.hall@company.com,(765) 118-6156,Finance,2023-06-16,77360.56,60,San Diego,CA,7
+2696,Carol,,carol.campbell@company.com,(626) 235-9605,HR,2018-01-20,83071.03,,Denver,CO,4
+3049,Joseph,Mitchell,joseph.mitchell@company.com,(676) 353-6735,Operations,2023-10-03,63289.53,12,Denver,CO,5
+2899,,,michelle.perez2@company.com,(976) 408-3858,Research,2020-05-21,87739.29,49,Indianapolis,IN,3
+2169,Dennis,,DENNIS.FLORES2@COMPANY.COM,(786) 880-0230,IT,2023-07-04,140902.00,46,Indianapolis,IN,1
+1016,Christine,,christine.adams@company.com,,Operations,2020-10-20,86309.02,37,Charlotte,NC,2
+1050,Janet,King,,(945) 314-7379,Finance,2021-01-13,120886.64,51,Nashville,TN,4
+2449,Ryan,,ryan.lopez@company.com,(162) 654-9633,Marketing,2019-01-17,129715.59,31,New York,NY,
+2147,,YOUNG,james.young@company.com,,HR,2018-09-16,48710.01,54,Columbus,OH,5
+1782,,Nguyen,ashley.nguyen@company.com,(062) 607-8701,IT,2016-06-05,104435.20,58,Jacksonville,FL,10
+1659,Laura,TORRES,,(467) 912-1416,HR,04/03/2017,44311.08,33,Philadelphia,PA,2
+2681,Scott,,scott.campbell2@company.com,(703) 424-4474,Engineering,2017-03-23,93173.10,34,Denver,CO,2
+1054,Sandra,Davis,,(374) 989-4134,HR,2016-05-04,117488.27,33,Austin,TX,2
+2871,,Nguyen,sharon.nguyen2@company.com,(025) 285-4613,IT,2017-11-10,,62,San Diego,CA,3
+3029,Jason,Lewis,jason.lewis@company.com,(764) 534-9655,Operations,2023-05-23,107754.77,61,Houston,TX,5
+2559,,Nelson,stephanie.nelson@company.com,(973) 881-8273,Finance,2022-03-17,125564.56,29,San Jose,CA,1
+2015,Jack,Thomas,jack.thomas@company.com,,IT,2022-05-06,133289.50,117,New York,NY,3
+2401,Karen,Rivera,karen.rivera2@company.com,(629) 535-0637,Marketing,2023-03-27,140543.91,47,Philadelphia,PA,1
+2360,Steven,Robinson,steven.robinson@company.com,(115) 238-0236,Customer Support,2022-10-17,101754.64,11,New York,NY,4
+1536,Andrew,Mitchell,andrew.mitchell@company.com,(343) 626-2044,Customer Support,2016-06-17,84150.02,110,Fort Worth,TX,5
+2202,Lisa,Torres,,(736) 383-1828,IT,2023-03-28,126782.97,65,Austin,TX,5
+2158,Shirley,,shirley.martinez@company.com,(483) 550-5429,Legal,2021-04-25,51154.83,48,Fort Worth,TX,2
+1497,Thomas,Hall,thomas.hall@company.com,(611) 076-0310,Marketing,2018-06-13,51411.83,10,San Diego,CA,1
+3096,Daniel,King,daniel.king@company.com,(220) 175-4541,Customer Support,2018-10-18,111270.90,14,San Jose,CA,1
+2608,,Hall,andrew.hall@company.com,(243) 629-6208,HR,2017-03-04,118790.67,37,Nashville,TN,2
+2766,Thomas,Nguyen,thomas.nguyen@company.com,(302) 650-9962,Marketing,2019-07-18,68881.86,62,Seattle,WA,2
+3042,Raymond,Young,raymond.young@company.com,(094) 907-6341,Engineering,2019-08-09,123675.23,11,Austin,TX,2
+1378,,Miller,betty.miller@company.com,(789) 940-5391,Customer Support,2016-02-09,41404.44,63,San Antonio,TX,4
+3135,Emma,Williams,,(976) 738-8724,IT,2022-06-20,98303.62,57,Los Angeles,CA,
+2419,,Sanchez,jessica.sanchez@company.com,(449) 743-9464,Research,2021-08-09,64170.93,60,Nashville,TN,2
+2148,Betty,,betty.rodriguez@company.com,(201) 354-6212,Finance,2015-09-08,108797.76,36,Charlotte,NC,5
+2739,Betty,Smith,,(868) 419-6233,IT,2023-06-18,115458.24,60,San Francisco,CA,3
+1649,Eric,Clark,eric.clark@company.com,(338) 033-9685,Finance,2017-07-27,128622.03,12,New York,NY,3
+2143,Michelle,,michelle.williams@company.com,(736) 801-1923,Operations,2020-04-14,119205.14,56,Jacksonville,FL,3
+3098,Ronald,Wright,ronald.wright@company.com,(792) 326-7148,Sales,2015-07-20,123131.44,11,Columbus,OH,3
+1863,,Garcia,shirley.garcia@company.com,(687) 741-8652,Research,2016-11-11,139167.42,39,San Antonio,TX,2

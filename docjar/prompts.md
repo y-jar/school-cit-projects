@@ -4,7 +4,7 @@
 short, accurate summary of what the model did. Full details live in the
 deliverable. Never write a reply that did not happen. -->
 
-<!-- version: 1.2 -->
+<!-- version: 1.4 -->
 
 ##prompt:
 read this repo: /home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk9
@@ -85,5 +85,44 @@ the raw baseline and the auto-fix result. Ran
 `nix-shell --run 'python3 -m pytest -v'`: 57 passed. Updated results.md,
 README.md, AGENTS.md, buildplan.md, and the fixture contract to v0.3.
 GUI screenshots and the final cleaned CSV still need a desktop session.
+
+---------------------------------
+
+##prompt:
+got this error
+[nix-shell:~/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk10]$ python3 park.jones.cleandesk.py
+Exception in Tkinter callback
+...
+_tkinter.TclError: can't invoke "grab" command: application has been destroyed
+
+happened when i searched and then auto fixed. and then also tried to save the file.
+
+##AIOUTPUT
+Diagnosed the traceback as a window-lifecycle issue, not a data-rule bug:
+the root was destroyed before a modal could run `grab`. Added a closing flag,
+a `WM_DELETE_WINDOW` handler, a `_root_alive()` guard, and centralized
+wrappers for info, error, yes/no, open, save, and string dialogs. Auto-fix
+feedback now uses the status bar, so the failing path no longer opens a
+modal. Also cached per-row issues for filtering and rendering, fixed
+issue-panel double clicks to use the event row, and hoisted the expected
+header set in the CSV loader. Added idempotence tests for auto-fix. Ran
+`nix-shell --run 'python3 -m pytest -q'`: 58 passed. Updated results.md,
+README.md, AGENTS.md, buildplan.md, and this log to v0.3.1.
+
+---------------------------------
+
+##prompt:
+commit, also create deliverables (pdf) note the name to refer to is park jones. any questions for me?
+
+##AIOUTPUT
+Filled `docjar/notebin/wk10/park.jones.cleandeskwk10.md` with the real
+build, code review, prompt timeline, screenshots, test summary, and
+appendix. Used the student name `Park Jones`. Copied the desktop screenshots
+to clean names in `imgbin/`, generated
+`docjar/notebin/wk10/testfiles/employee_data_cleaned.csv` (1,050 rows, 373
+safe fixes) and `failed_records.csv` (223 rows), and built
+`docjar/notebin/wk10/park.jones.cleandeskwk10.pdf` with pandoc and xelatex.
+Updated results.md and this log for the packaging run. Committed the finished
+stage after reviewing the staged files.
 
 ---------------------------------

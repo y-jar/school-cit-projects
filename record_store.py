@@ -23,7 +23,7 @@ This module is the data-safety evidence. The write guard is the proof that
 CleanDesk does not touch the original file. Cite it by line in the write-up.
 """
 
-# version: 0.1
+# version: 0.1.1
 
 from __future__ import annotations
 
@@ -146,6 +146,7 @@ def load_csv(path: str | Path) -> Dataset:
     if not rows:
         raise DataLoadError("The file has a header but no data rows.")
 
+    expected_headers = set(EXPECTED_COLUMNS)
     known_headers = {_normalized_header(column) for column in columns}
     missing_columns = [
         column
@@ -155,7 +156,7 @@ def load_csv(path: str | Path) -> Dataset:
     unexpected_columns = [
         column
         for column in columns
-        if _normalized_header(column) not in set(EXPECTED_COLUMNS)
+        if _normalized_header(column) not in expected_headers
     ]
 
     return Dataset(
@@ -194,6 +195,7 @@ def write_cleaned_copy(dataset: Dataset, output_path: str | Path) -> Path:
             fieldnames=dataset.columns,
             extrasaction="ignore",
             restval="",
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(dataset.rows)
@@ -221,6 +223,7 @@ def write_failed_records(
             fieldnames=dataset.columns,
             extrasaction="ignore",
             restval="",
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(selected_rows)

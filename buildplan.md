@@ -1,6 +1,6 @@
 # build plan - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.2 -->
+<!-- version: 1.3 -->
 
 <!--
 MODEL INSTRUCTION
@@ -44,7 +44,9 @@ stop and ask Jar.
 - Stage 2: green. `cleaning_rules.py` implements every psd section 3.3 rule.
 - Stage 3: green. Safe auto-fix is wired and tested.
 - Stage 9: green. Ten fixtures and exact-count tests are in place.
-- Test baseline: 57 passed.
+- v0.3.1: GUI stability fix. Close handler, root-alive dialog guards,
+  status-bar auto-fix feedback, per-row issue cache, and idempotence test.
+- Test baseline: 58 passed.
 - Next: GUI screenshots from a desktop session, then stage 10 packaging.
 
 Do not redo stages 1 to 3 or stage 9. Read the current code and tests first.

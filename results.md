@@ -1,10 +1,77 @@
 # CleanDesk Test Results Log
 
-<!-- version: 1.2 -->
+<!-- version: 1.4 -->
 
-Version: v0.3 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 57/57 passed
+Version: v0.3.1 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 58/58 passed
 
-## v0.3 run - 2026-11-03 (latest, 57/57 passed)
+## v0.3.1 run - 2026-11-03 (latest, 58/58 passed)
+
+This is the GUI stability fix from the first desktop session. The app could
+raise `TclError: can't invoke "grab" command: application has been destroyed`
+when a modal dialog opened after the root window had been torn down.
+`gui_app.py` now tracks a closing flag, binds the window close handler,
+guards every dialog behind a root-alive check, and reports auto-fix results
+in the status bar instead of a modal. The same pass removed the O(rows x
+issues) scan in the table and filter paths and fixed issue-panel double
+clicks to use the row under the pointer.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Fix | Close safety | close flag plus `winfo_exists()` guard | Pass (structural, no display) |
+| Fix | Dialog wrappers | info, error, yes/no, open, save, string | Pass (structural, no display) |
+| Fix | Auto-fix zero path | second pass returns 0 | Pass |
+| Fix | Issue panel click | event row used before selection | Pass (structural, no display) |
+| Perf | Row issue cache | filter and render use `issues_by_row` | Pass |
+| Perf | Schema compare | expected header set built once | Pass |
+| Suite | Full run | 58 tests pass | Pass |
+
+### Failed tests and fixes
+
+| Test / symptom | What went wrong | Fix |
+|----------------|-----------------|-----|
+| Manual GUI, auto-fix after search | `TclError: can't invoke "grab" command: application has been destroyed` | The root was gone before the modal ran. Added a close flag, `_root_alive()`, and centralized dialog wrappers. Auto-fix feedback now uses the status bar. |
+| Manual GUI, save after the traceback | Same root-state risk in save and export dialogs | Save, export, open, edit, and confirm dialogs all use the guarded wrappers. |
+| Generated cleaned CSV | `git diff --check` treated CRLF as trailing whitespace | Set `lineterminator="\n"` in both CSV writers. |
+
+### Live-run snippet
+
+```text
+$ nix-shell --run 'python3 -m pytest -q && python3 -m py_compile ...'
+58 passed in 0.22s
+compile-ok
+
+$ nix-shell --run 'python3 -m pytest -q && python3 -m py_compile ...'   # final
+58 passed in 0.20s
+compile-ok
+```
+
+### Deliverable packaging - 2026-11-04
+
+The app engine wrote the deliverable data files from the raw CSV:
+
+- `docjar/notebin/wk10/testfiles/employee_data_cleaned.csv`: 1,050 rows,
+  373 safe fixes applied.
+- `docjar/notebin/wk10/testfiles/failed_records.csv`: 223 rows with
+  remaining errors.
+
+The write-up is `docjar/notebin/wk10/park.jones.cleandeskwk10.md`. The PDF
+was generated with pandoc and xelatex as
+`docjar/notebin/wk10/park.jones.cleandeskwk10.pdf` (465 KB). Screenshots
+were copied to clean names under `docjar/notebin/wk10/imgbin/`.
+
+## Thoughts (Jar) - v0.3.1
+
+seems to be fixed and closing is handled
+
+<!--
+MODEL INSTRUCTION
+Replace the candidate draft with Jar's edited thoughts. Never present the
+draft as final.
+-->
+
+---
+
+## v0.3 run - 2026-11-03 (archived, 57/57 passed)
 
 This version completes buildplan stage 9. It adds the ten fixture CSVs and
 `tests/test_fixtures.py`, which pins exact counts for each fixture and for
@@ -42,10 +109,7 @@ collected 57 items
 
 ## Thoughts (Jar) - v0.3
 
-[AI INPUT] Candidate draft, replace with Jar's own words: the ten fixture
-files now pin every CSV case the professor listed, including the empty file
-and the schema mismatch. The remaining work is packaging: screenshots,
-the final cleaned CSV, the deliverable PDF, and the prompt appendix.
+closing isnt handled well. plus bug
 
 <!--
 MODEL INSTRUCTION

@@ -1,6 +1,6 @@
 # AGENTS.md - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.2 -->
+<!-- version: 1.3 -->
 
 <!--
 MODEL INSTRUCTION
@@ -20,11 +20,12 @@ The app is deliberately generic: it is optimized for employee data but must
 not crash on a different CSV, a missing column, an unexpected column, blank
 rows, or an empty file.
 
-Current state: v0.3 fixture suite. The window opens, loads a CSV, shows the
-table, reports schema notes, detects the full psd rule set, supports safe
-auto-fix, search/filter, cell editing, row deletion, cleaned-copy save, and
-failed-row export. The ten required fixture CSVs and exact-count tests are
-in place. The next targets are GUI screenshots, the final cleaned CSV, and
+Current state: v0.3.1. The window opens, loads a CSV, shows the table,
+reports schema notes, detects the full psd rule set, supports safe auto-fix,
+search/filter, cell editing, row deletion, cleaned-copy save, and failed-row
+export. Dialog calls guard against a closed root, and auto-fix feedback uses
+the status bar. The ten required fixture CSVs and exact-count tests are in
+place. The next targets are GUI screenshots, the final cleaned CSV, and
 packaging.
 
 The assignment prompt lives in `docjar/promptfromprofessor.md`.

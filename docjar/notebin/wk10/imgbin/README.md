@@ -1,6 +1,6 @@
 # imgbin - CleanDesk screenshot folder
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -9,19 +9,18 @@ DELIVER ROLE: every image in the write-up must exist here with the same
 filename used in the Markdown.
 -->
 
-Minimum screenshot set from `buildplan.md`:
+Screenshots used in the deliverable:
 
 | File | Shows |
 |------|-------|
 | `01-empty.png` | first launch, empty state |
-| `02-loaded.png` | raw CSV loaded, table and issue panel |
-| `03-edited.png` | a corrected cell after a real edit |
-| `04-filtered.png` | search and issue filter applied |
-| `05-failed-export.png` | failed-records export confirmation |
+| `02-loaded-raw.png` | professor CSV loaded, 1,050 rows and 825 issues |
+| `03-search.png` | search for `tim` filtered to matching rows |
+| `04-missing-values.png` | missing value fixture with red and amber rows |
+| `05-out-of-range.png` | out-of-range performance test with one error |
+| `06-tests-22.png` | v0.1 suite, 22 passed |
+| `07-tests-45.png` | v0.2 suite, 45 passed |
 
-Rules:
-
-- Capture the real app, not a mockup.
-- Include the window title and status bar in the frame.
-- Caption each image in the deliverable with what it proves.
-- Do not delete the `.gitkeep` file until the folder has real images.
+The final v0.3.1 run is recorded as a text snippet in the deliverable
+appendix. The original user-named PNG files are left beside these copies;
+the deliverable references only the clean names above.
