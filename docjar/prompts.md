@@ -4,7 +4,7 @@
 short, accurate summary of what the model did. Full details live in the
 deliverable. Never write a reply that did not happen. -->
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 ##prompt:
 read this repo: /home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk9
@@ -70,5 +70,20 @@ the psd allows them. Added 23 rule tests, bringing the suite to 45. Ran
 (381 missing values, 41 out-of-range ages, 16 ambiguous dates, 14 duplicate
 rows). Updated results.md, README.md, AGENTS.md, buildplan.md, and the
 fixture contract to record v0.2 progress.
+
+---------------------------------
+
+##prompt:
+alright i tested, looks good sofar. you may proceed.
+
+##AIOUTPUT
+Proceeded with buildplan stage 9. Created the ten fixture CSVs in
+`tests/fixtures/`: clean, one duplicate, blank rows, missing values, invalid
+emails, inconsistent dates, mixed salary, all problems, schema mismatch, and
+empty. Added `tests/test_fixtures.py` with 12 exact-count tests, including
+the raw baseline and the auto-fix result. Ran
+`nix-shell --run 'python3 -m pytest -v'`: 57 passed. Updated results.md,
+README.md, AGENTS.md, buildplan.md, and the fixture contract to v0.3.
+GUI screenshots and the final cleaned CSV still need a desktop session.
 
 ---------------------------------

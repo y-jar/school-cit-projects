@@ -1,6 +1,6 @@
 # AGENTS.md - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 <!--
 MODEL INSTRUCTION
@@ -20,11 +20,12 @@ The app is deliberately generic: it is optimized for employee data but must
 not crash on a different CSV, a missing column, an unexpected column, blank
 rows, or an empty file.
 
-Current state: v0.2 detection engine. The window opens, loads a CSV, shows
-the table, reports schema notes, detects the full psd rule set, supports
-safe auto-fix, search/filter, cell editing, row deletion, cleaned-copy
-save, and failed-row export. The next targets are GUI verification with
-screenshots, the ten fixture CSVs, and packaging.
+Current state: v0.3 fixture suite. The window opens, loads a CSV, shows the
+table, reports schema notes, detects the full psd rule set, supports safe
+auto-fix, search/filter, cell editing, row deletion, cleaned-copy save, and
+failed-row export. The ten required fixture CSVs and exact-count tests are
+in place. The next targets are GUI screenshots, the final cleaned CSV, and
+packaging.
 
 The assignment prompt lives in `docjar/promptfromprofessor.md`.
 
@@ -71,6 +72,7 @@ The assignment prompt lives in `docjar/promptfromprofessor.md`.
 | `tests/conftest.py` | puts the project root on pytest's import path | reproduction evidence |
 | `tests/test_record_store.py` | CSV edge cases and write safety | test evidence |
 | `tests/test_cleaning_rules.py` | one test per rule and fixture count | test evidence |
+| `tests/test_fixtures.py` | exact issue counts for the ten fixture files | test evidence |
 | `tests/fixtures/README.md` | exact fixture contract and expected counts | test design evidence |
 | `data/employee_data_raw.csv` | working copy of the input | baseline data sample |
 | `data/README.md` | provenance and read-only rule | data safety note |

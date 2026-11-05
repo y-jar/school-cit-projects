@@ -1,10 +1,61 @@
 # CleanDesk Test Results Log
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
-Version: v0.2 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 45/45 passed
+Version: v0.3 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 57/57 passed
 
-## v0.2 run - 2026-11-03 (latest, 45/45 passed)
+## v0.3 run - 2026-11-03 (latest, 57/57 passed)
+
+This version completes buildplan stage 9. It adds the ten fixture CSVs and
+`tests/test_fixtures.py`, which pins exact counts for each fixture and for
+the real raw-file baseline. No application code changed in this version.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Fixture | Clean file | 3 rows, 0 issues | Pass |
+| Fixture | One duplicate | 1 `duplicate_row` | Pass |
+| Fixture | Blank rows | 3 blank rows skipped, 0 issues | Pass |
+| Fixture | Missing values | 2 issues, 1 error and 1 warning | Pass |
+| Fixture | Invalid emails | 1 `email_at_sign`, 1 `invalid_email` | Pass |
+| Fixture | Inconsistent dates | 2 `date_format`, 1 `ambiguous_date`, 1 `invalid_date` | Pass |
+| Fixture | Mixed salary | 1 `salary_format`, 1 `negative_salary`, 1 `invalid_salary` | Pass |
+| Fixture | All problems | exact 9-code count | Pass |
+| Fixture | Schema mismatch | 9 `missing_column`, 1 `unexpected_column` | Pass |
+| Fixture | Empty file | `DataLoadError` | Pass |
+| Baseline | Raw counts | 825 issues, exact per-code counts | Pass |
+| Baseline | Auto-fix | 373 fixes, 452 remaining, exact codes | Pass |
+| Suite | Full run | 57 tests pass | Pass |
+
+### Failed tests and fixes
+
+No failures in this run.
+
+### Live-run snippet
+
+```text
+$ nix-shell --run 'python3 -m pytest -v'
+platform linux -- Python 3.13.17, pytest-9.0.3
+collected 57 items
+...
+============================== 57 passed in 0.20s ===============================
+```
+
+## Thoughts (Jar) - v0.3
+
+[AI INPUT] Candidate draft, replace with Jar's own words: the ten fixture
+files now pin every CSV case the professor listed, including the empty file
+and the schema mismatch. The remaining work is packaging: screenshots,
+the final cleaned CSV, the deliverable PDF, and the prompt appendix.
+
+<!--
+MODEL INSTRUCTION
+Replace the candidate draft with Jar's edited thoughts. Never present the
+draft as final.
+-->
+
+---
+
+## v0.2 run - 2026-11-03 (archived, 45/45 passed)
 
 This version completes the detection engine from buildplan.md stage 2 and
 the safe auto-fix path from stage 3. `cleaning_rules.py` now detects schema

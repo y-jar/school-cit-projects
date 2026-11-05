@@ -1,6 +1,6 @@
 # tests/fixtures - CleanDesk fixture contract
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 <!--
 MODEL INSTRUCTION
@@ -152,6 +152,7 @@ message and keeps the previous data.
   56 blank `phone`, 16 blank `hire_date`, 47 blank `salary`,
   40 blank `age`, 51 blank `performance_score`.
 
-The detection engine now implements every code in this contract. Stage 9
-still needs the fixture CSV files themselves and the pytest assertions that
-pin each expected count.
+The fixture CSV files now exist beside this README, and
+`tests/test_fixtures.py` pins every expected count above. Do not edit a
+fixture to make a test pass. If a rule and a fixture disagree, the psd wins
+and Jar decides.

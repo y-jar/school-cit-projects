@@ -4,16 +4,16 @@ CIT 244 Python II, week 10. A Tkinter desktop app that loads a CSV, flags
 data problems, supports correction, search, cleaned-copy save, and failed
 record export.
 
-<!-- version: 0.2 -->
+<!-- version: 0.3 -->
 
 ## Status
 
-v0.2 detection engine. The window opens, loads a CSV, displays the table,
+v0.3 fixture suite. The window opens, loads a CSV, displays the table,
 reports schema notes, and detects the full psd rule set: missing values,
 duplicates, email problems, date problems, phone formats, salary formats,
 age and performance bounds, department variants, whitespace, and state
-formats. Safe auto-fix is wired and tested. The current pytest baseline is
-45 passed.
+formats. Safe auto-fix is wired and tested. The ten required fixture CSVs
+now pin exact counts. The current pytest baseline is 57 passed.
 
 ## Run
 
@@ -45,6 +45,7 @@ nix-shell --run 'python3 -m pytest -v'
 | `tests/conftest.py` | puts the project root on pytest's import path |
 | `tests/test_record_store.py` | CSV edge cases and write safety |
 | `tests/test_cleaning_rules.py` | issue model and detection rules |
+| `tests/test_fixtures.py` | exact issue counts for the ten fixture files |
 | `tests/fixtures/` | small CSVs with documented issue counts |
 | `shell.nix` | Python with tkinter and pytest |
 | `data/employee_data_raw.csv` | working copy of the professor's input |
@@ -59,3 +60,6 @@ nix-shell --run 'python3 -m pytest -v'
 - v0.2: detection engine. Full psd section 3.3 rule set, safe auto-fix
   suggestions, 23 new rule tests (45 total), and a raw-file diagnostic:
   825 issues before fixes and 452 after 373 safe fixes.
+- v0.3: fixture suite. Ten fixture CSVs under `tests/fixtures/`, 12 new
+  exact-count tests (57 total), including the empty file, schema mismatch,
+  all-problems file, raw baseline counts, and the auto-fix result.

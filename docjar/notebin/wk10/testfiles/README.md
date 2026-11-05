@@ -1,6 +1,6 @@
 # testfiles - CleanDesk upload folder
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -33,3 +33,5 @@ Rules:
 - Keep the original `data/employee_data_raw.csv` in `data/`. Do not copy
   it here unless the deliverable instructions ask for it.
 - Update `results.md` with the run that produced the cleaned CSV.
+- The ten fixture CSVs are copied here as v0.3 packaging files. The
+  cleaned CSV is still pending a desktop run.
