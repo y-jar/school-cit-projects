@@ -1,6 +1,6 @@
 # Product Specification Document: CleanDesk
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -39,6 +39,11 @@ The assignment text lives in `docjar/promptfromprofessor.md`. The professor
 asks for a GUI that reads the data, flags records, allows correction, saves
 changes, supports issue search, and exports uncleanable records. The final
 delivery also includes test files, a cleaned data file, and a session PDF.
+
+The app also has a Force Clean path. It is the automatic answer to the
+boss's "fix it all" request: infer what can be inferred, normalize what can
+be normalized, and send only truly unresolvable identity rows to the failed
+file.
 
 ## 2. Goals and non-goals
 
@@ -257,6 +262,44 @@ research -> Research
   intentionally not followed. Jar chose cleaned-copy-only for data safety.
   The deliverable must state this deviation and the reason.
 
+### 3.8 Force Clean
+
+Force Clean is the automatic path that fixes the whole employee file. It
+runs from the GUI button and from `python3 force_clean.py`.
+
+- Names: infer missing first or last name from the email local part. Split
+  on `.`, `_`, or `-`, strip trailing digits, and title-case the parts.
+- Email: infer `first.last@company.com` from names. Lowercase the result.
+  If the address collides, add `2`, `3`, and so on.
+- Identity: a row with no usable first name, no usable last name, and no
+  usable email goes to `failed_records.csv`.
+- Duplicates: remove exact duplicate normalized rows before filling
+  missing values. Keep the first copy.
+- Duplicate ids: if two different rows share an id, keep both and assign the
+  later row a new numeric id after the current maximum.
+- Missing ids: generate the next numeric id.
+- Phone: normalize 10 digits to `(123) 456-7890`. Missing or invalid phones
+  become `(000) 000-0000`.
+- Dates: normalize to ISO. Ambiguous slash dates use MM/DD/YYYY. Missing or
+  invalid dates use the median parsed date.
+- Salary: strip `$` and commas. Missing, invalid, or negative values use the
+  median salary.
+- Age: missing or invalid values use the median. Values below 18 or above
+  100 are clamped.
+- Performance: missing or invalid values use the median. Values outside 1
+  to 10 are clamped.
+- Department: use the canonical map. Unknown or ambiguous values use the
+  most common department and the substitution is counted.
+- City and state: missing values use the mode. State is uppercased.
+- Text: trim whitespace, title-case names and city, lowercase email.
+- Report: every action is counted in `ForceCleanReport`.
+- Safety: Force Clean writes new files and never overwrites the raw input.
+- Final check: after the fills, any row that still has an `error` issue is
+  moved to the failed dataset. The cleaned dataset must have 0 row issues.
+
+The raw file result is 1,050 rows in, 14 duplicates removed, 5 unresolved
+rows failed, 1,031 cleaned rows out, and 0 remaining issues.
+
 ## 4. Data model
 
 ### 4.1 Dataset
@@ -312,13 +355,35 @@ whitespace, invalid_state, state_format,
 missing_column, unexpected_column
 ```
 
+### 4.4 ForceCleanReport
+
+```
+ForceCleanReport
+  rows_in, rows_out, failed_rows
+  duplicates_removed
+  names_inferred, emails_inferred, emails_normalized
+  phones_normalized, phones_replaced, phones_filled
+  dates_normalized, ambiguous_dates_resolved, dates_filled
+  salaries_normalized, salaries_filled
+  ages_filled, ages_clamped
+  performance_filled, performance_clamped
+  departments_normalized, departments_filled
+  cities_normalized, cities_filled
+  states_normalized, states_filled
+  whitespace_trimmed
+  employee_ids_generated, employee_ids_reassigned
+  remaining_issues
+```
+
+The report is printed by the CLI and summarized in the GUI status bar.
+
 ## 5. User interface
 
 ### 5.1 Layout
 
 - Window title: `CleanDesk - Employee Data Cleaner`.
-- Top bar: Open CSV, Auto-fix Safe Issues, Save Cleaned Copy, Export Failed
-  Rows, Delete Selected Row, search entry, issue filter.
+- Top bar: Open CSV, Auto-fix Safe Issues, Force Clean All, Save Cleaned
+  Copy, Export Failed Rows, Delete Selected Row, search entry, issue filter.
 - Schema line under the top bar: row count, column count, missing columns,
   unexpected columns, skipped blank rows.
 - Main area: spreadsheet-style table with vertical and horizontal scroll.
@@ -408,6 +473,9 @@ and `tests/fixtures/README.md`. Tests assert counts, not impressions.
 9. A file with missing and unexpected columns reports schema notes and does
    not crash.
 10. An empty file raises `DataLoadError` and the GUI shows a message.
+11. `force_clean_cases.csv` exercises inference, duplicate removal, missing
+    phone, medians, clamps, ambiguous dates, and duplicate id reassignment
+    with exact report counts.
 
 ### 7.3 Baseline checks on the real file
 
@@ -427,6 +495,10 @@ These numbers were computed during scaffold review from the raw CSV. The
 app must reproduce them. Do not copy the numbers into the deliverable
 without a real run.
 
+Force Clean must produce 1,031 cleaned rows, 5 failed rows, 14 duplicates
+removed, and 0 remaining issues. The report counts are pinned in
+`tests/test_force_clean.py`.
+
 ### 7.4 Manual checks
 
 - The window opens and the empty state is readable.
@@ -436,6 +508,7 @@ without a real run.
 - Deleting a row asks first.
 - Save Cleaned Copy refuses the original path.
 - Export Failed Rows writes only unresolved error rows.
+- Force Clean All reports the expected counts and leaves 0 issues.
 - The cleaned copy and failed file open in a spreadsheet.
 
 ## 8. Risks and limitations
@@ -444,8 +517,12 @@ without a real run.
 - CleanDesk is CSV-only. Excel files must be exported to CSV first.
 - Generic CSVs are displayed and searchable, but employee-specific cleaning
   rules only run on matching columns.
-- Ambiguous dates and ambiguous department codes are flagged, not guessed.
-- Missing values are not imputed.
+- Manual mode flags ambiguous dates and department codes instead of
+  guessing.
+- Force Clean resolves ambiguous slash dates as MM/DD/YYYY and fills
+  unknown departments with the mode.
+- Force Clean invents values: medians, modes, inferred names and emails,
+  and phone placeholders. The report exposes every count.
 - The original file is never overwritten. This is a deliberate deviation
   from the assignment wording, chosen for data safety.
 - Very large CSVs are loaded fully into memory. A streaming model is out of

@@ -1,6 +1,6 @@
 # build plan - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
 
 <!--
 MODEL INSTRUCTION
@@ -24,12 +24,19 @@ stop and ask Jar.
   host Python has no `_tkinter`, so a plain venv will not run the GUI.
 - Saving: CleanDesk writes a cleaned copy only. It never overwrites the
   original raw CSV.
-- Duplicates: flag them. The user chooses per row by editing or deleting the
-  row, or by exporting it. No silent auto-removal.
+- Duplicates: manual mode flags them. Force Clean keeps the first exact
+  duplicate and drops later copies. Different rows with the same id keep
+  both and the later row gets a new id.
 - Departments: normalize clear variants through a known map. Ambiguous
-  short codes such as `M` stay flagged for manual correction.
+  short codes such as `M` stay flagged in manual mode and fall back to the
+  mode in Force Clean.
 - Outliers: hard bounds only. Age 18 to 100, performance 1 to 10, salary
-  non-negative. No statistical outlier rule.
+  non-negative. Force Clean clamps age and performance and fills bad salary
+  with the median.
+- Force Clean: infer names and emails from each other, fill numeric gaps
+  with medians and categories with modes, use `(000) 000-0000` for missing
+  phones, resolve ambiguous dates as MM/DD/YYYY, and send rows with no
+  usable name and no email to `failed_records.csv`.
 - Search: issue-type filter, free-text search across all cells, and a
   duplicate view.
 - Test data: small AI-generated fixtures with exact, documented issue
@@ -46,10 +53,13 @@ stop and ask Jar.
 - Stage 9: green. Ten fixtures and exact-count tests are in place.
 - v0.3.1: GUI stability fix. Close handler, root-alive dialog guards,
   status-bar auto-fix feedback, per-row issue cache, and idempotence test.
-- Test baseline: 58 passed.
-- Next: GUI screenshots from a desktop session, then stage 10 packaging.
+- v0.4: Force Clean green. `force_clean.py` produces 1,031 cleaned rows,
+  5 failed rows, and 0 remaining issues from the raw file.
+- Test baseline: 64 passed.
+- Next: stage 11 packaging and the refreshed PDF.
 
-Do not redo stages 1 to 3 or stage 9. Read the current code and tests first.
+Do not redo stages 1 to 3, stage 9, or Force Clean. Read the current code
+and tests first.
 
 ## Environment facts already checked
 
@@ -307,9 +317,41 @@ nix-shell --run 'python3 -m pytest -v'
 ```
 is green and every fixture count is asserted, not just eyeballed.
 
-## Stage 10: packaging and deliverable
+## Stage 10: Force Clean
 
-1. Copy every fixture and the final cleaned CSV to
+Files: `force_clean.py`, `gui_app.py`, `tests/test_force_clean.py`,
+`tests/fixtures/force_clean_cases.csv`.
+
+1. `force_clean_dataset(dataset)` returns a cleaned dataset, a failed
+   dataset, and a `ForceCleanReport`.
+2. Infer names from emails and emails from names. Add numeric email
+   suffixes on collision.
+3. Deduplicate exact normalized rows before filling missing values. Keep the
+   first copy.
+4. Reassign duplicate ids with different data. Generate missing ids.
+5. Fill missing phones with `(000) 000-0000`.
+6. Fill missing dates, salaries, ages, and performance with medians.
+7. Clamp age to 18 to 100 and performance to 1 to 10.
+8. Canonicalize departments. Unknown or ambiguous values use the mode.
+9. Fill missing city and state with their modes.
+10. Send rows with no usable name and no email to the failed dataset.
+11. Move any row that still has an error issue to the failed dataset.
+12. The CLI writes the cleaned CSV, failed CSV, and report.
+13. The GUI button runs the same function and keeps the failed dataset for
+    Export Failed Rows.
+
+**Done when:**
+```bash
+nix-shell --run 'python3 -m pytest tests/test_force_clean.py -v'
+nix-shell --run 'python3 force_clean.py'
+```
+reports 1,031 rows out, 5 failed rows, 14 duplicates removed, and 0
+remaining issues. The written cleaned CSV must reload with 0 issues.
+
+## Stage 11: packaging and deliverable
+
+1. Copy every fixture, `force_clean_cases.csv`, the force-cleaned CSV, the
+   manual auto-fix comparison CSV, and `force_clean_report.txt` to
    `docjar/notebin/wk10/testfiles/`.
 2. Copy screenshots to `docjar/notebin/wk10/imgbin/`.
 3. Fill `docjar/notebin/wk10/park.jones.cleandeskwk10.md` section by

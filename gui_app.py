@@ -24,7 +24,7 @@ This module is the screenshot subject and a code review subject. Keep widget
 names and user-visible text stable enough to caption in the write-up.
 """
 
-# version: 0.2.1
+# version: 0.3
 
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import cleaning_rules
+import force_clean
 import record_store
 
 
@@ -77,6 +78,7 @@ class CleanDeskApp:
         self.issues_by_row: dict[int, list[cleaning_rules.Issue]] = {}
         self.table: ttk.Treeview | None = None
         self.issue_lookup: dict[str, cleaning_rules.Issue] = {}
+        self.force_clean_failed_dataset: record_store.Dataset | None = None
         self.is_closing = False
 
         self.search_var = tk.StringVar()
@@ -198,6 +200,9 @@ class CleanDeskApp:
         )
         ttk.Button(
             top_bar, text="Auto-fix Safe Issues", command=self._on_auto_fix
+        ).pack(side=tk.LEFT, padx=(0, 6))
+        ttk.Button(
+            top_bar, text="Force Clean All", command=self._on_force_clean
         ).pack(side=tk.LEFT, padx=(0, 6))
         ttk.Button(
             top_bar, text="Save Cleaned Copy", command=self._on_save_cleaned
@@ -341,6 +346,7 @@ class CleanDeskApp:
             return
 
         self.dataset = dataset
+        self.force_clean_failed_dataset = None
         self._redetect()
         self._refresh()
 
@@ -583,6 +589,35 @@ class CleanDeskApp:
         self._redetect()
         self._refresh()
 
+    def _on_force_clean(self) -> None:
+        """Infer, normalize, deduplicate, and fill the whole working set."""
+
+        if self.dataset is None:
+            self._show_info("CleanDesk", "Open a CSV first.")
+            return
+
+        if not self._ask_yes_no(
+            "Force Clean All",
+            "Force Clean will infer missing values, normalize formats, "
+            "remove exact duplicates, clamp bounds, and send rows with no "
+            "usable name or email to failed records. Continue?",
+        ):
+            return
+
+        result = force_clean.force_clean_dataset(self.dataset)
+        self.dataset = result.cleaned_dataset
+        self.force_clean_failed_dataset = result.failed_dataset
+        self._redetect()
+        self._refresh()
+
+        report = result.report
+        self.status_var.set(
+            f"Force Clean: {report.rows_out} rows, "
+            f"{report.duplicates_removed} duplicates removed, "
+            f"{report.failed_rows} failed, "
+            f"{report.remaining_issues} issues."
+        )
+
     def _on_auto_fix(self) -> None:
         """Apply only the safe, suggested fixes."""
 
@@ -635,7 +670,16 @@ class CleanDeskApp:
             self._show_info("CleanDesk", "Open a CSV first.")
             return
 
-        failed_rows = cleaning_rules.uncleanable_row_indices(self.issues)
+        if (
+            self.force_clean_failed_dataset is not None
+            and self.force_clean_failed_dataset.rows
+        ):
+            failed_dataset = self.force_clean_failed_dataset
+            failed_rows = set(range(len(failed_dataset.rows)))
+        else:
+            failed_dataset = self.dataset
+            failed_rows = cleaning_rules.uncleanable_row_indices(self.issues)
+
         if not failed_rows:
             self._show_info(
                 "Failed rows",
@@ -650,7 +694,7 @@ class CleanDeskApp:
 
         try:
             written = record_store.write_failed_records(
-                self.dataset, failed_rows, Path(selected)
+                failed_dataset, failed_rows, Path(selected)
             )
         except OSError as error:
             self._show_error("CleanDesk", str(error))

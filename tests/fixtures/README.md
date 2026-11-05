@@ -1,6 +1,6 @@
 # tests/fixtures - CleanDesk fixture contract
 
-<!-- version: 1.2 -->
+<!-- version: 1.3 -->
 
 <!--
 MODEL INSTRUCTION
@@ -138,6 +138,43 @@ Zero bytes.
 Expected: `DataLoadError` from `record_store.load_csv`. The GUI shows a
 message and keeps the previous data.
 
+## 11. force_clean_cases.csv
+
+Nine rows exercise the force-clean path:
+
+- Row 1: clean baseline.
+- Row 2: exact duplicate of row 1.
+- Row 3: missing first name, email supplies `Park`.
+- Row 4: missing email, names supply `grace.hopper@company.com`.
+- Row 5: missing first name, last name, and email. Goes to failed.
+- Row 6: missing phone. Becomes the placeholder.
+- Row 7: missing hire date, salary, age, performance, and a whitespace age.
+- Row 8: age 10, performance 11, ambiguous date `01/02/2020`.
+- Row 9: duplicate employee id 1 with different data. Gets a new id.
+
+Expected report:
+
+| Field | Count |
+|-------|-------|
+| `rows_in` | 9 |
+| `rows_out` | 7 |
+| `failed_rows` | 1 |
+| `duplicates_removed` | 1 |
+| `names_inferred` | 1 |
+| `emails_inferred` | 1 |
+| `phones_filled` | 1 |
+| `dates_filled` | 1 |
+| `dates_normalized` | 1 |
+| `ambiguous_dates_resolved` | 1 |
+| `salaries_filled` | 1 |
+| `ages_filled` | 1 |
+| `ages_clamped` | 1 |
+| `performance_filled` | 1 |
+| `performance_clamped` | 1 |
+| `employee_ids_reassigned` | 1 |
+| `whitespace_trimmed` | 1 |
+| `remaining_issues` | 0 |
+
 ## Real-file baseline
 
 `data/employee_data_raw.csv` must still assert:
@@ -151,6 +188,10 @@ message and keeps the previous data.
 - 65 blank `first_name`, 63 blank `last_name`, 43 blank `email`,
   56 blank `phone`, 16 blank `hire_date`, 47 blank `salary`,
   40 blank `age`, 51 blank `performance_score`.
+
+Force Clean must produce 1,031 cleaned rows and 5 failed rows from the raw
+file, with 0 remaining issues. The exact per-action counts are pinned in
+`tests/test_force_clean.py` and printed in `force_clean_report.txt`.
 
 The fixture CSV files now exist beside this README, and
 `tests/test_fixtures.py` pins every expected count above. Do not edit a

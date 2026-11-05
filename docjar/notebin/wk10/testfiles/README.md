@@ -1,6 +1,6 @@
 # testfiles - CleanDesk upload folder
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 <!--
 MODEL INSTRUCTION
@@ -24,7 +24,11 @@ Expected contents before submission:
 | `all_problems.csv` | `tests/fixtures/` | combined case |
 | `schema_mismatch.csv` | `tests/fixtures/` | missing and extra columns |
 | `empty.csv` | `tests/fixtures/` | empty file case |
-| `employee_data_cleaned.csv` | app output | final cleaned data |
+| `force_clean_cases.csv` | `tests/fixtures/` | force-clean case file |
+| `employee_data_cleaned.csv` | `force_clean.py` | final cleaned data, 1,031 rows |
+| `employee_data_manual_autofix.csv` | earlier app output | 1,050-row auto-fix comparison |
+| `failed_records.csv` | `force_clean.py` | 5 identity-less rows |
+| `force_clean_report.txt` | `force_clean.py` | exact force-clean counts |
 
 Rules:
 
@@ -33,5 +37,6 @@ Rules:
 - Keep the original `data/employee_data_raw.csv` in `data/`. Do not copy
   it here unless the deliverable instructions ask for it.
 - Update `results.md` with the run that produced the cleaned CSV.
-- The ten fixture CSVs are copied here as v0.3 packaging files. The
-  cleaned CSV is still pending a desktop run.
+- The ten fixture CSVs and `force_clean_cases.csv` are copied here.
+- The final cleaned CSV is the Force Clean output, not a hand edit.
+- The manual auto-fix CSV is kept beside it for comparison only.

@@ -1,10 +1,110 @@
 # CleanDesk Test Results Log
 
-<!-- version: 1.4 -->
+<!-- version: 1.5 -->
 
-Version: v0.3.1 | Latest run: 2026-11-03 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 58/58 passed
+Version: v0.4 | Latest run: 2026-11-04 | Runner: `nix-shell --run 'python3 -m pytest -v'` | 64/64 passed
 
-## v0.3.1 run - 2026-11-03 (latest, 58/58 passed)
+## v0.4 run - 2026-11-04 (latest, 64/64 passed)
+
+This version adds Force Clean, the automatic path that fixes the whole
+employee file instead of only flagging problems. `force_clean.py` infers
+names and emails, fills medians and modes, normalizes formats, removes exact
+duplicates, reassigns duplicate ids, clamps age and performance, and sends
+rows with no usable identity to the failed dataset. The GUI has a Force
+Clean All button, and the CLI produces the deliverable CSVs and report.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| Engine | Name inference | email `park.jones@...` supplies `Park` | Pass |
+| Engine | Email inference | names supply `grace.hopper@company.com` | Pass |
+| Engine | Duplicates | exact duplicate removed, first kept | Pass |
+| Engine | Duplicate ids | different row gets a new id | Pass |
+| Engine | Phone fill | missing phone becomes `(000) 000-0000` | Pass |
+| Engine | Median fills | salary, age, and performance | Pass |
+| Engine | Clamps | age 10 becomes 18, performance 11 becomes 10 | Pass |
+| Engine | Dates | ambiguous slash date becomes MM/DD/YYYY | Pass |
+| Engine | Failed rows | no-name, no-email row goes to failed | Pass |
+| Engine | Idempotence | second pass makes 0 changes | Pass |
+| Baseline | Raw result | 1,031 cleaned, 5 failed, 0 issues | Pass |
+| Suite | Full run | 64 tests pass | Pass |
+
+### Force Clean report
+
+```text
+rows_in: 1050
+rows_out: 1031
+failed_rows: 5
+duplicates_removed: 14
+names_inferred: 123
+emails_inferred: 38
+emails_normalized: 68
+phones_normalized: 91
+phones_replaced: 0
+phones_filled: 55
+dates_normalized: 83
+ambiguous_dates_resolved: 16
+dates_filled: 16
+salaries_normalized: 37
+salaries_filled: 46
+ages_filled: 38
+ages_clamped: 41
+performance_filled: 51
+performance_clamped: 0
+departments_normalized: 95
+departments_filled: 0
+cities_normalized: 0
+cities_filled: 0
+states_normalized: 0
+states_filled: 0
+whitespace_trimmed: 43
+employee_ids_generated: 0
+employee_ids_reassigned: 0
+remaining_issues: 0
+```
+
+### Failed tests and fixes
+
+No failures in this run.
+
+### Live-run snippet
+
+```text
+$ nix-shell --run 'python3 -m pytest -q && python3 -m py_compile ...'
+64 passed in 0.48s
+compile-ok
+
+$ nix-shell --run 'python3 force_clean.py > .../force_clean_report.txt'
+rows_out: 1031
+failed_rows: 5
+duplicates_removed: 14
+remaining_issues: 0
+```
+
+### Deliverable packaging - 2026-11-04
+
+- `employee_data_cleaned.csv`: 1,031 force-cleaned rows, 0 issues.
+- `failed_records.csv`: 5 identity-less rows.
+- `employee_data_manual_autofix.csv`: the earlier 1,050-row auto-fix copy,
+  kept beside the new cleaned file.
+- `force_clean_report.txt`: the CLI report above.
+- PDF regenerated from the updated Markdown.
+
+## Thoughts (Jar) - v0.4
+
+[AI INPUT] Candidate draft, replace with Jar's own words: the boss wanted
+the app to fix it all, not just point at problems. Force Clean keeps the
+review workflow, but the default path now produces a clean file and sends
+only the five identity-less rows to failed records.
+
+<!--
+MODEL INSTRUCTION
+Replace the candidate draft with Jar's edited thoughts. Never present the
+draft as final.
+-->
+
+---
+
+## v0.3.1 run - 2026-11-03 (archived, 58/58 passed)
 
 This is the GUI stability fix from the first desktop session. The app could
 raise `TclError: can't invoke "grab" command: application has been destroyed`

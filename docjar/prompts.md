@@ -4,7 +4,7 @@
 short, accurate summary of what the model did. Full details live in the
 deliverable. Never write a reply that did not happen. -->
 
-<!-- version: 1.4 -->
+<!-- version: 1.5 -->
 
 ##prompt:
 read this repo: /home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk9
@@ -124,5 +124,28 @@ safe fixes) and `failed_records.csv` (223 rows), and built
 `docjar/notebin/wk10/park.jones.cleandeskwk10.pdf` with pandoc and xelatex.
 Updated results.md and this log for the packaging run. Committed the finished
 stage after reviewing the staged files.
+
+---------------------------------
+
+##prompt:
+look at my new thoughts. new deliverable reqs. make a plan for it.
+
+##AIOUTPUT
+Read the new note: the app should fix the file for the user, not only act as
+a manual cleaning tool. Proposed a `force_clean` engine with name/email
+inference, median and mode fills, format normalization, duplicate removal,
+duplicate id reassignment, age and performance clamps, a phone placeholder,
+and a failed dataset for identity-less rows. Jar approved: keep the old
+manual auto-fix CSV beside the new force-cleaned CSV, accept 5 failed rows,
+use a terminal capture because the GUI screenshot was lost, and commit at
+the end.
+
+Implemented `force_clean.py` with `ForceCleanReport`, `ForceCleanResult`,
+`force_clean_dataset()`, and a CLI. Added the GUI Force Clean All button,
+the failed-dataset export path, `force_clean_cases.csv`, and six tests.
+Raw result: 1,031 cleaned rows, 5 failed rows, 14 duplicates removed, 0
+remaining issues. Suite: 64 passed. Regenerated the cleaned and failed CSVs,
+kept `employee_data_manual_autofix.csv` beside them, wrote
+`force_clean_report.txt`, updated the deliverable and PDF, and committed.
 
 ---------------------------------

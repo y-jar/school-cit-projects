@@ -1,6 +1,6 @@
 # imgbin - CleanDesk screenshot folder
 
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 
 <!--
 MODEL INSTRUCTION
@@ -22,5 +22,8 @@ Screenshots used in the deliverable:
 | `07-tests-45.png` | v0.2 suite, 45 passed |
 
 The final v0.3.1 run is recorded as a text snippet in the deliverable
-appendix. The original user-named PNG files are left beside these copies;
-the deliverable references only the clean names above.
+appendix. The Force Clean desktop screenshot was lost, so the deliverable
+uses the real CLI report from
+`docjar/notebin/wk10/testfiles/force_clean_report.txt` instead. The original
+user-named PNG files are left beside these copies; the deliverable
+references only the clean names above.

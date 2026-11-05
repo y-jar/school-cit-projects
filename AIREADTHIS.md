@@ -1,5 +1,5 @@
 <!-- AIREADTHIS.md - CleanDesk (CIT 244 wk10) -->
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -26,6 +26,9 @@ For every prompt you must:
 - keep the `BUILD ROLE` and `DELIVER ROLE` comments accurate
 - comment notable things: constants, thresholds, CSV edge cases, branching
   decisions
+- Force Clean must count every inferred or placeholder value in
+  `ForceCleanReport`, send unresolvable identity rows to failed records, and
+  never overwrite the raw input
 - run `python3 -m pytest -v` and log every run in `./results.md` in the
   table format from STANDARDS.md section 5, including FAILED tests and their
   fixes

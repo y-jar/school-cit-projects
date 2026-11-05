@@ -1,6 +1,6 @@
 # AGENTS.md - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
 
 <!--
 MODEL INSTRUCTION
@@ -20,13 +20,14 @@ The app is deliberately generic: it is optimized for employee data but must
 not crash on a different CSV, a missing column, an unexpected column, blank
 rows, or an empty file.
 
-Current state: v0.3.1. The window opens, loads a CSV, shows the table,
+Current state: v0.4. The window opens, loads a CSV, shows the table,
 reports schema notes, detects the full psd rule set, supports safe auto-fix,
-search/filter, cell editing, row deletion, cleaned-copy save, and failed-row
-export. Dialog calls guard against a closed root, and auto-fix feedback uses
-the status bar. The ten required fixture CSVs and exact-count tests are in
-place. The next targets are GUI screenshots, the final cleaned CSV, and
-packaging.
+Force Clean All, search/filter, cell editing, row deletion, cleaned-copy
+save, and failed-row export. Force Clean infers names and emails, fills
+medians and modes, normalizes formats, removes exact duplicates, and sends
+unresolvable identity rows to failed records. The raw file becomes 1,031
+cleaned rows with 0 issues and 5 failed rows. The next targets are final
+packaging and the refreshed PDF.
 
 The assignment prompt lives in `docjar/promptfromprofessor.md`.
 
@@ -68,12 +69,14 @@ The assignment prompt lives in `docjar/promptfromprofessor.md`.
 | `docjar/notebin/wk10/testfiles/` | fixtures and cleaned data for upload | test file evidence |
 | `record_store.py` | CSV load, schema report, cleaned and failed writes | code review subject |
 | `cleaning_rules.py` | issue model, detection rules, auto-fix rules | code review subject |
+| `force_clean.py` | inference, fills, clamps, duplicate removal, CLI report | code review subject |
 | `gui_app.py` | Tkinter view and controller, no cleaning logic | code review and screenshots |
 | `park.jones.cleandesk.py` | thin entry point, name in filename | submitted app |
 | `tests/conftest.py` | puts the project root on pytest's import path | reproduction evidence |
 | `tests/test_record_store.py` | CSV edge cases and write safety | test evidence |
 | `tests/test_cleaning_rules.py` | one test per rule and fixture count | test evidence |
 | `tests/test_fixtures.py` | exact issue counts for the ten fixture files | test evidence |
+| `tests/test_force_clean.py` | force-clean inference, fills, clamps, raw counts | test evidence |
 | `tests/fixtures/README.md` | exact fixture contract and expected counts | test design evidence |
 | `data/employee_data_raw.csv` | working copy of the input | baseline data sample |
 | `data/README.md` | provenance and read-only rule | data safety note |

@@ -1,6 +1,6 @@
 # STANDARDS.md - CleanDesk (CIT 244 wk10)
 
-<!-- version: 1.0 -->
+<!-- version: 1.1 -->
 
 <!--
 MODEL INSTRUCTION
@@ -111,6 +111,32 @@ is different.
 - The failed-records file is `failed_records.csv` beside the cleaned file.
 - The GUI asks for confirmation before removing a row from the working set.
 
+### 3.3 Force Clean
+
+Force Clean is the automatic path that resolves as much as it can from the
+employee data patterns. It is employee-specific but must not crash on a
+generic CSV.
+
+- Infer missing names from emails and missing emails from names.
+- Infer `first.last@company.com` and add a numeric suffix on collision.
+- Fill missing phones with `(000) 000-0000` and count them.
+- Fill missing or invalid dates with the median parsed date.
+- Fill missing, invalid, or negative salaries with the median salary.
+- Fill missing or invalid ages and performance scores with their medians.
+- Clamp age to 18 to 100 and performance to 1 to 10.
+- Canonicalize departments. Unknown or ambiguous values fall back to the
+  most common department and the substitution is counted.
+- Fill missing city and state with their modes.
+- Remove exact duplicate rows, keeping the first.
+- Reassign duplicate ids that have different data.
+- Send rows with no usable name and no usable email to
+  `failed_records.csv`.
+- Every inference, fill, clamp, normalization, duplicate removal, and
+  failed row is counted in `ForceCleanReport`.
+- The CLI prints the report. The GUI shows a compact summary in the status
+  bar.
+- Force Clean writes new files. It never overwrites the raw input.
+
 ## 4. Versioning
 
 - Format `vX.Y(.Z)`: major = restructure, minor = new feature, patch = fix.
@@ -149,6 +175,10 @@ Format (newest run at the top):
 - Test files: every fixture and test CSV used, in
   `docjar/notebin/wk10/testfiles/`.
 - Final cleaned data: `docjar/notebin/wk10/testfiles/employee_data_cleaned.csv`.
+- Force Clean report:
+  `docjar/notebin/wk10/testfiles/force_clean_report.txt`.
+- Manual auto-fix comparison:
+  `docjar/notebin/wk10/testfiles/employee_data_manual_autofix.csv`.
 - Also: the `.py` files with internal documentation, `results.md`,
   `README.md`, and `docjar/park.jones.psd.md`.
 - The professor records the session in CherryTree and wants the exported PDF
@@ -191,11 +221,15 @@ issue count and a pytest assertion. The exact fixture contract lives in
 8. A file containing every supported problem.
 9. A file with unexpected or missing columns.
 10. An empty file.
+11. `force_clean_cases.csv`: nine rows with duplicate, missing identity,
+    missing phone, median fills, bounds clamps, ambiguous date, and
+    duplicate id.
 
 The real `data/employee_data_raw.csv` is also a baseline: 1,050 data rows,
 12 columns, 1,036 unique employee ids, 14 duplicate ids and 14 duplicate
-full rows, 381 blank cells. The app's counts must be re-verified, not copied
-blindly.
+full rows, 381 blank cells. Force Clean must turn it into 1,031 cleaned rows
+and 5 failed rows with 0 remaining issues. The app's counts must be
+re-verified, not copied blindly.
 
 ## 10. Model handoff protocol
 

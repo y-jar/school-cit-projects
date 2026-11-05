@@ -1,6 +1,6 @@
 # CleanDesk: Week 10 Deliverable
 
-<!-- version: 1.3 -->
+<!-- version: 1.4 -->
 
 ## 1. Header block
 
@@ -9,7 +9,7 @@
 | Course / week | CIT 244: Python II, week 10 |
 | Student | Park Jones |
 | Project | CleanDesk: employee data cleaning GUI |
-| Versions covered | v0.1 scaffold through v0.3.1 GUI stability fix |
+| Versions covered | v0.1 scaffold through v0.4 Force Clean |
 | Date | 2026-11-04 |
 | AI used | opencode CLI, deepseek-v4.1-flash. Jar ran the desktop GUI checks and supplied the screenshots. |
 | Environment | Python 3.13.17 via `shell.nix`, Tk 8.6, pytest 9.0.3, standard library only |
@@ -38,13 +38,19 @@ an unexpected column, blank rows, extra cells, or an empty file produce a
 message or a schema note, not a traceback.
 
 This round delivered the full rule set from the psd, the ten required test
-fixtures, and the first desktop bug fix. The suite moved from 22 tests at
-the scaffold to 58 tests at v0.3.1. On the real raw file the app reports 825
-issues: 381 missing values, 95 department spelling variants, 91 phone
-formats, 67 date formats, 43 whitespace problems, 41 out-of-range ages, 40
-`AT` emails, 37 salary formats, 16 ambiguous dates, and 14 duplicate rows.
-Auto-fix applies 373 safe repairs. The remaining 452 issues are deliberately
-left to the user: blanks, impossible ages, ambiguous dates, and duplicates.
+fixtures, the first desktop bug fix, and Force Clean. The suite moved from
+22 tests at the scaffold to 64 tests at v0.4. On the real raw file the app
+reports 825 issues: 381 missing values, 95 department spelling variants, 91
+phone formats, 67 date formats, 43 whitespace problems, 41 out-of-range
+ages, 40 `AT` emails, 37 salary formats, 16 ambiguous dates, and 14
+duplicate rows. Safe auto-fix applies 373 repairs and leaves 452 issues.
+
+Force Clean is the new default answer to the boss's "fix it all" request.
+It infers names from emails and emails from names, fills missing numbers
+with medians, fills categories with modes, normalizes formats, removes the
+14 exact duplicates, clamps age and performance, and sends the 5 rows with
+no usable name and no email to `failed_records.csv`. The result is 1,031
+cleaned rows with 0 remaining issues and 5 failed rows.
 
 The build followed the week 9 process: a product specification, a staged
 build plan, a standards file, a prompt log, and a test log with real output.
@@ -61,25 +67,26 @@ and prints a clear `nix-shell` instruction if `_tkinter` is missing. The
 filename carries Jar's name, as `dev-expectations.md` requires.
 
 `gui_app.py` owns the window. The top bar has Open CSV, Auto-fix Safe
-Issues, Save Cleaned Copy, Export Failed Rows, Delete Selected Row, search,
-and an issue filter. The main pane is a `ttk.Treeview` table. The lower pane
-lists issue source line, column, code, message, and severity.
+Issues, Force Clean All, Save Cleaned Copy, Export Failed Rows, Delete
+Selected Row, search, and an issue filter. The main pane is a
+`ttk.Treeview` table. The lower pane lists issue source line, column, code,
+message, and severity.
 
-The v0.3.1 fix is the important lifecycle change. `[gui_app.py:96]` binds
+The v0.3.1 fix is the important lifecycle change. `[gui_app.py:98]` binds
 the window close handler and sets `is_closing` before Tk destroys the root.
-`[gui_app.py:105]` checks `winfo_exists()` behind a `TclError` guard.
-`[gui_app.py:115]` and the wrappers around it own every info, error, yes/no,
+`[gui_app.py:107]` checks `winfo_exists()` behind a `TclError` guard.
+`[gui_app.py:117]` and the wrappers around it own every info, error, yes/no,
 open, save, and string dialog. A dialog cannot run `grab` on a destroyed
 application anymore. Auto-fix feedback moved to the status bar at
-`[gui_app.py:586]`, so the zero-fix path no longer opens a modal.
+`[gui_app.py:632]`, so the zero-fix path no longer opens a modal.
 
 The table is rebuilt per file at `[gui_app.py:280]`. Rows with an error issue
 use a red tag, rows with only warnings use an amber tag, and the Treeview
 item id is the 0-based data index. `[gui_app.py:494]` uses the row under the
 pointer for issue navigation, not just the previous selection.
 `[gui_app.py:523]` edits a cell with a guarded string dialog. `[gui_app.py:560]`
-deletes a row after confirmation. `[gui_app.py:605]` saves a cleaned copy and
-refuses the original path. `[gui_app.py:631]` exports failed rows.
+deletes a row after confirmation. `[gui_app.py:640]` saves a cleaned copy and
+refuses the original path. `[gui_app.py:666]` exports failed rows.
 
 ### 4.2 CSV loading and schema report
 
@@ -141,24 +148,47 @@ the working set. The cleaned copy keeps the loaded column order. The failed
 file keeps the same header and contains only rows with at least one
 remaining `error` issue.
 
-The deliverable run used the app engine to write:
+The force-clean deliverable run wrote:
 
-- `docjar/notebin/wk10/testfiles/employee_data_cleaned.csv`: 1,050 rows,
-  373 safe fixes applied.
-- `docjar/notebin/wk10/testfiles/failed_records.csv`: 223 rows with
-  remaining errors.
+- `docjar/notebin/wk10/testfiles/employee_data_cleaned.csv`: 1,031 rows,
+  0 remaining issues.
+- `docjar/notebin/wk10/testfiles/failed_records.csv`: 5 rows with no usable
+  name and no usable email.
+- `docjar/notebin/wk10/testfiles/employee_data_manual_autofix.csv`: the
+  earlier 1,050-row auto-fix copy, kept beside the new cleaned file.
 
 ### 4.6 Search and filter
 
 Free-text search matches any cell, case-insensitive. The filter list covers
 all rows, all flagged rows, duplicates, missing values, invalid emails, date
 issues, salary issues, out of range, and schema. Search and filter combine.
-The v0.3.1 audit added `[gui_app.py:361]`, a per-row issue cache, so the
+The v0.3.1 audit added `[gui_app.py:353]`, a per-row issue cache, so the
 filter and render paths no longer scan every issue for every row.
 
-### 4.7 Tests and fixtures
+### 4.7 Force Clean
 
-The suite is 58 tests in three files:
+`force_clean.py` is the automatic path. `[force_clean.py:564]`
+`force_clean_dataset()` returns a cleaned dataset, a failed dataset, and a
+`ForceCleanReport` at `[force_clean.py:51]`. The report counts every
+inference, fill, clamp, normalization, duplicate removal, and failed row.
+The CLI entry is `[force_clean.py:715]`, and the GUI button is
+`[gui_app.py:592]`.
+
+The inference order is deliberate. Names and emails are inferred first, so
+the identity check uses the best available values. Exact duplicates are
+removed before missing values are filled, which keeps two rows that differ
+only by a blank from being collapsed. Duplicate ids with different data are
+kept and the later row gets a new numeric id. The remaining blanks are
+filled from medians and modes computed from the source file. Any row that
+still has an error issue after the fills is moved to the failed dataset.
+
+The GUI button calls the same function as the CLI. The CLI writes the
+cleaned CSV, the failed CSV, and the report. The report is the evidence that
+the app does not hide what it invented.
+
+### 4.8 Tests and fixtures
+
+The suite is 64 tests in four files:
 
 - `tests/test_record_store.py`: raw load, empty file, header-only file,
   blank rows, schema mismatch, short and long rows, duplicate headers, and
@@ -167,8 +197,11 @@ The suite is 58 tests in three files:
   parsing, and date parsing.
 - `tests/test_fixtures.py`: exact counts for the ten fixture files and the
   real raw baseline, including the 373-fix result.
+- `tests/test_force_clean.py`: inference, duplicate removal, id reassign,
+  phone fill, medians, clamps, ambiguous dates, failed rows, raw counts,
+  idempotence, and source immutability.
 
-### 4.8 The desktop bug fix
+### 4.9 The desktop bug fix
 
 The first desktop session reported:
 
@@ -239,6 +272,20 @@ The model fixed the dialog lifecycle, added idempotence tests, and moved to
 58 tests. Jar's note after the session is recorded in `results.md`:
 "seems to be fixed and closing is handled".
 
+### 5.6 Force Clean
+
+Jar's new note:
+
+> i seem to notice he wants the app to fix it all for the user and not act
+> like a tool to manually clean the data ... add a core function called
+> force clean.
+
+The model built `force_clean.py`, the GUI button, the CLI, the fixture, and
+six new tests. Jar chose to keep the old manual auto-fix CSV beside the new
+force-cleaned CSV and to use the CLI report because the Force Clean
+screenshot was lost. The raw file result is 1,031 cleaned rows, 5 failed
+rows, and 0 remaining issues.
+
 ## 6. Screenshots and testing
 
 ### 6.1 Empty state
@@ -285,13 +332,42 @@ The v0.1 scaffold run passed 22 tests.
 
 ![45 tests passed](imgbin/07-tests-45.png)
 
-The v0.2 detection run passed 45 tests. The final v0.3.1 run passes 58; the
+The v0.2 detection run passed 45 tests. The final v0.4 run passes 64; the
 terminal output is in the appendix.
+
+### 6.7 Force Clean report
+
+The desktop Force Clean screenshot was lost. The real CLI report is the
+evidence instead:
+
+```text
+Force Clean Report
+rows_in: 1050
+rows_out: 1031
+failed_rows: 5
+duplicates_removed: 14
+names_inferred: 123
+emails_inferred: 38
+emails_normalized: 68
+phones_normalized: 91
+phones_filled: 55
+dates_normalized: 83
+ambiguous_dates_resolved: 16
+dates_filled: 16
+salaries_normalized: 37
+salaries_filled: 46
+ages_filled: 38
+ages_clamped: 41
+performance_filled: 51
+departments_normalized: 95
+whitespace_trimmed: 43
+remaining_issues: 0
+```
 
 ## 7. Test results summary
 
-Version: v0.3.1 | Latest run: 2026-11-04 | Runner:
-`nix-shell --run 'python3 -m pytest -v'` | 58/58 passed
+Version: v0.4 | Latest run: 2026-11-04 | Runner:
+`nix-shell --run 'python3 -m pytest -v'` | 64/64 passed
 
 | Cat | Area | Representative tests | Result |
 |-----|------|----------------------|--------|
@@ -313,8 +389,15 @@ Version: v0.3.1 | Latest run: 2026-11-04 | Runner:
 | Rule | Auto-fix | seven fixes leave a clean row | Pass |
 | Rule | Idempotence | second fix pass returns 0 | Pass |
 | Fixture | Ten cases | exact counts per file | Pass |
+| Force | Inference | names from email, email from names | Pass |
+| Force | Duplicates | 14 exact duplicates removed | Pass |
+| Force | Fills | medians, modes, phone placeholder | Pass |
+| Force | Clamps | age and performance bounds | Pass |
+| Force | Failed rows | 5 identity-less rows exported | Pass |
+| Force | Idempotence | second Force Clean makes 0 changes | Pass |
 | Baseline | Raw counts | 825 before, 452 after 373 fixes | Pass |
-| Suite | Full run | 58 passed | Pass |
+| Baseline | Force Clean | 1,031 cleaned, 5 failed, 0 issues | Pass |
+| Suite | Full run | 64 passed | Pass |
 
 ## 8. Limitations and reflection
 
@@ -326,15 +409,21 @@ Version: v0.3.1 | Latest run: 2026-11-04 | Runner:
 - The app is CSV-only. Excel files must be exported to CSV first.
 - Generic CSVs are displayed, searched, and exported, but employee-specific
   rules run only on matching columns.
-- Missing values are not imputed. Ambiguous dates and ambiguous department
-  codes are flagged, not guessed.
+- Manual mode does not impute missing values and flags ambiguous dates and
+  department codes. Force Clean does impute, resolves slash dates as
+  MM/DD/YYYY, and fills unknown departments with the mode.
+- Force Clean invents values: medians, modes, inferred names and emails,
+  and phone placeholders. The report exposes every count so the assumption
+  is visible.
 - Only hard bounds are used. Statistical outlier detection is out of scope.
 - The app loads the whole CSV into memory. Streaming is out of scope.
 - The GUI was tested manually by Jar. The headless build session could run
   the tests and compile checks, but not the window itself.
+- The Force Clean desktop screenshot was lost, so the deliverable uses the
+  real CLI report instead.
 - Model log: opencode CLI with deepseek-v4.1-flash for the scaffold, rules,
   tests, and docs. Jar ran the desktop GUI and supplied screenshots. Jar's
-  note after the fix: "seems to be fixed and closing is handled"
+  note after the GUI fix: "seems to be fixed and closing is handled"
   (`results.md`).
 
 ## 9. Appendix
@@ -343,8 +432,15 @@ Version: v0.3.1 | Latest run: 2026-11-04 | Runner:
 
 ```text
 $ nix-shell --run 'python3 -m pytest -q'
-..........................................................               [100%]
-58 passed in 0.20s
+................................................................         [100%]
+64 passed in 0.48s
+
+$ nix-shell --run 'python3 force_clean.py'
+rows_in: 1050
+rows_out: 1031
+failed_rows: 5
+duplicates_removed: 14
+remaining_issues: 0
 ```
 
 ### 9.2 Problems and fixes
@@ -356,6 +452,8 @@ $ nix-shell --run 'python3 -m pytest -q'
 | Auto-fix could be run twice | No proof that the second pass was a no-op | Idempotence tests for a small row and the real file |
 | Issue panel double click could use the old selection | Callback read `selection()` only | Use `identify_row(event.y)` first |
 | Generated CSV looked like it had trailing whitespace | `csv` wrote CRLF line endings | Set `lineterminator="\n"` in both CSV writers |
+| First Force Clean draft reported 0 duplicates | Email uniqueness ran before dedupe, so duplicate rows looked different | Deduplicate first, then enforce unique emails |
+| First Force Clean draft reassigned every employee id | The used-id set was pre-filled with every id | Track used ids sequentially and reserve future ids separately |
 
 ### 9.3 Files touched
 
@@ -363,17 +461,19 @@ $ nix-shell --run 'python3 -m pytest -q'
 |------|---------|----------------|
 | `cleaning_rules.py` | 0.2 | issue model and full rule set |
 | `record_store.py` | 0.1.1 | CSV load, schema, cleaned and failed writes |
-| `gui_app.py` | 0.2.1 | Tkinter view, dialogs, table, issue panel |
+| `force_clean.py` | 0.1 | inference, fills, clamps, duplicates, CLI report |
+| `gui_app.py` | 0.3 | Tkinter view, Force Clean button, dialogs |
 | `park.jones.cleandesk.py` | 0.1 | entry point |
 | `tests/test_cleaning_rules.py` | 0.3 | rule and auto-fix tests |
 | `tests/test_record_store.py` | 0.1 | CSV edge cases and write safety |
 | `tests/test_fixtures.py` | 0.2 | exact fixture and baseline counts |
-| `tests/fixtures/*.csv` | fixture | ten test inputs |
-| `docjar/park.jones.psd.md` | 1.0 | product specification |
-| `buildplan.md` | 1.3 | staged build and progress |
-| `results.md` | 1.4 | test log, fixes, and packaging run |
-| `README.md` | 0.3.1 | run commands and module map |
-| `docjar/prompts.md` | 1.3 | chronological prompt log |
+| `tests/test_force_clean.py` | 0.1 | force-clean inference, fills, raw counts |
+| `tests/fixtures/*.csv` | fixture | ten test inputs plus force-clean cases |
+| `docjar/park.jones.psd.md` | 1.1 | product specification |
+| `buildplan.md` | 1.4 | staged build and progress |
+| `results.md` | 1.5 | test log, fixes, Force Clean, packaging |
+| `README.md` | 0.4 | run commands and module map |
+| `docjar/prompts.md` | 1.5 | chronological prompt log |
 
 ### 9.4 Reproduction commands
 
@@ -381,6 +481,7 @@ $ nix-shell --run 'python3 -m pytest -q'
 nix-shell
 python3 park.jones.cleandesk.py
 nix-shell --run 'python3 -m pytest -v'
+nix-shell --run 'python3 force_clean.py'
 ```
 
 ### 9.5 Deliverable files
@@ -388,4 +489,6 @@ nix-shell --run 'python3 -m pytest -v'
 - `docjar/notebin/wk10/park.jones.cleandeskwk10.pdf`
 - `docjar/notebin/wk10/testfiles/employee_data_cleaned.csv`
 - `docjar/notebin/wk10/testfiles/failed_records.csv`
+- `docjar/notebin/wk10/testfiles/force_clean_report.txt`
+- `docjar/notebin/wk10/testfiles/employee_data_manual_autofix.csv`
 - `docjar/notebin/wk10/testfiles/*.csv`
