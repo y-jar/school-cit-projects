@@ -36,3 +36,4 @@ docs/deliverables/imgbin/*.tmp
 .vscode/
 .idea/
 wk13.bundle
+provided.info/inventory.provided/inventory total.json
