@@ -1,0 +1,5041 @@
+{
+  "rows": [
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 5.259999852569308e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.463999862811761e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 5.910001164011192e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 100,
+      "key": "location",
+      "trial": 0,
+      "seconds": 1.7329998627246823e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 2.8959998417121824e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.5330001588154119e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 3.3099968277383596e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 100,
+      "key": "location",
+      "trial": 1,
+      "seconds": 5.50999629922444e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 2.514999778213678e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.509999472356867e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.599996721779462e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 100,
+      "key": "location",
+      "trial": 2,
+      "seconds": 4.309999894758221e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 2.3640000108571257e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 7.720000212430023e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 7.999960871529765e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 100,
+      "key": "location",
+      "trial": 3,
+      "seconds": 3.8100006349850446e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 2.365000000281725e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 6.81000074109761e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 7.00001692166552e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 100,
+      "key": "location",
+      "trial": 4,
+      "seconds": 3.3099968277383596e-07,
+      "found": true
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00042925800016746507,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00043290500025250367,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0004295190001357696,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.0004331550003371376,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.00042563099987091846,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00021647199992003152,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00021114299988767016,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.00021323600003597676,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.00021091200005685096,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.00021335600013117073,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00010995000002367306,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 9.67749997471401e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.655400026531424e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 9.605299965187442e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 9.63030001912557e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 5.885199971089605e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 5.333199987944681e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 5.312200028129155e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 5.3051000122650294e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 5.2941000376449665e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 8.246000106737483e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 6.1619998632522766e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 5.401000180427218e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 5.390000296756625e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 5.299999884300632e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0007041819999358268,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.0006873699999232485,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.0006860670000605751,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.0006919890001881868,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.0006951250002202869,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0003147200000057637,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.00031051199994180934,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.00031415800003742334,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.00031134299979385105,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.00031116299987843377,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.00013041800002611126,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.00012818399954994675,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.00012412700016284361,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.00012131099992984673,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.00012100999992981087,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.00012301400010983343,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.00011661300004561781,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.00011382699995010626,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.00011353700028848834,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.00011616099982347805,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 1.1642000117717544e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 9.036999927047873e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 7.834999905753648e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 7.764999736536993e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 7.705000371061033e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.0004254909999872325,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0004215530002511514,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0004193489999124722,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.0004146500000388187,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0004169440003352065,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.00016405200040026102,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.00016103699999803212,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.00016226900015681167,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.00016146699999808334,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.00016366199997719377,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.00010178399998039822,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 9.677500020188745e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 9.5381999926758e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 9.384899976794259e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 9.38289999794506e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.00015911300033621956,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0001506870003140648,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.00014886300004945952,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.00015281099967978662,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.00014896399989083875,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 1.0069999916595407e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 7.344000096054515e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 6.421999842132209e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 6.262000169954263e-06,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 100,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 6.121999831520952e-06,
+      "found": ""
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 1.2294000043766573e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.0940001377312e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 3.0999990485724993e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 500,
+      "key": "location",
+      "trial": 0,
+      "seconds": 4.61000126961153e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.1441999959060922e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.2220002645335626e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.200000951939728e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 500,
+      "key": "location",
+      "trial": 1,
+      "seconds": 2.70999862550525e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.1331999758112943e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.019995559356175e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 8.999995770864189e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 500,
+      "key": "location",
+      "trial": 2,
+      "seconds": 2.6099996830453165e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.1271999937889632e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 8.609999895270448e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 8.999995770864189e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 500,
+      "key": "location",
+      "trial": 3,
+      "seconds": 2.310002855665516e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.1311999969620956e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 9.119999049289618e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 7.00001692166552e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 500,
+      "key": "location",
+      "trial": 4,
+      "seconds": 2.3000029614195228e-07,
+      "found": true
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.011718049999672076,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.011737857999833068,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.011900176999915857,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.011762855000142736,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.01175860700004705,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.005799881999791978,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.005818467999688437,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.005823516999953426,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.005805503000374301,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.005811183999867353,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0006233679996512365,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.0006067260001145769,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0006095909998293791,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.000606525000421243,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0006095519997870724,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00038562500003536115,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00037974400038365275,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.00037623699972755276,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.0003778000000238535,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.00037640699974872405,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 5.5295000038313447e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 4.345200022726203e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 3.792200004681945e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 3.608899987739278e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 3.529800005708239e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.018513018999783526,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.01844657300034669,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.018400113000097917,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.018313588999717467,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.018282318999808922,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.007622987000104331,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.007604111000091507,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.007600273999742058,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.007624038999892946,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.007852863999687543,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0010140129998035263,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.0007859679999455693,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.0007914890002211905,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.000818148999769619,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.0007859170000301674,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0018311100002392777,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.001783908999641426,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.0017700030002743006,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.0017792399999052577,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.0018478709998817067,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 7.43619998502254e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 4.409399980431772e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 3.914399985660566e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 3.832299989880994e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 3.815299987763865e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.011347203999775957,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.011253444999965723,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.01115946600020834,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.011170586999924126,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.011156069000207935,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.004000733999873773,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.003987368999787577,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.004002688000127819,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.003991725999640039,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.004013829000086844,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.0006252820003282977,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0005940619998909824,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0006022369998390786,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.0005916669997532154,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0005929089998062409,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.0028891060001114965,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0027208149999751186,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0027072990001215658,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.0027139310000166006,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0027009269997506635,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 5.823099991175695e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 3.872400020554778e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 3.401399999347632e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 3.297299963378464e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 3.195099998265505e-05,
+      "found": ""
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.9826999707438517e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.2039998839318287e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 1.8030000319413375e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 1000,
+      "key": "location",
+      "trial": 0,
+      "seconds": 1.0320000001229346e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 2.451699992889189e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.0220001058769412e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.7000002117129043e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 1000,
+      "key": "location",
+      "trial": 1,
+      "seconds": 4.409998837218154e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 2.4276000203826698e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.319996934209485e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.099994713324122e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 1000,
+      "key": "location",
+      "trial": 2,
+      "seconds": 4.309999894758221e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 2.436600016153534e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 9.020000106829684e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 9.000041245599277e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 1000,
+      "key": "location",
+      "trial": 3,
+      "seconds": 3.1099989428184927e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 2.402600011919276e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 8.320002962136641e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.0000030670198612e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 1000,
+      "key": "location",
+      "trial": 4,
+      "seconds": 3.410000317671802e-07,
+      "found": true
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.05125059500005591,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.05170577199987747,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.05199041400010174,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.05120403599994461,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.05110448599998563,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.02493069899992406,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.024925870000060968,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.024978278999697068,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.02502974799972435,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.024967157999981282,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0013516559997697186,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.0013187939998715592,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.001316889000008814,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.001314094000008481,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0013209970002208138,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00099047799994878,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.0009149640000032377,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0008715409999240364,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.000877210999988165,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0008769410001150391,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00013297299983605626,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00010324699996999698,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 9.937999993780977e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 8.881999974619248e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 8.532299989383318e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.07804573599969444,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.0758027819997551,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.07580204099986076,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.07567933600012111,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.07544589200006158,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.03183550699986881,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.03257049800004097,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.03356297799973618,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.032417416000043886,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.032634428999699594,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0019035169998460333,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.0017610760000934533,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.0017456969999329885,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.0017463079998378817,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.001742020000165212,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.006894508000186761,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.006582022999737092,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.006494234999991022,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.006690850000268256,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.006505917000140471,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.00012518799985627993,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 9.131400020123692e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 8.051300028455444e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 7.797799980835407e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 7.726700005150633e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.04811542000015834,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.047227306999957364,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.04746192499987956,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.047133038000083616,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.04717014899961214,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.01623454699983995,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.016291424999963056,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.016281387000162795,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.016297556999688823,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.01628737800001545,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.0013472769996951683,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0012964000002284592,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0012988450002922036,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.001289046999772836,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0013049469998804852,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.010448059999816905,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.010346045999995113,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.010393175999979576,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.010411250000288419,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.010437018999709835,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.00011686300013025175,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 8.43610000629269e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 7.466199986083666e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 8.196599992515985e-05,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 1000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 7.101599976522266e-05,
+      "found": ""
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 9.519200011709472e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.8160002329968847e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 1.4530000953527633e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 2500,
+      "key": "location",
+      "trial": 0,
+      "seconds": 1.2519999472715426e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 6.540399999721558e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.5929999790387228e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.81000359589234e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 2500,
+      "key": "location",
+      "trial": 1,
+      "seconds": 2.70999862550525e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 6.409200022972072e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.3429998944047838e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 8.100005288724788e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 2500,
+      "key": "location",
+      "trial": 2,
+      "seconds": 2.3999973564059474e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 6.394199999704142e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.5230002645694185e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.0000030670198612e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 2500,
+      "key": "location",
+      "trial": 3,
+      "seconds": 1.0919998203462455e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 7.489300014640321e-05,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.4830002328380942e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 8.999995770864189e-08,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 2500,
+      "key": "location",
+      "trial": 4,
+      "seconds": 2.79999767371919e-07,
+      "found": true
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.3352589210003316,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.33681825199982995,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.33475717500004976,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.335812838000038,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.3340255220000472,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.15949754400025995,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.16006524699969304,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.16098139199993966,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.16138661499962836,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.16471168099997158,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0038562890003959183,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.003786344999753055,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0037516289999075525,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.00378273900014392,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0037564980002571247,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0024963979999483854,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.0024776609998298227,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0024655090001033386,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.002470347999860678,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0024780029998510145,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0003611780002756859,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00032484899975315784,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.00030684400007885415,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.00030828699982521357,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0003005520002261619,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.5256546000000526,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.5271087920000355,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.5250619109997388,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.5398118399998566,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.533098708000125,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.2035793109998849,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.19984855200027596,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.1990844950000792,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.19939688100021158,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.20126388900007441,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0054605459999947925,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.004991091000192682,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.004990650999843638,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.004971122999904765,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.005012592000184668,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.040896273999806,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.04162691700003052,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.04142974099977437,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.0409234160001688,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.04113069999993968,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0003611580000324466,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.0002940399999715737,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.00026672800004234887,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.00025319299993498134,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.00025633899986132747,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.3184951509997518,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.3228017780002119,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.3183569089997036,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.3182217410003432,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.31803080800000316,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.1048568310002338,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.1049464419998003,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.10475159999987227,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.10474156200007201,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.10491506300013498,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.004043956000259641,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0038945109999986016,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.003744455999822094,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.003748994000034145,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0037581819997285493,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.056468188999588165,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.05669171500039738,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.05608358700010285,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.056837513000118633,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.05655022499968254,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.0003666979996523878,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.00027822000038213446,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0002477820003150555,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.00023247300032380736,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 2500,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.00024163099988072645,
+      "found": ""
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.00024204100009228569,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 3.4269996831426397e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 2.0039997252752073e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 5000,
+      "key": "location",
+      "trial": 0,
+      "seconds": 1.1520000953169074e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.00015467499997612322,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 2.064000000245869e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.6000012692529708e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 5000,
+      "key": "location",
+      "trial": 1,
+      "seconds": 2.9000011636526324e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.00014561700027115876,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.7630000002100132e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.200000951939728e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 5000,
+      "key": "location",
+      "trial": 2,
+      "seconds": 2.6099996830453165e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.0001433730003554956,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.7929996829479933e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.399998836859595e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 5000,
+      "key": "location",
+      "trial": 3,
+      "seconds": 2.4100017981254496e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.00014282199981607846,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.6429999050160404e-06,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.2100008461857215e-07,
+      "found": true
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "size": 5000,
+      "key": "location",
+      "trial": 4,
+      "seconds": 2.400001903879456e-07,
+      "found": true
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 1.469791534000251,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 1.4649437429998216,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 1.470181859999684,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 1.472276648999923,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 1.473126584000056,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.6678859670000747,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.6677508100001432,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.6664573269999892,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.6678503029997955,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.6718982290003623,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0085167399997772,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.008275890999811963,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.008272614999896177,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.008248188999914419,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.008326407999902585,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.005667519999860815,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.005669273999956204,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.005663872999775776,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.005656419000388269,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.005647531999784405,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 0,
+      "seconds": 0.0007854870000301162,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 1,
+      "seconds": 0.000747845000205416,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 2,
+      "seconds": 0.0007319749997805047,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 3,
+      "seconds": 0.0007197019999694021,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "asset_id",
+      "trial": 4,
+      "seconds": 0.0007199219999165507,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 2.246186960000159,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 2.2512777259998984,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 2.2814885530001447,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 2.260078334999889,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 2.234827987999779,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.8357100299999729,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.8378059350002331,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.8388785910001388,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.8263000820002162,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.8365578130001268,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.011595237999699748,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.011064314999657654,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.011159698000028584,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.010867039999993722,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.010940900000150577,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.16217385000027207,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.16293761499991888,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.1634956789998796,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.16279372200006037,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.16308774099979928,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 0,
+      "seconds": 0.0017809039995881903,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 1,
+      "seconds": 0.000722597000276437,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 2,
+      "seconds": 0.0006039810000402213,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 3,
+      "seconds": 0.0005925700002080703,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "ram_gb",
+      "trial": 4,
+      "seconds": 0.0005908160001126816,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 1.3692052820001663,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 1.3734375629996975,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 1.3673514689999138,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 1.3662494239997613,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 1.3695807880003485,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.42306776099985655,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.4223616369999945,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.42363923199991405,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.4210495269999228,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.4221940279999217,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.008554643000024953,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.008363207999991573,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.00812291100010043,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.008169379000264598,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.008103334000225004,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.24013228399962827,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.24036243200043828,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.24099426700013282,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.24016644899984385,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.24138808699990477,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 0,
+      "seconds": 0.000928069000110554,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 1,
+      "seconds": 0.0005636239998239034,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 2,
+      "seconds": 0.0005208319998928346,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 3,
+      "seconds": 0.0005234169998402649,
+      "found": ""
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "size": 5000,
+      "key": "purchase_date",
+      "trial": 4,
+      "seconds": 0.0005037610003455484,
+      "found": ""
+    }
+  ],
+  "summary": [
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 1.2802000128431246e-06,
+      "median": 9.509999472356867e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 1.1981999705312774e-06,
+      "median": 9.119999049289618e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 1.1783999980252702e-06,
+      "median": 9.319996934209485e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 1.7516001207695808e-06,
+      "median": 1.5230002645694185e-06
+    },
+    {
+      "kind": "search",
+      "algorithm": "binary_id",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 2.1379998543125113e-06,
+      "median": 1.7929996829479933e-06
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 2.4639984985697083e-07,
+      "median": 1.599996721779462e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 1.3600001693703235e-07,
+      "median": 8.999995770864189e-08
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 4.508001438807696e-07,
+      "median": 1.0000030670198612e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 3.810001544479746e-07,
+      "median": 1.0000030670198612e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "dict_id",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 5.089999831398018e-07,
+      "median": 1.399998836859595e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "key": "location",
+      "size": 100,
+      "mean": 6.853998456790577e-07,
+      "median": 4.309999894758221e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "key": "location",
+      "size": 500,
+      "mean": 2.908001079049427e-07,
+      "median": 2.6099996830453165e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "key": "location",
+      "size": 1000,
+      "mean": 5.111999598739203e-07,
+      "median": 4.309999894758221e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "key": "location",
+      "size": 2500,
+      "mean": 6.269998266361654e-07,
+      "median": 2.79999767371919e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_field",
+      "key": "location",
+      "size": 5000,
+      "mean": 4.3680011003743856e-07,
+      "median": 2.6099996830453165e-07
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 3.079999896726804e-06,
+      "median": 2.514999778213678e-06
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 1.1530399933690206e-05,
+      "median": 1.1331999758112943e-05
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 2.540240002417704e-05,
+      "median": 2.436600016153534e-05
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 7.270460009749513e-05,
+      "median": 6.540399999721558e-05
+    },
+    {
+      "kind": "search",
+      "algorithm": "linear_id",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 0.00016570560010222834,
+      "median": 0.00014561700027115876
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 0.00043009360015275886,
+      "median": 0.0004295190001357696
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 0.011775509399922158,
+      "median": 0.01175860700004705
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 0.05145106059999307,
+      "median": 0.05125059500005591
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 0.3353345416000593,
+      "median": 0.3352589210003316
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 1.470064073999947,
+      "median": 1.470181859999684
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "purchase_date",
+      "size": 100,
+      "mean": 0.00041959740010497624,
+      "median": 0.0004193489999124722
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "purchase_date",
+      "size": 500,
+      "mean": 0.011217354200016415,
+      "median": 0.011170586999924126
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "purchase_date",
+      "size": 1000,
+      "mean": 0.047421567799938204,
+      "median": 0.047227306999957364
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "purchase_date",
+      "size": 2500,
+      "mean": 0.31918127740000274,
+      "median": 0.3183569089997036
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "purchase_date",
+      "size": 5000,
+      "mean": 1.3691649051999775,
+      "median": 1.3692052820001663
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "ram_gb",
+      "size": 100,
+      "mean": 0.0006929466000656249,
+      "median": 0.0006919890001881868
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "ram_gb",
+      "size": 500,
+      "mean": 0.018391122599950904,
+      "median": 0.018400113000097917
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "ram_gb",
+      "size": 1000,
+      "mean": 0.0761551573998986,
+      "median": 0.07580204099986076
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "ram_gb",
+      "size": 2500,
+      "mean": 0.5301471701999617,
+      "median": 0.5271087920000355
+    },
+    {
+      "kind": "sort",
+      "algorithm": "bubble",
+      "key": "ram_gb",
+      "size": 5000,
+      "mean": 2.254771912399974,
+      "median": 2.2512777259998984
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 0.00021302380000634002,
+      "median": 0.00021323600003597676
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 0.005811710799935099,
+      "median": 0.005811183999867353
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 0.024966350799877544,
+      "median": 0.024967157999981282
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 0.16132849579989852,
+      "median": 0.16098139199993966
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 0.668368527200073,
+      "median": 0.6678503029997955
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "purchase_date",
+      "size": 100,
+      "mean": 0.0001624974001060764,
+      "median": 0.00016226900015681167
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "purchase_date",
+      "size": 500,
+      "mean": 0.00399926919990321,
+      "median": 0.004000733999873773
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "purchase_date",
+      "size": 1000,
+      "mean": 0.016278458799934014,
+      "median": 0.01628737800001545
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "purchase_date",
+      "size": 2500,
+      "mean": 0.10484229960002267,
+      "median": 0.1048568310002338
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "purchase_date",
+      "size": 5000,
+      "mean": 0.4224624369999219,
+      "median": 0.4223616369999945
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "ram_gb",
+      "size": 100,
+      "mean": 0.00031237919993145626,
+      "median": 0.00031134299979385105
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "ram_gb",
+      "size": 500,
+      "mean": 0.007660854999903677,
+      "median": 0.007622987000104331
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "ram_gb",
+      "size": 1000,
+      "mean": 0.03260416559987789,
+      "median": 0.03257049800004097
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "ram_gb",
+      "size": 2500,
+      "mean": 0.2006346256001052,
+      "median": 0.19984855200027596
+    },
+    {
+      "kind": "sort",
+      "algorithm": "insertion",
+      "key": "ram_gb",
+      "size": 5000,
+      "mean": 0.8350504902001376,
+      "median": 0.8365578130001268
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 9.91269999758515e-05,
+      "median": 9.655400026531424e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 0.0006111523999607016,
+      "median": 0.0006095519997870724
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 0.0013244859999758773,
+      "median": 0.0013187939998715592
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 0.003786700000091514,
+      "median": 0.00378273900014392
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 0.008327968599860468,
+      "median": 0.008275890999811963
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "purchase_date",
+      "size": 100,
+      "mean": 9.632379997128737e-05,
+      "median": 9.5381999926758e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "purchase_date",
+      "size": 500,
+      "mean": 0.000601231399923563,
+      "median": 0.0005940619998909824
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "purchase_date",
+      "size": 1000,
+      "mean": 0.0013073031999738306,
+      "median": 0.0012988450002922036
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "purchase_date",
+      "size": 2500,
+      "mean": 0.003838019799968606,
+      "median": 0.0037581819997285493
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "purchase_date",
+      "size": 5000,
+      "mean": 0.008262695000121311,
+      "median": 0.008169379000264598
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "ram_gb",
+      "size": 100,
+      "mean": 0.00012500999991971184,
+      "median": 0.00012412700016284361
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "ram_gb",
+      "size": 500,
+      "mean": 0.0008391071999540145,
+      "median": 0.0007914890002211905
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "ram_gb",
+      "size": 1000,
+      "mean": 0.0017797235999751138,
+      "median": 0.0017463079998378817
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "ram_gb",
+      "size": 2500,
+      "mean": 0.005085200600024109,
+      "median": 0.004991091000192682
+    },
+    {
+      "kind": "sort",
+      "algorithm": "merge",
+      "key": "ram_gb",
+      "size": 5000,
+      "mean": 0.011125438199906057,
+      "median": 0.011064314999657654
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 5.425960007414688e-05,
+      "median": 5.312200028129155e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 0.00037916259998382884,
+      "median": 0.0003778000000238535
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 0.0009062269999958516,
+      "median": 0.000877210999988165
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 0.002477583799918648,
+      "median": 0.0024776609998298227
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 0.005660923599953094,
+      "median": 0.005663872999775776
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "purchase_date",
+      "size": 100,
+      "mean": 0.00015208760005407384,
+      "median": 0.0001506870003140648
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "purchase_date",
+      "size": 500,
+      "mean": 0.002746415599995089,
+      "median": 0.0027139310000166006
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "purchase_date",
+      "size": 1000,
+      "mean": 0.01040711019995797,
+      "median": 0.010411250000288419
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "purchase_date",
+      "size": 2500,
+      "mean": 0.05652624579997791,
+      "median": 0.05655022499968254
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "purchase_date",
+      "size": 5000,
+      "mean": 0.2406087037999896,
+      "median": 0.24036243200043828
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "ram_gb",
+      "size": 100,
+      "mean": 0.00011663040004350478,
+      "median": 0.00011616099982347805
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "ram_gb",
+      "size": 500,
+      "mean": 0.0018024265999883938,
+      "median": 0.001783908999641426
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "ram_gb",
+      "size": 1000,
+      "mean": 0.00663350660006472,
+      "median": 0.006582022999737092
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "ram_gb",
+      "size": 2500,
+      "mean": 0.041201409599943874,
+      "median": 0.04113069999993968
+    },
+    {
+      "kind": "sort",
+      "algorithm": "quick",
+      "key": "ram_gb",
+      "size": 5000,
+      "mean": 0.16289772139998604,
+      "median": 0.16293761499991888
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "asset_id",
+      "size": 100,
+      "mean": 6.099800066294847e-06,
+      "median": 5.401000180427218e-06
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "asset_id",
+      "size": 500,
+      "mean": 4.161120004937402e-05,
+      "median": 3.792200004681945e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "asset_id",
+      "size": 1000,
+      "mean": 0.00010194859987677773,
+      "median": 9.937999993780977e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "asset_id",
+      "size": 2500,
+      "mean": 0.00032034200003181466,
+      "median": 0.00030828699982521357
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "asset_id",
+      "size": 5000,
+      "mean": 0.0007409861999803979,
+      "median": 0.0007319749997805047
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "purchase_date",
+      "size": 100,
+      "mean": 7.243999971251469e-06,
+      "median": 6.421999842132209e-06
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "purchase_date",
+      "size": 500,
+      "mean": 3.917859994544415e-05,
+      "median": 3.401399999347632e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "purchase_date",
+      "size": 1000,
+      "mean": 8.577359994887956e-05,
+      "median": 8.196599992515985e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "purchase_date",
+      "size": 2500,
+      "mean": 0.0002733608001108223,
+      "median": 0.0002477820003150555
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "purchase_date",
+      "size": 5000,
+      "mean": 0.0006079406000026211,
+      "median": 0.0005234169998402649
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "ram_gb",
+      "size": 100,
+      "mean": 8.796800011623418e-06,
+      "median": 7.834999905753648e-06
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "ram_gb",
+      "size": 500,
+      "mean": 4.6815199857519475e-05,
+      "median": 3.914399985660566e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "ram_gb",
+      "size": 1000,
+      "mean": 9.045200004038634e-05,
+      "median": 8.051300028455444e-05
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "ram_gb",
+      "size": 2500,
+      "mean": 0.0002862915999685356,
+      "median": 0.00026672800004234887
+    },
+    {
+      "kind": "sort",
+      "algorithm": "timsort",
+      "key": "ram_gb",
+      "size": 5000,
+      "mean": 0.0008581736000451201,
+      "median": 0.0006039810000402213
+    }
+  ]
+}

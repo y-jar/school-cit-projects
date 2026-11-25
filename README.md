@@ -4,18 +4,19 @@ CIT 244 Python II, week 13. A unified IT asset inventory system that
 consolidates computer, printer, and server spreadsheets into one portable
 JSON file, plus a management GUI and a search and sort benchmark app.
 
-<!-- version: 0.1 -->
+<!-- version: 0.7 -->
 
 ## Status
 
-v0.1 scaffold. The authority docs, product specification, build plan, and
-per-stage prompt-log standard are in place. No application code, generated
-data, or tests exist yet. The next stage is `asset_core.py`.
+Complete. All six modules are done and the full suite passes 153 tests. The
+deliverable write-up is at
+`docs/deliverables/park.jones.assetvaultwk13.md` with its PDF exported from
+CherryTree, and test files live under `docs/deliverables/testfiles/`.
 
 ## What the assignment asks for
 
-| Part | Deliverable | Planned module |
-|------|-------------|----------------|
+| Part | Deliverable | Module |
+|------|-------------|--------|
 | 1 | Schema analysis and design | `docs/devnotes/park.jones.assetvault.psd.md` |
 | 2 | CSV to JSON conversion utility | `convert_app.py` plus `asset_core.py`, `inventory_store.py` |
 | 3 | Inventory management GUI | `gui_app.py`, `park.jones.assetvault.py` |
@@ -23,13 +24,13 @@ data, or tests exist yet. The next stage is `asset_core.py`.
 
 ## Run
 
-The apps are not built yet. Once they land, the commands will be:
-
 ```bash
 nix-shell
 python3 park.jones.assetvault.py
 python3 convert_app.py provided.info/inventory.provided/*.csv --out data/inventory.json
-python3 benchmark_app.py data/inventory.json
+python3 generate_test_data.py --preset all --seed 244
+python3 convert_app.py data/generated/benchmark/*.csv --out data/generated/benchmark/inventory.json
+python3 benchmark_app.py data/generated/benchmark/inventory.json
 python3 -m pytest -v
 ```
 
@@ -43,7 +44,7 @@ python3 -m pytest -v
 - The GUI warns before deleting a record and before closing with unsaved
   changes.
 
-## Module map (planned)
+## Module map
 
 | Module | Responsibility |
 |--------|----------------|
@@ -61,5 +62,11 @@ python3 -m pytest -v
 
 ## Per-version features
 
+- v0.7: fixtures. Frozen `tests/fixtures/` plus `tests/test_fixtures.py`.
+- v0.6: benchmark. `benchmark_app.py` plus `tests/test_benchmark_app.py`.
+- v0.5: GUI. `gui_app.py` and `park.jones.assetvault.py` plus `details_summary` tests.
+- v0.4: converter. `inventory_store.py` and `convert_app.py` plus tests.
+- v0.3: generator. `generate_test_data.py` plus `tests/test_generate_test_data.py`.
+- v0.2: shared core. `asset_core.py` plus `tests/test_asset_core.py`.
 - v0.1: scaffold. Authority docs, psd, build plan, prompt-log standard,
   environment, and README.

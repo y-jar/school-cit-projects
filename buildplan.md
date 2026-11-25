@@ -39,7 +39,24 @@ stop and ask Jar.
 
 - Stage 1: scaffold docs. The authority docs, psd, build plan, and prompt
   log standard are written in this pass. No application code yet.
-- Stage 2 and later: not started.
+- Stage 2: shared core. `asset_core.py` and `tests/test_asset_core.py` are
+  done; the suite passes 93/93. Logged in `ai.log/stg2.md` and `results.md`.
+- Stage 3: synthetic generator. `generate_test_data.py` and its tests are
+  done; full suite passes 104/104. Logged in `ai.log/stg3.md`.
+- Stage 4: store and converter. `inventory_store.py`, `convert_app.py`, and
+  their tests are done; full suite passes 125/125. The provided files
+  convert to 15 records. Logged in `ai.log/stg4.md`.
+- Stage 5: GUI. `gui_app.py` and `park.jones.assetvault.py` are done; full
+  suite passes 128/128. The window builds, loads, searches, and filters.
+  Logged in `ai.log/stg5.md`.
+- Stage 6: benchmark. `benchmark_app.py` and its tests are done; full suite
+  passes 136/136. Ran the 5000-record benchmark in 47.83s. Logged in
+  `ai.log/stg6.md`.
+- Stage 7: fixtures and full suite. Frozen fixtures under `tests/fixtures/`
+  and `tests/test_fixtures.py` are done; full suite passes 153/153. Logged
+  in `ai.log/stg7.md`.
+- Stage 8: packaging. The deliverable Markdown and testfiles are written;
+  the PDF is a manual CherryTree export. Logged in `ai.log/stg8.md`.
 
 ## Environment facts already checked
 
