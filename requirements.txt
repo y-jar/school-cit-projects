@@ -1,0 +1,20 @@
+# requirements.txt - AssetVault (CIT 244 wk13)
+# version: 0.1
+#
+# BUILD ROLE: document the runtime dependency policy.
+# DELIVER ROLE: prove the apps are standard-library first, with no database
+# and no pip install step needed for the grader.
+#
+# AssetVault runtime uses only the Python standard library:
+#   tkinter, csv, json, re, datetime, ipaddress, pathlib, dataclasses,
+#   argparse, random, time, statistics
+#
+# pytest is supplied by shell.nix for development and testing only. It is
+# not imported by the application.
+#
+# matplotlib is optional and used only by benchmark_app.py to write charts.
+# When it is missing, the benchmark still prints tables and writes CSV and
+# JSON results. shell.nix includes it so the charts are reproducible.
+#
+# There are no pip packages to pin. If a future stage adds a required one,
+# pin it here and explain why the standard library was not enough.

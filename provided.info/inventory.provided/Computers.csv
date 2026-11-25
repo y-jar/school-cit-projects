@@ -1,0 +1,6 @@
+AssetTag,Manufacturer,Model,SerialNumber,CPU,RAM_GB,Storage_GB,OperatingSystem,Location,AssignedTo,PurchaseDate
+PC1001,Dell,OptiPlex 7090,DL7090A123,Intel i7-11700,16,512,Windows 11,MATH101,John Smith,2024-03-15
+PC1002,Lenovo,ThinkCentre M75s,LN75S456,AMD Ryzen 5 5600G,16,512,Windows 11,ENG202,Mary Johnson,2023-08-21
+PC1003,HP,EliteDesk 800 G6,HP800G6789,Intel i5-10500,8,256,Windows 10,SCI110,David Brown,2022-06-11
+PC1004,Dell,OptiPlex 7080,DL7080B234,Intel i7-10700,32,1024,Windows 11,IT205,Susan Lee,2024-01-10
+PC1005,Lenovo,ThinkCentre M720,LN720C567,Intel i5-9500,16,512,Windows 10,LIB201,James Wilson,2021-11-30

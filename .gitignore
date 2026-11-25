@@ -1,0 +1,37 @@
+# .gitignore - AssetVault (CIT 244 wk13)
+# version: 0.1
+#
+# BUILD ROLE: keep caches and generated inventory outputs out of the repo.
+# DELIVER ROLE: the professor should see sources, docs, inputs, and test
+# files, not machine-local caches or throwaway working data.
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# Generated inputs and working outputs. The provided inputs stay tracked.
+data/generated/
+data/inventory.json
+data/rejected_rows.csv
+benchmark_results.csv
+benchmark_results.json
+benchmark_*.png
+*.bak
+
+# Deliverable copies in testfiles/ are intentional uploads.
+!docs/deliverables/testfiles/*.csv
+!docs/deliverables/testfiles/*.json
+!docs/deliverables/testfiles/*.png
+
+# Screenshot working files
+docs/deliverables/imgbin/*.tmp
+
+# IDEs and OS
+.DS_Store
+.vscode/
+.idea/
