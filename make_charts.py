@@ -8,8 +8,9 @@ Author: Jones Park.
 This module reads the real inventory and benchmark results and writes
 clean, top-down PNG charts for the write-up and PDF: a one-page dashboard
 of the working inventory, a scale-composition chart of the generated
-5000-record inventory, and a benchmark takeaway showing how sort time grows
-with record count. It uses the Agg backend, so it runs headless.
+15000-record benchmark inventory (5000 per type), and a benchmark takeaway
+showing how sort time grows with record count. It uses the Agg backend, so
+it runs headless.
 
 Usage:
     python3 make_charts.py

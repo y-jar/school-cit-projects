@@ -45,7 +45,7 @@ wk13/                     project root
   data/                   generated inputs and working outputs, gitignored
     generated/
       small/              500 rows per asset type
-      benchmark/          about 5000 combined rows
+      benchmark/          5000 rows per asset type
       fixtures/           small dirty and edge-case CSVs
     inventory.json
     rejected_rows.csv
@@ -306,7 +306,7 @@ eyeballed.
 3. `provided.info/inventory.provided/Servers.csv`: 5 rows, 12 columns.
 4. Generated small set: 500 rows per asset type under
    `data/generated/small/`.
-5. Generated benchmark set: about 5000 combined rows under
+5. Generated benchmark set: 5000 rows per asset type (15000 combined) under
    `data/generated/benchmark/`.
 6. Dirty fixtures under `data/generated/fixtures/`: duplicate `asset_id`,
    duplicate content, missing required field, bad date, bad IP, unknown

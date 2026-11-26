@@ -1,5 +1,5 @@
 # generate_test_data.py - AssetVault (CIT 244 wk13)
-# version: 0.8
+# version: 0.9
 
 """Deterministic synthetic CSV generator for AssetVault test data.
 
@@ -83,7 +83,7 @@ _FIRST_NAMES = ["John", "Jane", "James", "Mary", "Robert", "Linda"]
 _LAST_NAMES = ["Smith", "Wilson", "Brown", "Davis", "Miller", "Garcia"]
 
 _SMALL_DEFAULT = 500
-_BENCHMARK_DEFAULT = 5000
+_BENCHMARK_PER_TYPE = 5000
 
 
 def _date_between(rng: random.Random, start_year: int, end_year: int) -> str:
@@ -173,14 +173,6 @@ def generate_tier(out_dir: Path, asset_type: str, count: int, seed: int) -> Path
     builder = _ROW_BUILDERS[asset_type]
     rows = [builder(rng, index) for index in range(1, count + 1)]
     return _write_csv(out_dir / f"{asset_type.capitalize()}s.csv", header, rows)
-
-
-def _benchmark_split(total: int) -> tuple[int, int, int]:
-    """Split a benchmark total into computer/printer/server counts."""
-    computers = round(total * 0.4)
-    printers = round(total * 0.3)
-    servers = total - computers - printers
-    return computers, printers, servers
 
 
 def generate_fixtures(out_dir: Path) -> list[Path]:
@@ -295,12 +287,11 @@ def run(
             )
 
     def benchmark() -> None:
-        computers, printers, servers = _benchmark_split(count if count else _BENCHMARK_DEFAULT)
-        splits = {"computer": computers, "printer": printers, "server": servers}
+        per_type = count if count else _BENCHMARK_PER_TYPE
         types = [asset_type] if asset_type else list(HEADERS)
         for asset_kind in types:
             written.append(
-                generate_tier(out_root / "benchmark", asset_kind, splits[asset_kind], seed)
+                generate_tier(out_root / "benchmark", asset_kind, per_type, seed)
             )
 
     def fixtures() -> None:

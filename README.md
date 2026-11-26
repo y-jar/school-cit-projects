@@ -4,13 +4,16 @@ CIT 244 Python II, week 13. A unified IT asset inventory system that
 consolidates computer, printer, and server spreadsheets into one portable
 JSON file, plus a management GUI and a search and sort benchmark app.
 
-<!-- version: 0.9 -->
+<!-- version: 0.10 -->
 
 ## Status
 
 Complete. All eight modules are done and the full suite passes 164 tests.
-v0.9 added boss-facing charts and a clean PDF. The deliverable write-up is
-at `docs/deliverables/park.jones.assetvaultwk13.md` with its PDF generated
+v0.9 added boss-facing charts and a clean PDF; v0.10 regenerated the
+benchmark tier at 5000 entries per type (15000 records) so the sort and
+search tests run against files that meet the 5000-entry requirement. The
+deliverable write-up is at
+`docs/deliverables/park.jones.assetvaultwk13.md` with its PDF generated
 by pandoc + xelatex, and test files live under `docs/deliverables/testfiles/`.
 
 ## What the assignment asks for
@@ -77,6 +80,7 @@ pandoc park.jones.assetvaultwk13.md -o park.jones.assetvaultwk13.pdf \
 
 ## Per-version features
 
+- v0.10: benchmark tier regenerated at 5000 entries per type (15000 records).
 - v0.9: boss charts, tidy write-up, and a clean pandoc + xelatex PDF.
 - v0.8: GUI fixes, dark theme, auto-category detection, CSV and SQL export.
 - v0.7: fixtures. Frozen `tests/fixtures/` plus `tests/test_fixtures.py`.

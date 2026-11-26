@@ -1,6 +1,6 @@
 # Product Specification Document: AssetVault
 
-<!-- version: 0.2 -->
+<!-- version: 0.3 -->
 
 <!--
 MODEL INSTRUCTION
@@ -16,7 +16,7 @@ DELIVER ROLE: cite section numbers in the code review and test summary.
 | Course / week | CIT 244: Python II, week 13 |
 | Student | Park, Jones |
 | Project | AssetVault: unified IT asset inventory |
-| Document version | 0.2 |
+| Document version | 0.3 |
 | Date | 2026-11-23 |
 | Runtime | Python 3.13, Tkinter, standard library first |
 | Test runner | pytest through `shell.nix` |
@@ -520,7 +520,7 @@ python3 generate_test_data.py --preset fixtures
 ```
 
 - `--seed` defaults to 244 and makes the output deterministic.
-- `--count` overrides the preset row count.
+- `--count` overrides the per-type row count.
 - `--out` overrides the output root, default `data/generated`.
 - The generator never writes into `provided.info/`.
 
@@ -529,7 +529,7 @@ python3 generate_test_data.py --preset fixtures
 | Preset | Output | Rows |
 |--------|--------|------|
 | `small` | `small/Computers.csv`, `small/Printers.csv`, `small/Servers.csv` | 500 each, 1500 total |
-| `benchmark` | `benchmark/Computers.csv`, `benchmark/Printers.csv`, `benchmark/Servers.csv` | about 5000 combined, default split 2000 / 1500 / 1500 |
+| `benchmark` | `benchmark/Computers.csv`, `benchmark/Printers.csv`, `benchmark/Servers.csv` | 5000 each, 15000 combined |
 | `fixtures` | `fixtures/*.csv` | small dirty files with documented counts |
 | `all` | all three tiers | as above |
 
@@ -796,7 +796,7 @@ inventory.json -> benchmark_app -> results CSV, JSON, optional PNG
 ### 11.2 Generated data contract
 
 - Small preset: 500 rows per type, 1500 total.
-- Benchmark preset: about 5000 total.
+- Benchmark preset: 5000 rows per type, 15000 combined.
 - Every generated CSV uses the provided header for its type.
 - The same seed produces the same output.
 - Dirty fixtures produce the exact quarantine counts documented in
@@ -907,7 +907,8 @@ Decisions already locked with Jar:
 3. Duplicate `asset_id`: first wins, later rows quarantined.
 4. Primary store: dict keyed by `asset_id` plus an order list.
 5. Multi-file input in one conversion run.
-6. Test data: 500 rows per type plus about 5000 combined, deterministic seed.
+6. Test data: 500 rows per type plus 5000 rows per type for benchmarks,
+   deterministic seed.
 7. Benchmark output: CSV and JSON always, PNG optional.
 8. Prompt logs in `ai.log/stgN.md`.
 

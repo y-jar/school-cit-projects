@@ -1,8 +1,8 @@
 # AssetVault Test Results Log
 
-Version: v0.9 | Latest run: 2026-11-25 | Runner: nix-shell --run 'python3 -m pytest -v' | 164/164 passed
+Version: v0.10 | Latest run: 2026-11-25 | Runner: nix-shell --run 'python3 -m pytest -v' | 164/164 passed
 
-<!-- version: 0.9 -->
+<!-- version: 0.10 -->
 
 <!--
 MODEL INSTRUCTION
@@ -12,7 +12,45 @@ DELIVER ROLE: the appendix evidence for the write-up.
 Never invent a run, a pass count, or command output.
 -->
 
-## v0.9 run - 2026-11-25 (latest, 164/164 passed)
+## v0.10 run - 2026-11-25 (latest, 164/164 passed)
+
+Cleanup before submission. Regenerated the benchmark tier at 5000 entries
+per type (15000 records) so the sort and search tests run against files that
+meet the professor's 5000-entry requirement. `generate_test_data.py` now
+writes 5000 rows per type for the benchmark preset (removed the 2000/1500/
+1500 split), the converter rebuilt the 15000-record `benchmark/inventory.json`,
+and the benchmark re-ran in 47.39s over 475 trials. Removed stray generated
+outputs from `provided.info/` and `data/`, and deleted duplicate screenshot
+working files. Renamed one generator test to assert 5000 rows per file.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| generator | benchmark tier per file | test_benchmark_preset_writes_5000_per_file | PASSED |
+| full suite | all modules | 164 tests | PASSED |
+
+Live run (real):
+
+```text
+$ python3 generate_test_data.py --preset benchmark --seed 244
+(5001 lines each: Computers.csv, Printers.csv, Servers.csv)
+
+$ python3 convert_app.py data/generated/benchmark/*.csv --out data/generated/benchmark/inventory.json
+(valid: 15000, quarantined: 0, storage converted: 5000)
+
+$ python3 benchmark_app.py data/generated/benchmark/inventory.json
+(total benchmark time: 47.39s over 475 trials)
+```
+
+```text
+============================= 164 passed in 0.66s ==============================
+```
+
+## Thoughts (Jar)
+
+- [AI INPUT] Confirm the benchmark CSVs now read 5000 rows each and the
+  write-up and PDF reflect the 15000-record inventory before exporting.
+
+## v0.9 run - 2026-11-25 (archived, 164/164 passed)
 
 Stage 10 added boss-facing charts, tidied the write-up, and produced a clean
 PDF. `make_charts.py` renders the dashboard, scale composition, and benchmark

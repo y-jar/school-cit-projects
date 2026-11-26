@@ -1,13 +1,13 @@
 # AssetVault - CIT 244 Python II, Week 13
 
-<!-- version: 0.2 -->
+<!-- version: 0.3 -->
 
 | Field | Value |
 |-------|-------|
 | Course / week | CIT 244: Python II, week 13 |
 | Student | Jones Park |
 | Project | AssetVault: unified IT asset inventory |
-| Versions covered | v0.1 through v0.8 (code), v0.9 (deliverable) |
+| Versions covered | v0.1 through v0.10 |
 | Date | 2026-11-25 |
 | Environment | Python 3.13.17, Tkinter 8.6, pytest 9.0.3, matplotlib 3.10.9, pandoc + xelatex for the PDF, via `shell.nix` |
 | Model used | opencode-go/deepseek-v4-pro |
@@ -53,8 +53,9 @@ One file, one place, everything traceable.
 ![AssetVault at a glance](imgbin/boss_dashboard.png){width=90%}
 
 The chart above is the working inventory. The next two show the story at
-scale: the generated 5000-record inventory keeps the same 40/30/30 split,
-and the benchmark shows why the built-in sort is the one to keep.
+scale: the generated inventory holds 5000 records per type (15000 total) in
+an even three-way split, and the benchmark shows why the built-in sort is
+the one to keep.
 
 ![Generated inventory composition](imgbin/scale_composition.png){width=55%}
 
@@ -69,7 +70,7 @@ and the benchmark shows why the built-in sort is the one to keep.
 
 The provided inputs are three CSVs with 5 data rows each (11, 10, and 12
 columns), and they are read-only. The generator `generate_test_data.py`
-produces 500 rows per type for testing and about 5000 combined rows for the
+produces 500 rows per type for testing and 5000 rows per type for the
 benchmark, with a fixed seed.
 
 ## 2. Part 1: schema analysis and design
@@ -311,33 +312,34 @@ Bubble, insertion, merge, quick (median-of-three pivot,
 
 ### 5.3 Results
 
-Median times in milliseconds, real run over the 5000-record inventory:
+Median times in milliseconds, real run over the 15000-record generated
+inventory (the harness samples up to 5000 records per size):
 
 ```text
 === search ===
 algorithm      key                   100        500       1000       2500       5000
-linear_id      asset_id            0.003      0.011      0.024      0.065      0.146
-binary_id      asset_id            0.001      0.001      0.001      0.002      0.002
+linear_id      asset_id            0.003      0.011      0.024      0.067      0.156
+binary_id      asset_id            0.001      0.001      0.001      0.001      0.002
 dict_id        asset_id            0.000      0.000      0.000      0.000      0.000
 linear_field   location            0.000      0.000      0.000      0.000      0.000
 
 === sort ===
 algorithm      key                   100        500       1000       2500       5000
-bubble         asset_id            0.430     11.759     51.251    335.259   1470.182
-bubble         ram_gb              0.692     18.400     75.802    527.109   2251.278
-bubble         purchase_date       0.419     11.171     47.227    318.357   1369.205
-insertion      asset_id            0.213      5.811     24.967    160.981    667.850
-insertion      ram_gb              0.311      7.623     32.570    199.849    836.558
-insertion      purchase_date       0.162      4.001     16.287    104.857    422.362
-merge          asset_id            0.097      0.610      1.319      3.783      8.276
-merge          ram_gb              0.124      0.791      1.746      4.991     11.064
-merge          purchase_date       0.095      0.594      1.299      3.758      8.169
-quick          asset_id            0.053      0.378      0.877      2.478      5.664
-quick          ram_gb              0.116      1.784      6.582     41.131    162.938
-quick          purchase_date       0.151      2.714     10.411     56.550    240.362
-timsort        asset_id            0.005      0.038      0.099      0.308      0.732
-timsort        ram_gb              0.008      0.039      0.081      0.267      0.604
-timsort        purchase_date       0.006      0.034      0.082      0.248      0.523
+bubble         asset_id            0.434     11.782     50.312    337.439   1489.245
+bubble         ram_gb              0.686     18.045     76.550    528.331   2257.849
+bubble         purchase_date       0.391     10.796     45.600    301.982   1294.600
+insertion      asset_id            0.242      5.891     24.765    158.246    662.028
+insertion      ram_gb              0.270      6.921     30.007    198.775    828.966
+insertion      purchase_date       0.114      3.488     13.468     94.290    360.313
+merge          asset_id            0.092      0.579      1.303      3.807      8.114
+merge          ram_gb              0.128      0.760      1.731      4.984     11.078
+merge          purchase_date       0.091      0.565      1.262      3.613      8.057
+quick          asset_id            0.051      0.375      0.865      2.652      5.658
+quick          ram_gb              0.120      1.953      7.213     43.906    178.424
+quick          purchase_date       0.132      2.870     12.410     69.322    283.283
+timsort        asset_id            0.006      0.038      0.092      0.305      0.726
+timsort        ram_gb              0.008      0.039      0.081      0.276      1.026
+timsort        purchase_date       0.006      0.033      0.069      0.216      0.547
 ```
 
 The same data is plotted in the takeaway chart (section 1.1). Full results
@@ -364,11 +366,13 @@ are in `benchmark_results.csv` and `benchmark_results.json`.
 ## 6. Thoughts and prompt timeline
 
 Every prompt and an accurate response summary are logged word for word in
-`ai.log/stg1.md` through `ai.log/stg10.md`. The session opened with a
+`ai.log/stg1.md` through `ai.log/stg11.md`. The session opened with a
 planning prompt that produced the stage-based plan, and Jar approved it.
 Each stage then landed one module plus its tests. Stage 9 added the popup
 fix, dark theme, auto-category detection, and CSV and SQL export after
-Jar's review; stage 10 produced the boss-facing charts and this PDF.
+Jar's review; stage 10 produced the boss-facing charts and this PDF; stage
+11 closed the pre-submission gaps (5000-entry benchmark files, cleanup of
+stray generated outputs, and a refreshed PDF).
 
 ## 7. Test results summary
 
@@ -401,7 +405,7 @@ The full suite is green:
 - The JSON is rewritten as a whole file, which is fine at this scale.
 - Quick sort degrades on low-cardinality keys, as the results show.
 - The provided data has only 15 records, so the boss dashboard is small; the
-  scale composition chart shows the same split at 5000 records.
+  scale composition chart shows the split at 5000 records per type.
 
 What I would do differently: pin a faster pivot strategy for quick sort on
 duplicate-heavy keys, and consider an optimized bubble sort with an early
@@ -433,7 +437,7 @@ exit flag so the sorted-case cost is visible in the numbers.
 | `inventory_store.py` | JSON save and load |
 | `make_charts.py` | boss-facing charts |
 | `tests/` | 164-test pytest suite and frozen fixtures |
-| `ai.log/stg1.md` through `stg10.md` | word-for-word prompt logs |
+| `ai.log/stg1.md` through `stg11.md` | word-for-word prompt logs |
 | `results.md` | full life-cycle test log |
 
 ### 9.3 How to run

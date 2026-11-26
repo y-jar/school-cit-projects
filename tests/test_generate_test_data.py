@@ -1,5 +1,5 @@
 # test_generate_test_data.py - AssetVault (CIT 244 wk13)
-# version: 0.3
+# version: 0.4
 
 """Tests for generate_test_data.py: counts, headers, determinism, fixtures."""
 
@@ -51,13 +51,12 @@ def test_small_preset_produces_three_files(tmp_path):
         assert len(rows) == 501
 
 
-def test_benchmark_preset_total_is_5000(tmp_path):
+def test_benchmark_preset_writes_5000_per_file(tmp_path):
     run("benchmark", None, None, str(tmp_path), 244)
-    total = 0
     for name in ("Computers.csv", "Printers.csv", "Servers.csv"):
         path = tmp_path / "benchmark" / name
-        total += len(list(csv.reader(open(path, newline=""))) ) - 1
-    assert total == 5000
+        rows = list(csv.reader(open(path, newline="")))
+        assert len(rows) == 5001
 
 
 def test_same_seed_is_deterministic(tmp_path):

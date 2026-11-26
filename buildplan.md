@@ -30,7 +30,7 @@ stop and ask Jar.
 - Multi-file input: the converter accepts several CSVs in one run. Asset
   type comes from the file name, then from the column signature.
 - Test data: `generate_test_data.py` makes 500 rows per type for small
-  tests and about 5000 combined rows for benchmarks, with a fixed seed.
+  tests and 5000 rows per type for benchmarks, with a fixed seed.
 - Prompt logs: one word-for-word file per stage at `ai.log/stgN.md`.
 - Deliverables: `docs/deliverables/park.jones.assetvaultwk13.md` plus `.pdf`,
   and test files under `docs/deliverables/testfiles/`.
@@ -146,7 +146,7 @@ Files: `generate_test_data.py`, `tests/test_generate_test_data.py`.
    storage, operating systems, locations, users, dates, IPs, printer types,
    page counts, racks, and warranty dates.
 4. Small tier: 500 rows per type under `data/generated/small/`.
-5. Benchmark tier: about 5000 combined rows under `data/generated/benchmark/`.
+5. Benchmark tier: 5000 rows per type under `data/generated/benchmark/`.
 6. Fixtures tier: dirty files for duplicate id, duplicate content, missing
    required, bad date, bad IP, unknown type, mixed type casing, empty file,
    header-only file, unexpected columns, and extra cells.
