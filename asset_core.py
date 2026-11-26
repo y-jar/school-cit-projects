@@ -1,5 +1,5 @@
 # asset_core.py - AssetVault (CIT 244 wk13)
-# version: 0.2
+# version: 0.8
 
 """Shared schema, normalization, validation, provenance, and collision rules.
 
@@ -539,6 +539,7 @@ class ImportReport:
     slash_dates: int = 0
     extra_cells: int = 0
     storage_converted: int = 0
+    category_detected: int = 0
 
     def record_error(self, code: str) -> None:
         """Increment the matching count for one error code."""
@@ -582,6 +583,7 @@ class ImportReport:
             f"slash dates: {self.slash_dates}",
             f"extra cells: {self.extra_cells}",
             f"storage converted: {self.storage_converted}",
+            f"category detected: {self.category_detected}",
         ]
         return "\n".join(lines)
 

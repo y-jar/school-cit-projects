@@ -57,6 +57,12 @@ stop and ask Jar.
   in `ai.log/stg7.md`.
 - Stage 8: packaging. The deliverable Markdown and testfiles are written;
   the PDF is a manual CherryTree export. Logged in `ai.log/stg8.md`.
+- Stage 9: Jar's revisions. Popup focus hardening, dark theme, scored
+  auto-category detection with a chooser, and CSV and SQL export. Full suite
+  passes 161/161. Logged in `ai.log/stg9.md`.
+- Stage 10: deliverable polish. Boss-facing charts, a tidied write-up, and
+  a pandoc + xelatex PDF. Full suite passes 164/164. Logged in
+  `ai.log/stg10.md`.
 
 ## Environment facts already checked
 

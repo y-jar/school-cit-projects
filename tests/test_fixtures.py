@@ -37,6 +37,7 @@ _EXPECTED = {
         "valid": 3, "duplicate_asset_id": 1, "missing_required": 1,
         "invalid_date": 1, "quarantined": 2,
     },
+    "lab_machines.csv": {"valid": 2, "category_detected": 1, "quarantined": 0},
 }
 
 
@@ -47,6 +48,14 @@ def test_frozen_fixture_counts(tmp_path, fixture, expected):
         assert getattr(report, attribute) == value, (
             f"{fixture}: report.{attribute} = {getattr(report, attribute)}, expected {value}"
         )
+
+
+def test_frozen_fixture_lab_machines_records_detected_type(tmp_path):
+    inventory, report = _convert_one(tmp_path, "lab_machines.csv")
+    assert inventory.meta["detected_types"] == {"lab_machines.csv": "computer"}
+    assert report.category_detected == 1
+    for record in inventory.assets.values():
+        assert record["asset_type"] == "computer"
 
 
 def test_all_frozen_fixtures_exist():

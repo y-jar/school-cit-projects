@@ -79,9 +79,9 @@ def test_different_seed_changes_output(tmp_path):
     ).read_bytes()
 
 
-def test_fixtures_tier_creates_twelve_files(tmp_path):
+def test_fixtures_tier_creates_thirteen_files(tmp_path):
     written = generate_fixtures(tmp_path / "fixtures")
-    assert len(written) == 12
+    assert len(written) == 13
     for path in written:
         assert path.exists()
 

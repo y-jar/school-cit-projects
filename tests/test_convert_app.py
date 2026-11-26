@@ -1,12 +1,12 @@
 # test_convert_app.py - AssetVault (CIT 244 wk13)
-# version: 0.4
+# version: 0.8
 
 """Tests for convert_app.py: provided conversion and dirty fixture counts."""
 
 import csv
 from pathlib import Path
 
-from convert_app import convert_paths
+from convert_app import convert_paths, detect_file_types, detect_type_from_signature
 from generate_test_data import generate_fixtures
 from inventory_store import load_inventory
 
@@ -139,3 +139,19 @@ def test_fixture_all_problems(tmp_path):
     assert report.missing_required == 1
     assert report.invalid_date == 1
     assert report.quarantined == 2
+
+
+def test_detect_signature_near_miss_computer():
+    header = ["AssetTag", "Manufacturer", "Model", "SerialNumber", "CPU",
+              "RAM_GB", "OperatingSystem", "Location", "AssignedTo", "PurchaseDate"]
+    assert detect_type_from_signature(header) == "computer"
+
+
+def test_detect_signature_unknown():
+    assert detect_type_from_signature(["FieldA", "FieldB"]) is None
+
+
+def test_detect_file_types_unknown(tmp_path):
+    generate_fixtures(tmp_path / "fixtures")
+    types = detect_file_types([str(tmp_path / "fixtures" / "unknown_type.csv")])
+    assert types == {"unknown_type.csv": None}

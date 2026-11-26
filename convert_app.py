@@ -1,5 +1,5 @@
 # convert_app.py - AssetVault (CIT 244 wk13)
-# version: 0.4
+# version: 0.8
 
 """Data conversion utility: legacy CSVs to a portable JSON inventory.
 
@@ -34,6 +34,27 @@ _NAME_KEYWORDS = {
     "printer": ("printer", "print"),
 }
 
+# Expected legacy columns per type, lowercased, for signature scoring. A
+# near-miss file (a misspelled name or a missing column) still scores high
+# enough to be recognized.
+TYPE_EXPECTED_COLUMNS = {
+    "computer": {
+        "assettag", "manufacturer", "model", "serialnumber", "cpu", "ram_gb",
+        "storage_gb", "operatingsystem", "location", "assignedto", "purchasedate",
+    },
+    "printer": {
+        "assettag", "manufacturer", "model", "serialnumber", "ipaddress",
+        "printertype", "tonermodel", "location", "networkport", "monthlypagecount",
+    },
+    "server": {
+        "assettag", "manufacturer", "model", "serialnumber", "cpu", "ram_gb",
+        "storage_tb", "operatingsystem", "ipaddress", "rack", "virtualizationhost",
+        "warrantyexpiration",
+    },
+}
+
+_SIGNATURE_THRESHOLD = 0.5
+
 
 def detect_type_from_name(filename: str) -> str | None:
     """Detect an asset type from a file name, or None when it matches none."""
@@ -45,15 +66,53 @@ def detect_type_from_name(filename: str) -> str | None:
 
 
 def detect_type_from_signature(header: list[str]) -> str | None:
-    """Detect an asset type from a column signature, or None."""
+    """Detect an asset type from a column signature, or None.
+
+    Scores each type by the fraction of its expected columns that are
+    present, then returns the unique best type when it meets the threshold
+    and beats every other type. This recognizes near-miss files (a misspelled
+    name, or one missing column) that the old exact rules would reject.
+    """
     columns = {column.strip().lower() for column in header}
-    if "printertype" in columns or "monthlypagecount" in columns:
-        return "printer"
-    if "rack" in columns or "virtualizationhost" in columns or "warrantyexpiration" in columns:
-        return "server"
-    if "cpu" in columns and "ram_gb" in columns and "storage_gb" in columns:
-        return "computer"
+    scores = {
+        asset_type: len(TYPE_EXPECTED_COLUMNS[asset_type] & columns)
+        / len(TYPE_EXPECTED_COLUMNS[asset_type])
+        for asset_type in TYPE_EXPECTED_COLUMNS
+    }
+    best_type, best_score = max(scores.items(), key=lambda item: item[1])
+    if best_score < _SIGNATURE_THRESHOLD:
+        return None
+    if list(scores.values()).count(best_score) > 1:
+        return None
+    return best_type
+
+
+def _read_header(path: str) -> list[str] | None:
+    """Return the header row of a CSV, or None when the file has no rows."""
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.reader(handle)
+        try:
+            return [str(column).strip() for column in next(reader)]
+        except StopIteration:
+            return None
+
+
+def detect_file_type(filename: str, header: list[str] | None) -> str | None:
+    """Return the detected type for one file, name first then signature."""
+    by_name = detect_type_from_name(filename)
+    if by_name is not None:
+        return by_name
+    if header is not None:
+        return detect_type_from_signature(header)
     return None
+
+
+def detect_file_types(paths: list[str]) -> dict[str, str | None]:
+    """Map each path to its detected type, or None when undetectable."""
+    result = {}
+    for path in paths:
+        result[Path(path).name] = detect_file_type(Path(path).name, _read_header(path))
+    return result
 
 
 def _utc_now() -> str:
@@ -90,10 +149,12 @@ def _write_rejected(
 def _convert(
     paths: list[str],
     imported_at: str,
+    type_overrides: dict | None = None,
 ) -> tuple[Inventory, ImportReport, list, list[str]]:
     """Build an inventory and report from ``paths`` without writing files."""
     report = ImportReport()
     report.files_read = len(paths)
+    type_overrides = type_overrides or {}
 
     existing: dict = {}
     pending: list[tuple[dict, dict, list[str]]] = []
@@ -102,6 +163,7 @@ def _convert(
     column_order: list[str] = []
     import_order: list[str] = []
     counters: dict = {}
+    detected_types: dict[str, str] = {}
 
     for path in paths:
         filename = Path(path).name
@@ -118,7 +180,11 @@ def _convert(
                 if column not in column_order:
                     column_order.append(column)
 
-            file_type = detect_type_from_name(filename) or detect_type_from_signature(header)
+            file_type = detect_file_type(filename, header)
+            if file_type is not None and detect_type_from_name(filename) is None:
+                detected_types[filename] = file_type
+            if filename in type_overrides:
+                file_type = type_overrides[filename]
 
             for line_number, row in enumerate(reader, start=2):
                 report.rows_read += 1
@@ -164,6 +230,7 @@ def _convert(
     report.add(merge_report)
     report.slash_dates = counters.get("slash_dates", 0)
     report.storage_converted = counters.get("storage_converted", 0)
+    report.category_detected = len(detected_types)
 
     inventory = Inventory()
     for record in accepted:
@@ -172,6 +239,7 @@ def _convert(
         "source_files": [Path(path).name for path in paths],
         "import_order": import_order,
         "counts_by_type": _counts_by_type(inventory),
+        "detected_types": detected_types,
     }
 
     rejected_entries: list = []
@@ -186,11 +254,11 @@ def _convert(
     return inventory, report, rejected_entries, column_order
 
 
-def convert_in_memory(paths: list[str], imported_at: str | None = None):
+def convert_in_memory(paths: list[str], imported_at: str | None = None, type_overrides: dict | None = None):
     """Convert CSVs into an inventory and report without writing files."""
     if imported_at is None:
         imported_at = _utc_now()
-    inventory, report, rejected_entries, _column_order = _convert(paths, imported_at)
+    inventory, report, rejected_entries, _column_order = _convert(paths, imported_at, type_overrides)
     return inventory, report, rejected_entries
 
 
@@ -198,6 +266,7 @@ def convert_paths(
     paths: list[str],
     out_path: str | Path,
     imported_at: str | None = None,
+    type_overrides: dict | None = None,
 ) -> tuple[Inventory, ImportReport, list]:
     """Convert every CSV in ``paths`` into one inventory and a report.
 
@@ -207,7 +276,7 @@ def convert_paths(
     if imported_at is None:
         imported_at = _utc_now()
 
-    inventory, report, rejected_entries, column_order = _convert(paths, imported_at)
+    inventory, report, rejected_entries, column_order = _convert(paths, imported_at, type_overrides)
 
     save_inventory(inventory, Path(out_path))
     _write_rejected(rejected_entries, column_order, Path(out_path).parent / "rejected_rows.csv")

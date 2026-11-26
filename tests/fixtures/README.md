@@ -2,7 +2,7 @@
 
 <!-- version: 0.1 -->
 
-These are frozen copies of the twelve dirty and edge-case fixtures that
+These are frozen copies of the thirteen dirty and edge-case fixtures that
 `generate_test_data.py --preset fixtures` produces. They are committed so
 the converter tests do not depend on the generated (gitignored) tier.
 
@@ -23,3 +23,4 @@ counts below are asserted exactly in `tests/test_fixtures.py`.
 | `unexpected_columns.csv` | extra Notes column, missing Location | valid 1, quarantined 0 |
 | `extra_cells.csv` | one row with one extra cell | valid 1, extra_cells 1 |
 | `all_problems.csv` | duplicate id, blank tag, and bad date in one file | valid 3, duplicate_asset_id 1, missing_required 1, invalid_date 1, quarantined 2 |
+| `lab_machines.csv` | no type keyword in the name, missing the Storage_GB column | valid 2, category_detected 1, quarantined 0 |

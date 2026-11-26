@@ -1,21 +1,21 @@
 # AssetVault - CIT 244 Python II, Week 13
 
-<!-- version: 0.1 -->
+<!-- version: 0.2 -->
 
 | Field | Value |
 |-------|-------|
 | Course / week | CIT 244: Python II, week 13 |
 | Student | Jones Park |
 | Project | AssetVault: unified IT asset inventory |
-| Versions covered | v0.1 through v0.7 |
+| Versions covered | v0.1 through v0.8 (code), v0.9 (deliverable) |
 | Date | 2026-11-25 |
-| Environment | Python 3.13.17, Tkinter 8.6, pytest 9.0.3, matplotlib 3.10.9, via `shell.nix` |
+| Environment | Python 3.13.17, Tkinter 8.6, pytest 9.0.3, matplotlib 3.10.9, pandoc + xelatex for the PDF, via `shell.nix` |
 | Model used | opencode-go/deepseek-v4-pro |
-| Tests | 153 passed (full suite) |
+| Tests | 164 passed (full suite) |
 
 ## Table of contents
 
-1. Overview
+1. Overview and executive summary
 2. Part 1: schema analysis and design
 3. Part 2: data conversion utility
 4. Part 3: inventory management GUI
@@ -25,13 +25,40 @@
 8. Limitations and reflection
 9. Appendix
 
-## 1. Overview
+## 1. Overview and executive summary
 
 AssetVault consolidates three legacy spreadsheets (computers, printers,
 servers) into one portable JSON inventory, then provides three applications
 on top of that inventory: a conversion utility, a management GUI, and a
 search and sort benchmark. A shared module owns the schema so no
 application duplicates a rule.
+
+### 1.1 For the boss
+
+One file, one place, everything traceable.
+
+- **15 devices** in one inventory: 5 computers, 5 printers, 5 servers.
+- Every record carries its **source file, source line, and import time**, so
+  a messy legacy row can always be traced back.
+- The **GUI** searches, filters, adds, edits, deletes, saves, and now
+  **exports to CSV and SQL** for a quick handoff.
+- Files with a misspelled name are **auto-detected by their columns** and
+  reported; files that cannot be detected are flagged for a person to
+  confirm, never silently guessed.
+- On performance: the primary store finds any asset **instantly** (hash
+  lookup). Sorting 5000 records takes **under a millisecond** with the
+  built-in sort, versus **over a second** for bubble sort, so the app uses
+  the right tool for the size.
+
+![AssetVault at a glance](imgbin/boss_dashboard.png){width=90%}
+
+The chart above is the working inventory. The next two show the story at
+scale: the generated 5000-record inventory keeps the same 40/30/30 split,
+and the benchmark shows why the built-in sort is the one to keep.
+
+![Generated inventory composition](imgbin/scale_composition.png){width=55%}
+
+![Sort time vs record count](imgbin/benchmark_takeaway.png){width=55%}
 
 | Part | Application | Modules |
 |------|-------------|---------|
@@ -99,24 +126,24 @@ implemented in `build_record` (`asset_core.py:315`).
 | Unified key | Computers | Printers | Servers |
 |-------------|-----------|----------|---------|
 | `asset_id` | `AssetTag` | `AssetTag` | `AssetTag` |
+| `assigned_to` | `AssignedTo` | null | null |
+| `details.cpu` | `CPU` | null | `CPU` |
+| `details.ip_address` | null | `IPAddress` | `IPAddress` |
+| `details.network_port` | null | `NetworkPort` | null |
+| `details.os` | `OperatingSystem` | null | `OperatingSystem` |
+| `details.page_count` | null | `MonthlyPageCount` | null |
+| `details.printer_type` | null | `PrinterType` | null |
+| `details.rack_unit` | null | null | `Rack` |
+| `details.ram_gb` | `RAM_GB` | null | `RAM_GB` |
+| `details.role` | null | null | `VirtualizationHost` |
+| `details.storage_gb` | `Storage_GB` | null | `Storage_TB` converted |
+| `details.toner_model` | null | `TonerModel` | null |
+| `location` | `Location` | `Location` | null |
 | `manufacturer` | `Manufacturer` | `Manufacturer` | `Manufacturer` |
 | `model` | `Model` | `Model` | `Model` |
-| `serial_number` | `SerialNumber` | `SerialNumber` | `SerialNumber` |
-| `location` | `Location` | `Location` | null |
 | `purchase_date` | `PurchaseDate` | null | null |
+| `serial_number` | `SerialNumber` | `SerialNumber` | `SerialNumber` |
 | `warranty_end` | null | null | `WarrantyExpiration` |
-| `assigned_to` | `AssignedTo` | null | null |
-| `details.os` | `OperatingSystem` | null | `OperatingSystem` |
-| `details.cpu` | `CPU` | null | `CPU` |
-| `details.ram_gb` | `RAM_GB` | null | `RAM_GB` |
-| `details.storage_gb` | `Storage_GB` | null | `Storage_TB` converted |
-| `details.ip_address` | null | `IPAddress` | `IPAddress` |
-| `details.printer_type` | null | `PrinterType` | null |
-| `details.toner_model` | null | `TonerModel` | null |
-| `details.network_port` | null | `NetworkPort` | null |
-| `details.page_count` | null | `MonthlyPageCount` | null |
-| `details.rack_unit` | null | null | `Rack` |
-| `details.role` | null | null | `VirtualizationHost` |
 
 ### 2.4 Normalization and validation
 
@@ -172,21 +199,30 @@ sorting and searching benchmark a natural list to work on. The trade-off is
 that the two structures must stay in sync, which the loader checks on every
 load (`load_inventory`, `inventory_store.py:92`).
 
-### 3.2 Conversion flow
+### 3.2 Conversion flow and type detection
 
 The converter (`convert_app.py:90`) runs: detect type, read rows, build and
 validate each record, apply the first-wins rule, then write the inventory
-and the quarantine report. Type detection is name first, then column
-signature (`detect_type_from_name`, `convert_app.py:38`, and
+and the quarantine report. Type detection is name first, then a scored
+column signature (`detect_type_from_name`, `convert_app.py:38`, and
 `detect_type_from_signature`, `convert_app.py:47`). A `Type` or `AssetType`
 column, when present, wins for that row.
+
+The signature detector scores each type by the fraction of its expected
+columns that are present and accepts the unique best match above a
+threshold, so a file with a misspelled name or one missing column still
+lands in the right family. When the type comes from the signature rather
+than the name, it is counted as `category_detected` and recorded in
+`meta.detected_types`, which the GUI shows in its statistics.
 
 ### 3.3 Quarantine report
 
 Bad rows never crash the app and never silently overwrite good data. They
 are counted in an `ImportReport` (`asset_core.py:518`) and written to
 `rejected_rows.csv` with the original source columns plus `_errors`,
-`_source_file`, and `_source_line`.
+`_source_file`, and `_source_line`. In the GUI, a file whose type cannot be
+detected prompts the user to choose Computer, Printer, or Server, or to
+skip it, instead of being silently guessed.
 
 ### 3.4 Result
 
@@ -210,31 +246,47 @@ counts exactly.
 ## 4. Part 3: inventory management GUI
 
 The GUI (`AssetVaultApp`, `gui_app.py:302`) is a Tkinter and ttk window
-with a toolbar, a statistics panel, a Treeview table, and a status bar.
+with a toolbar, a statistics panel, a Treeview table, and a status bar,
+styled with a dark theme.
+
+![The inventory manager (dark theme)](imgbin/gui_main.png){width=55%}
 
 ### 4.1 Features
 
 - Open CSV(s), Load Inventory, Save Inventory, Add, Edit, Delete
+- Export CSV and Export SQL for a quick handoff
 - free-text search across `asset_id`, `hostname_or_name`, `department`,
   `location`, `assigned_to`, and detail values, case-insensitive
 - type filter (All / Computer / Printer / Server) and status filter
 - statistics: total assets, counts and percentages by type and status,
-  warranties expiring within 90 days, records missing a location or owner
+  warranties expiring within 90 days, records missing a location or owner,
+  and auto-detected categories
 - dirty-state title marker and a close prompt for unsaved changes
 - a modal add/edit form (`AssetForm`, `gui_app.py:129`) that builds records
   with the `asset_core` normalizers and validates with `validate_record`
+- an unknown-file chooser (`CategoryChooser`) when an import cannot be typed
 
-The view never owns schema rules. It imports the schema, the store, and the
-converter, and reuses `derive_hostname`, `derive_is_color`, and
-`derive_is_networked` from `asset_core.py`.
+The view never owns schema rules. It imports the schema, the store, the
+converter, and the exporter, and reuses `derive_hostname`, `derive_is_color`,
+and `derive_is_networked` from `asset_core.py`.
 
-### 4.2 Manual checks
+### 4.2 Popup focus fix
+
+On a Wayland window manager, the native confirmation dialogs did not appear
+until a key was pressed. Every dialog now lifts the root window and passes
+an explicit `parent`, and the form and chooser windows defer their `grab`
+until the window is visible. The before and after:
+
+![Popup before the fix](imgbin/widget_hanging_before.png){width=55%}
+
+![Popup and dark theme after the fix](imgbin/widget_hanging_after.png){width=55%}
+
+### 4.3 Manual checks
 
 The window was built on the host display and loaded the 15-record
 inventory. Search for a location matched 2 records, the Server filter
 matched 5, the Active status filter matched 15, and the statistics panel
-reported "Total assets: 15". A screenshot is saved at
-`docs/deliverables/imgbin/gui_main.png`.
+reported "Total assets: 15".
 
 ## 5. Part 4: data structure and algorithm analysis
 
@@ -288,9 +340,8 @@ timsort        ram_gb              0.008      0.039      0.081      0.267      0
 timsort        purchase_date       0.006      0.034      0.082      0.248      0.523
 ```
 
-The full results are in `benchmark_results.csv` and
-`benchmark_results.json`, and the charts are `benchmark_results_search.png`
-and `benchmark_results_sort.png`.
+The same data is plotted in the takeaway chart (section 1.1). Full results
+are in `benchmark_results.csv` and `benchmark_results.json`.
 
 ### 5.4 Analysis
 
@@ -313,12 +364,11 @@ and `benchmark_results_sort.png`.
 ## 6. Thoughts and prompt timeline
 
 Every prompt and an accurate response summary are logged word for word in
-`ai.log/stg1.md` through `ai.log/stg7.md`. The session opened with a
-planning prompt that produced the stage-based plan, and Jar approved it,
-resolving the open decisions (frozen fixtures, a required benchmark
-inventory, a manual CherryTree PDF export, per-stage version bumps, and the
-`docs/deliverables/imgbin/` screenshot folder). Each stage then landed one
-module plus its tests.
+`ai.log/stg1.md` through `ai.log/stg10.md`. The session opened with a
+planning prompt that produced the stage-based plan, and Jar approved it.
+Each stage then landed one module plus its tests. Stage 9 added the popup
+fix, dark theme, auto-category detection, and CSV and SQL export after
+Jar's review; stage 10 produced the boss-facing charts and this PDF.
 
 ## 7. Test results summary
 
@@ -327,15 +377,17 @@ module plus its tests.
 | core | schema, normalize, parse, build, validate, collisions | test_base_fields_match_psd, test_build_record_computer, test_merge_records_first_wins | PASSED |
 | generator | counts, headers, determinism | test_small_preset_produces_three_files, test_same_seed_is_deterministic | PASSED |
 | store | round-trip, errors | test_save_and_load_round_trip, test_load_mismatched_keys_and_order_raises | PASSED |
-| convert | provided files, quarantine | test_provided_files_convert_to_15_records, test_fixture_all_problems | PASSED |
+| convert | provided files, quarantine, detection | test_provided_files_convert_to_15_records, test_detect_signature_near_miss_computer | PASSED |
 | gui | details summary | test_details_summary_computer | PASSED |
 | benchmark | sort order, search targets | test_sort_algorithms_match_timsort_by_asset_id, test_dict_lookup_found_and_missing | PASSED |
 | fixtures | exact counts, safety | test_frozen_fixture_counts, test_converter_never_writes_to_provided | PASSED |
+| export | CSV and SQL round-trip | test_export_csv_round_trip, test_export_sql_executes_in_sqlite | PASSED |
+| charts | PNG output | test_boss_dashboard_writes_png | PASSED |
 
 The full suite is green:
 
 ```text
-============================= 153 passed in 0.15s ==============================
+============================= 164 passed in 0.59s ==============================
 ```
 
 ## 8. Limitations and reflection
@@ -348,7 +400,8 @@ The full suite is green:
 - Slash dates are read month first, matching the US convention.
 - The JSON is rewritten as a whole file, which is fine at this scale.
 - Quick sort degrades on low-cardinality keys, as the results show.
-- The GUI screenshot was captured but not visually verified by the model.
+- The provided data has only 15 records, so the boss dashboard is small; the
+  scale composition chart shows the same split at 5000 records.
 
 What I would do differently: pin a faster pivot strategy for quick sort on
 duplicate-heavy keys, and consider an optimized bubble sort with an early
@@ -360,24 +413,27 @@ exit flag so the sorted-case cost is visible in the numbers.
 
 | Problem | Fix |
 |---------|-----|
-| Server storage test assumed one TB value for all rows | assert `round(Storage_TB * 1024)` per row |
 | all_problems fixture row reused row-one content | gave it distinct content |
+| benchmark JSON dump failed on tuple summary keys | serialize the summary as a sorted list |
 | GUI fixture helpers converted before generating fixtures | `_convert_fixture` generates the tier first |
 | Quick sort mis-sorted equal-key lists | rewrote with a median-of-three Lomuto partition |
-| benchmark JSON dump failed on tuple summary keys | serialize the summary as a sorted list |
+| Popups needed a keypress to appear on Wayland | lift the root and pass an explicit `parent`, defer the window grab |
+| Server storage test assumed one TB value for all rows | assert `round(Storage_TB * 1024)` per row |
 
 ### 9.2 Files touched
 
 | File | Purpose |
 |------|---------|
 | `asset_core.py` | schema, normalization, validation, provenance, collisions |
-| `inventory_store.py` | JSON save and load |
-| `convert_app.py` | multi-file CSV to JSON and quarantine |
-| `gui_app.py`, `park.jones.assetvault.py` | Tkinter manager and entry point |
 | `benchmark_app.py` | search and sort harness |
+| `convert_app.py` | multi-file CSV to JSON, type detection, quarantine |
+| `export_inventory.py` | CSV and SQL export |
 | `generate_test_data.py` | synthetic CSV generator |
-| `tests/` | 153-test pytest suite and frozen fixtures |
-| `ai.log/stg1.md` through `stg7.md` | word-for-word prompt logs |
+| `gui_app.py`, `park.jones.assetvault.py` | Tkinter manager and entry point |
+| `inventory_store.py` | JSON save and load |
+| `make_charts.py` | boss-facing charts |
+| `tests/` | 164-test pytest suite and frozen fixtures |
+| `ai.log/stg1.md` through `stg10.md` | word-for-word prompt logs |
 | `results.md` | full life-cycle test log |
 
 ### 9.3 How to run
@@ -386,6 +442,11 @@ exit flag so the sorted-case cost is visible in the numbers.
 nix-shell
 python3 park.jones.assetvault.py
 python3 convert_app.py provided.info/inventory.provided/*.csv --out data/inventory.json
+python3 generate_test_data.py --preset all --seed 244
+python3 convert_app.py data/generated/benchmark/*.csv --out data/generated/benchmark/inventory.json
 python3 benchmark_app.py data/generated/benchmark/inventory.json
+python3 export_inventory.py data/inventory.json --format csv --out inventory.csv
+python3 export_inventory.py data/inventory.json --format sql --out inventory.sql
+python3 make_charts.py
 python3 -m pytest -v
 ```

@@ -1,5 +1,5 @@
 # generate_test_data.py - AssetVault (CIT 244 wk13)
-# version: 0.3
+# version: 0.8
 
 """Deterministic synthetic CSV generator for AssetVault test data.
 
@@ -259,6 +259,17 @@ def generate_fixtures(out_dir: Path) -> list[Path]:
         ["PC9101"] + computer_base[:9] + ["2024-13-40"],
         ["PC9601", "Lenovo", "ThinkCentre M720", "LN720C567", "Intel i5-9500",
          "16", "512", "Windows 10", "LIB201", "James Wilson", "2021-11-30"],
+    ]))
+
+    lab_machines_header = [
+        "AssetTag", "Manufacturer", "Model", "SerialNumber", "CPU", "RAM_GB",
+        "OperatingSystem", "Location", "AssignedTo", "PurchaseDate",
+    ]
+    written.append(_write_csv(out_dir / "lab_machines.csv", lab_machines_header, [
+        ["LM1001", "Dell", "OptiPlex 7090", "DL7090A123", "Intel i7-11700",
+         "16", "Windows 11", "MATH101", "John Smith", "2024-03-15"],
+        ["LM1002", "HP", "EliteDesk 800", "HP800B456", "Intel i5-9500",
+         "8", "Windows 10", "ENG202", "Jane Doe", "2023-01-10"],
     ]))
 
     return written

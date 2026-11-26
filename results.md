@@ -1,8 +1,8 @@
 # AssetVault Test Results Log
 
-Version: v0.7 | Latest run: 2026-11-25 | Runner: nix-shell --run 'python3 -m pytest -v' | 153/153 passed
+Version: v0.9 | Latest run: 2026-11-25 | Runner: nix-shell --run 'python3 -m pytest -v' | 164/164 passed
 
-<!-- version: 0.7 -->
+<!-- version: 0.9 -->
 
 <!--
 MODEL INSTRUCTION
@@ -12,7 +12,89 @@ DELIVER ROLE: the appendix evidence for the write-up.
 Never invent a run, a pass count, or command output.
 -->
 
-## v0.7 run - 2026-11-25 (latest, 153/153 passed)
+## v0.9 run - 2026-11-25 (latest, 164/164 passed)
+
+Stage 10 added boss-facing charts, tidied the write-up, and produced a clean
+PDF. `make_charts.py` renders the dashboard, scale composition, and benchmark
+takeaway charts from real data; `tests/test_make_charts.py` adds 3 smoke
+tests. The PDF builds with pandoc + xelatex.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| charts | PNG output | test_boss_dashboard_writes_png, test_benchmark_takeaway_writes_png | PASSED |
+
+No failed tests this version.
+
+Live run (real):
+
+```text
+$ python3 make_charts.py
+docs/deliverables/imgbin/boss_dashboard.png
+docs/deliverables/imgbin/scale_composition.png
+docs/deliverables/imgbin/benchmark_takeaway.png
+```
+
+```text
+$ pandoc park.jones.assetvaultwk13.md -o park.jones.assetvaultwk13.pdf \
+    --pdf-engine=xelatex -H pdf_style.tex --toc --toc-depth=2
+(runs clean; writes a 2768158-byte PDF 1.7)
+```
+
+```text
+============================= 164 passed in 0.59s ==============================
+```
+
+## Thoughts (Jar)
+
+- [AI INPUT] Check the PDF renders the tables and images cleanly, then
+  export the final CherryTree node.
+
+## v0.8 run - 2026-11-25 (archived, 161/161 passed)
+
+Stage 9 addressed Jar's feedback: popup focus hardening, a dark theme, scored
+asset-type auto-detection with a chooser fallback, and CSV and SQL export.
+A 13th fixture (`lab_machines.csv`, a near-miss computer file) proves the
+scored detection. Full suite now 161 tests.
+
+| Cat | Area | Representative tests | Result |
+|-----|------|----------------------|--------|
+| detect | near-miss signature, unknown | test_detect_signature_near_miss_computer, test_detect_file_types_unknown | PASSED |
+| fixtures | auto-category count | test_frozen_fixture_lab_machines_records_detected_type | PASSED |
+| export | CSV round-trip, SQL in sqlite | test_export_csv_round_trip, test_export_sql_executes_in_sqlite | PASSED |
+| generator | thirteen fixtures | test_fixtures_tier_creates_thirteen_files | PASSED |
+
+No failed tests this version.
+
+Headless smoke checks (real, run on the host display):
+
+```text
+records: 15
+export csv wrote: asset_id,asset_type,hostname_or_name,...
+info parent is root: True
+deleted (15->): 15 14
+askyesno parent is root: True
+import info: Imported 2 valid rows from 1 file(s). | ... | Categories auto-detected: 1
+detected_types: {'lab_machines.csv': 'computer'}
+stats has auto-detected: True
+```
+
+Full-suite summary (real):
+
+```text
+============================= 161 passed in 0.15s ==============================
+```
+
+The popup focus behavior and the dark theme cannot be verified headlessly,
+so Jar re-tested the popups on Mango.
+
+## Thoughts (Jar)
+
+- [AI INPUT] Confirm whether the popups now appear on Mango without pressing
+  space, and whether the dark theme is comfortable enough.
+- [AI INPUT] Anything to adjust about the auto-category chooser or the SQL
+  and CSV export before the deliverable is finalized?
+
+## v0.7 run - 2026-11-25 (archived, 153/153 passed)
 
 Stage 7 froze the twelve dirty fixtures under `tests/fixtures/` with a
 README that documents each expected count, and added `tests/test_fixtures.py`
@@ -36,8 +118,19 @@ Full-suite summary (real):
 
 ## Thoughts (Jar)
 
-- [AI INPUT] The full suite is green and every count is asserted. Ready to
-  package the deliverable.
+- noticed some instability on button action for exiting, i seem to need to
+  press space when wanting to see the pop up show up. bit weird to see.
+  Looking around i cant seem to figure it out. but lets see what the model
+  finds, it was probibly simple. This issue arises for all widgets that need
+  a pop up.
+- side notes:
+  - also lets change the colors to something a bit more darker. the
+    brightness is a bit hard to see
+  - lets also impliment an auto catagory thing. so it can pick up catagory
+    types automatically incase files wernt spelled correctly when imported
+    and then saved to an inventory (show in stats specifically what catagory
+    was changed. and if not changed force user to edit and rename or
+    confirm. add export feature for sql or other.
 
 ## v0.6 run - 2026-11-25 (archived, 136/136 passed)
 

@@ -1,0 +1,3 @@
+AssetTag,Manufacturer,Model,SerialNumber,CPU,RAM_GB,OperatingSystem,Location,AssignedTo,PurchaseDate
+LM1001,Dell,OptiPlex 7090,DL7090A123,Intel i7-11700,16,Windows 11,MATH101,John Smith,2024-03-15
+LM1002,HP,EliteDesk 800,HP800B456,Intel i5-9500,8,Windows 10,ENG202,Jane Doe,2023-01-10

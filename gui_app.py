@@ -1,5 +1,5 @@
 # gui_app.py - AssetVault (CIT 244 wk13)
-# version: 0.5
+# version: 0.8
 
 """Tkinter inventory management GUI for AssetVault.
 
@@ -18,6 +18,7 @@ Usage:
 
 import tkinter as tk
 from datetime import date, datetime, timezone
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from asset_core import (
@@ -35,12 +36,47 @@ from asset_core import (
     parse_ip,
     validate_record,
 )
-from convert_app import convert_in_memory
+from convert_app import convert_in_memory, detect_file_types
+from export_inventory import export_csv, export_sql
 from inventory_store import Inventory, InventoryError, load_inventory, save_inventory
 
 # BUILD ROLE: the GUI is the only human-facing app. It calls the domain and
 # persistence modules and never forks their rules.
 # DELIVER ROLE: section 8 of the psd is implemented here.
+
+DARK = {
+    "bg": "#2b2b2b",
+    "fg": "#e0e0e0",
+    "field": "#3c3c3c",
+    "accent": "#3c3f41",
+    "select": "#4a6da7",
+}
+
+
+def apply_dark_theme(root: tk.Tk) -> None:
+    """Apply a dark ttk theme so the window is easier to read."""
+    style = ttk.Style(root)
+    style.theme_use("clam")
+    root.configure(bg=DARK["bg"])
+    style.configure(".", background=DARK["bg"], foreground=DARK["fg"],
+                    fieldbackground=DARK["field"])
+    style.configure("TFrame", background=DARK["bg"])
+    style.configure("TLabel", background=DARK["bg"], foreground=DARK["fg"])
+    style.configure("TButton", background=DARK["accent"], foreground=DARK["fg"])
+    style.map("TButton", background=[("active", DARK["select"])])
+    style.configure("TLabelframe", background=DARK["bg"], foreground=DARK["fg"])
+    style.configure("TLabelframe.Label", background=DARK["bg"], foreground=DARK["fg"])
+    style.configure("TEntry", fieldbackground=DARK["field"], foreground=DARK["fg"])
+    style.configure("TCombobox", fieldbackground=DARK["field"], foreground=DARK["fg"],
+                    background=DARK["field"])
+    style.configure("Treeview", background=DARK["field"], foreground=DARK["fg"],
+                    fieldbackground=DARK["field"])
+    style.map("Treeview", background=[("selected", DARK["select"])])
+    style.configure("Treeview.Heading", background=DARK["accent"], foreground=DARK["fg"])
+    style.configure("TScrollbar", background=DARK["accent"])
+    root.option_add("*TCombobox*Listbox.background", DARK["field"])
+    root.option_add("*TCombobox*Listbox.foreground", DARK["fg"])
+    root.option_add("*TCombobox*Listbox.selectBackground", DARK["select"])
 
 TABLE_COLUMNS = (
     "asset_id", "asset_type", "hostname_or_name", "department", "location",
@@ -139,8 +175,12 @@ class AssetForm:
         self.window = tk.Toplevel(parent)
         self.window.title("Add Asset" if record is None else "Edit Asset")
         self.window.transient(parent)
-        self.window.grab_set()
+        self.window.protocol("WM_DELETE_WINDOW", self._finish)
         self._build()
+        self.window.update_idletasks()
+        self.window.wait_visibility()
+        self.window.grab_set()
+        self.window.focus_set()
 
     def _make_widget(self, parent, kind: str, values: tuple | None = None):
         variable = tk.StringVar()
@@ -176,7 +216,7 @@ class AssetForm:
 
         button_row = ttk.Frame(container)
         button_row.pack(fill="x", pady=6)
-        ttk.Button(button_row, text="Cancel", command=self.window.destroy).pack(side="right", padx=4)
+        ttk.Button(button_row, text="Cancel", command=self._finish).pack(side="right", padx=4)
         ttk.Button(button_row, text="Save", command=self._on_save).pack(side="right", padx=4)
 
         if self.record is not None:
@@ -265,9 +305,21 @@ class AssetForm:
     def _on_save(self):
         record, errors = self._collect_record()
         if errors:
-            messagebox.showerror("Validation", ";\n".join(errors), parent=self.window)
+            self._error("Validation", ";\n".join(errors))
             return
+        self._finish(record)
+
+    def _error(self, title: str, message: str):
+        self.window.update_idletasks()
+        self.window.lift()
+        messagebox.showerror(title, message, parent=self.window)
+
+    def _finish(self, record: dict | None = None):
         self.result = record
+        try:
+            self.window.grab_release()
+        except tk.TclError:
+            pass
         self.window.destroy()
 
     def _collect_record(self) -> tuple[dict, list[str]]:
@@ -299,6 +351,46 @@ class AssetForm:
         return record, errors
 
 
+class CategoryChooser:
+    """A modal chooser for a file whose asset type could not be detected."""
+
+    def __init__(self, parent, filename: str):
+        self.parent = parent
+        self.result: str | None = None
+
+        self.window = tk.Toplevel(parent)
+        self.window.title("Choose asset type")
+        self.window.transient(parent)
+        self.window.protocol("WM_DELETE_WINDOW", self._finish)
+
+        ttk.Label(
+            self.window, wraplength=320, justify="left",
+            text=(f"Could not determine the asset type of:\n{filename}\n\n"
+                  "Choose a type, or skip this file."),
+        ).pack(padx=12, pady=12)
+
+        button_row = ttk.Frame(self.window)
+        button_row.pack(padx=12, pady=(0, 12))
+        for label, value in (("Computer", "computer"), ("Printer", "printer"),
+                             ("Server", "server"), ("Skip", None)):
+            ttk.Button(button_row, text=label,
+                       command=lambda choice=value: self._finish(choice)).pack(
+                side="left", padx=2)
+
+        self.window.update_idletasks()
+        self.window.wait_visibility()
+        self.window.grab_set()
+        self.window.focus_set()
+
+    def _finish(self, choice: str | None = None):
+        self.result = choice
+        try:
+            self.window.grab_release()
+        except tk.TclError:
+            pass
+        self.window.destroy()
+
+
 class AssetVaultApp:
     """The main inventory manager window."""
 
@@ -315,6 +407,34 @@ class AssetVaultApp:
         self._build_ui()
         self._refresh()
 
+    def _prep_dialog(self):
+        self.root.update_idletasks()
+        try:
+            self.root.lift()
+        except tk.TclError:
+            pass
+
+    def _info(self, title: str, message: str):
+        self._prep_dialog()
+        messagebox.showinfo(title, message, parent=self.root)
+
+    def _error(self, title: str, message: str):
+        self._prep_dialog()
+        messagebox.showerror(title, message, parent=self.root)
+
+    def _ask_yes_no(self, title: str, message: str) -> bool:
+        self._prep_dialog()
+        return bool(messagebox.askyesno(title, message, parent=self.root))
+
+    def _ask_yes_no_cancel(self, title: str, message: str):
+        self._prep_dialog()
+        return messagebox.askyesnocancel(title, message, parent=self.root)
+
+    def _choose_type(self, filename: str) -> str | None:
+        chooser = CategoryChooser(self.root, filename)
+        self.root.wait_window(chooser.window)
+        return chooser.result
+
     def _build_ui(self):
         self.root.title("AssetVault - IT Inventory Manager")
 
@@ -326,6 +446,8 @@ class AssetVaultApp:
         ttk.Button(toolbar, text="Add Asset", command=self._on_add).pack(side="left", padx=2)
         ttk.Button(toolbar, text="Edit Asset", command=self._on_edit).pack(side="left", padx=2)
         ttk.Button(toolbar, text="Delete Asset", command=self._on_delete).pack(side="left", padx=2)
+        ttk.Button(toolbar, text="Export CSV", command=self._on_export_csv).pack(side="left", padx=2)
+        ttk.Button(toolbar, text="Export SQL", command=self._on_export_sql).pack(side="left", padx=2)
 
         ttk.Label(toolbar, text="Search:").pack(side="left", padx=(12, 2))
         search_entry = ttk.Entry(toolbar, textvariable=self.search_var)
@@ -363,7 +485,10 @@ class AssetVaultApp:
         stats_frame = ttk.LabelFrame(body, text="Statistics", padding=6)
         stats_frame.pack(side="right", fill="y", padx=4)
         self.stats_text = tk.Text(stats_frame, width=40, height=16, state="disabled",
-                                  wrap="word", font=("TkDefaultFont", 9))
+                                  wrap="word", font=("TkDefaultFont", 9),
+                                  bg=DARK["bg"], fg=DARK["fg"],
+                                  insertbackground=DARK["fg"],
+                                  selectbackground=DARK["select"])
         self.stats_text.pack(fill="both", expand=True)
 
         self.status_var = tk.StringVar(value="Open a CSV or load an inventory to begin.")
@@ -467,6 +592,12 @@ class AssetVaultApp:
         lines.append(f"Missing location: {missing_location}")
         lines.append(f"Missing owner: {missing_owner}")
 
+        detected = self.inventory.meta.get("detected_types") or {}
+        if detected:
+            lines.append("Auto-detected categories:")
+            for filename, asset_type in detected.items():
+                lines.append(f"  {filename} -> {asset_type}")
+
         self.stats_text.configure(state="normal")
         self.stats_text.delete("1.0", "end")
         self.stats_text.insert("1.0", "\n".join(lines))
@@ -482,17 +613,58 @@ class AssetVaultApp:
             title="Open CSV(s)", filetypes=[("CSV files", "*.csv"), ("All files", "*.*")])
         if not paths:
             return
-        new_inventory, report, _rejected = convert_in_memory(list(paths))
+        path_list = list(paths)
+        detected = detect_file_types(path_list)
+        overrides = {}
+        skipped = set()
+        for path in path_list:
+            filename = Path(path).name
+            if detected.get(filename) is None:
+                choice = self._choose_type(filename)
+                if choice is None:
+                    skipped.add(filename)
+                else:
+                    overrides[filename] = choice
+
+        import_paths = [path for path in path_list if Path(path).name not in skipped]
+        if not import_paths:
+            return
+
+        new_inventory, report, _rejected = convert_in_memory(import_paths, type_overrides=overrides)
         existing = {asset_id.casefold(): record for asset_id, record in self.inventory.assets.items()}
         accepted, merge_report = merge_for_gui(existing, new_inventory)
         for record in accepted:
             self.inventory.add_record(record)
+
+        detected_types = dict(self.inventory.meta.get("detected_types") or {})
+        detected_types.update(new_inventory.meta.get("detected_types") or {})
+        self.inventory.meta["detected_types"] = detected_types
+
         self._mark_dirty()
         self._refresh()
-        messagebox.showinfo(
+        self._info(
             "Import", f"Imported {report.valid} valid rows from {report.files_read} file(s).\n"
                       f"Quarantined: {report.quarantined}\n"
-                      f"Added to inventory: {len(accepted)}")
+                      f"Added to inventory: {len(accepted)}\n"
+                      f"Categories auto-detected: {report.category_detected}")
+
+    def _on_export_csv(self):
+        path = filedialog.asksaveasfilename(
+            title="Export CSV", defaultextension=".csv",
+            filetypes=[("CSV files", "*.csv")])
+        if not path:
+            return
+        export_csv(self.inventory, path)
+        self._info("Export", f"Wrote {path}")
+
+    def _on_export_sql(self):
+        path = filedialog.asksaveasfilename(
+            title="Export SQL", defaultextension=".sql",
+            filetypes=[("SQL files", "*.sql")])
+        if not path:
+            return
+        export_sql(self.inventory, path)
+        self._info("Export", f"Wrote {path}")
 
     def _on_load(self):
         path = filedialog.askopenfilename(
@@ -502,7 +674,7 @@ class AssetVaultApp:
         try:
             self.inventory = load_inventory(path)
         except InventoryError as error:
-            messagebox.showerror("Load failed", str(error))
+            self._error("Load failed", str(error))
             return
         self.file_path = path
         self.dirty = False
@@ -529,7 +701,7 @@ class AssetVaultApp:
             return
         record = form.result
         if record["asset_id"].casefold() in {key.casefold() for key in self.inventory.assets}:
-            messagebox.showerror("Duplicate", f"Asset ID {record['asset_id']} already exists.")
+            self._error("Duplicate", f"Asset ID {record['asset_id']} already exists.")
             return
         self.inventory.add_record(record)
         self._mark_dirty()
@@ -546,7 +718,7 @@ class AssetVaultApp:
         record = form.result
         new_id = record["asset_id"]
         if new_id != asset_id and new_id in self.inventory.assets:
-            messagebox.showerror("Duplicate", f"Asset ID {new_id} already exists.")
+            self._error("Duplicate", f"Asset ID {new_id} already exists.")
             return
         del self.inventory.assets[asset_id]
         if asset_id in self.inventory.order:
@@ -559,7 +731,7 @@ class AssetVaultApp:
         asset_id = self._selected_id()
         if asset_id is None:
             return
-        if not messagebox.askyesno("Delete", f"Delete asset {asset_id}?"):
+        if not self._ask_yes_no("Delete", f"Delete asset {asset_id}?"):
             return
         self.inventory.remove_record(asset_id)
         self._mark_dirty()
@@ -568,7 +740,7 @@ class AssetVaultApp:
     def _selected_id(self) -> str | None:
         selection = self.tree.selection()
         if not selection:
-            messagebox.showinfo("Select", "Select a row first.")
+            self._info("Select", "Select a row first.")
             return None
         return selection[0]
 
@@ -576,7 +748,7 @@ class AssetVaultApp:
         if not self.dirty:
             self.root.destroy()
             return
-        answer = messagebox.askyesnocancel("Unsaved changes", "Save changes before closing?")
+        answer = self._ask_yes_no_cancel("Unsaved changes", "Save changes before closing?")
         if answer is None:
             return
         if answer:
@@ -594,6 +766,7 @@ def merge_for_gui(existing: dict, new_inventory: Inventory):
 
 def main() -> None:
     root = tk.Tk()
+    apply_dark_theme(root)
     app = AssetVaultApp(root)
     root.protocol("WM_DELETE_WINDOW", app._on_close)
     root.mainloop()
