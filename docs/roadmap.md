@@ -1,0 +1,109 @@
+# Roadmap
+
+Status: Revised, day-based
+Deadline window: December 7 to 10 (from [professor.md](professor.md))
+Schedule basis: today is December 1, 2026. Six build days remain, December 1 through 6, then submission.
+Related: [product-spec.md](product-spec.md), [architecture.md](architecture.md)
+
+Milestones are ordered so each one leaves the app runnable. Targets are day-based. All planned features ship; if a day runs long, work within the day is reordered, not cut. Exact submission date and rubric are TBD from the professor.
+
+## M0: Concept approval (done)
+
+- [x] Write a one-page concept summary from [product-spec.md](product-spec.md).
+- [x] Send to the professor for approval.
+- [x] Record approval: received December 1, 2026, confirmed by the author. Build is unblocked.
+
+## M1: Scaffold (target: December 1)
+
+- [x] Documentation set: README, product spec, integrations, design, architecture, roadmap.
+- [x] Repo rules in `AGENTS.md`.
+- [ ] Decide PyQt6 vs PySide6.
+- [ ] Create `pyproject.toml`, package skeleton under `src/tierlist/`, and `.env.example`.
+- [ ] Add a runnable empty main window.
+
+## M2: Core grid (target: December 2)
+
+- [ ] `MediaItem`, `Card`, `TierList`, and `PresentationOptions` models with tests, including `year` and overrides.
+- [ ] Card grid renders empty `+` placeholders.
+- [ ] Options panel Width and Height change grid size.
+- [ ] Collapsed cards show media, title, and year.
+- [ ] Single click expands and collapses a card in place to show the description.
+- [ ] Double click opens the editor for description, title override, and year override.
+- [ ] Delete widget clears a card.
+
+## M3: Media sidebar (target: December 3)
+
+- [ ] Sidebar ribbon: Add items and Options tabs, Export and Settings actions, panel swapping.
+- [ ] Add items panel: category tabs, search bar, results grid, Import image.
+- [ ] Options panel: title, show titles, width/height, background, gap, show numbers.
+- [ ] Provider base protocol and shared cache.
+- [ ] One provider end to end first (TMDB suggested, broad and simple).
+- [ ] Remaining providers: last.fm, Internet Archive, IGDB.
+- [ ] **Import image** button: file picker, validation, manual media item, offline fallback.
+- [ ] Manual media entry path for non-image files (TBD scope).
+- [ ] Missing-credential and offline states.
+
+## M4: Drag, drop, swap (target: December 4, morning)
+
+- [ ] Custom MIME payload and drag source.
+- [ ] Drop on empty card assigns.
+- [ ] Drop on filled card swaps.
+- [ ] `Esc` cancels carry.
+- [ ] Drop-outside keeps carry.
+- [ ] Visual states for carrying, valid target, and swap.
+
+## M5: Settings and persistence (target: December 4, afternoon)
+
+- [ ] Settings dialog with output directory and filename template.
+- [ ] Token buttons (date, time, spacer) and live preview.
+- [ ] Presentation font picker with live sample and fallback.
+- [ ] Settings load/save and restore on launch.
+- [ ] Project save/load as versioned JSON.
+
+## M6: Export (target: December 5)
+
+- [ ] Format chooser: HTML, PDF, PNG.
+- [ ] Filename and directory resolution with collision handling.
+- [ ] HTML export directory bundle: `index.html`, per-card pages, media, CSS, particles, `data.json`.
+- [ ] Copy and hash media, with placeholder fallback and offline support.
+- [ ] Apply presentation options and theme tokens to the HTML.
+- [ ] Provider attribution in exported pages.
+- [ ] Atomic directory write and failure cleanup.
+- [ ] Open `index.html` in the browser.
+- [ ] PDF export.
+- [ ] PNG export.
+- [ ] All exports apply the presentation font, with fallback.
+- [ ] File explorer popup with portal preference.
+- [ ] No-format error path.
+
+## M7: Quality pass (target: December 6)
+
+- [ ] Tests for models, filenames, export selection, provider parsing, year mapping, overrides, and HTML bundle layout.
+- [ ] Manual offline check of an exported HTML folder: links, images, descriptions, particles, attribution.
+- [ ] Theme check against the webjar palette, without copying its layout.
+- [ ] Keyboard accessibility and focus order.
+- [ ] Empty, loading, error, and offline states reviewed.
+- [ ] Packaging or a clear run script.
+- [ ] Screenshots added to docs.
+
+## M8: Submission prep (freeze December 6, submit December 7 to 10)
+
+- [ ] Freeze features.
+- [ ] Finalize `docs/aiconvo/` stage logs and export them to PDF.
+- [ ] Build the HTML preview page: screenshots, exported sample data, project stats.
+- [ ] Export the preview page to PDF.
+- [ ] Export docs to PDF.
+- [ ] Verify the bundle contains project files, docs PDF, AI conversation PDF, and preview HTML plus PDF.
+- [ ] Verify no secrets or personal paths in the repo or PDFs.
+- [ ] Run the full manual test checklist.
+- [ ] Submit the bundle in the December 7 to 10 window.
+
+## Risk log
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Late scope creep | Submit-ready state delayed | Freeze features December 6; new ideas go to future work, not this window. |
+| API credentials or quota issues | Sidebar unusable for a category | Manual media entry always works; cache results. |
+| PDF/PNG rendering takes longer than expected | Export incomplete | Start the export spike early on December 5; fall back to the Qt paint path. |
+| A day runs long | Next milestone slips | Reorder within the day plan; scope stays complete, hours extend. |
+| No rubric yet | Quality target unclear | Keep docs and tests strong, ask professor for the rubric. |

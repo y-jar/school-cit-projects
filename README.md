@@ -1,0 +1,60 @@
+# Tier List App
+
+A desktop tier-list builder: drag media onto a grid of tier cards, rank them, add reasons, and export the result as HTML, PDF, or PNG.
+
+Built as the final project for CIT 244: Python II.
+
+## Status
+
+Early development. Documentation and design are in place; application code is not started.
+
+## Features (planned)
+
+- Tier grid with `+` placeholder cards for empty slots.
+- Collapsed cards show media, title, and year. Single click expands to show the description, double click edits it.
+- Add cards manually or pick media from repository search.
+- Drag media onto a card: empty cards accept it, filled cards swap.
+- Cancel a drag with `Esc`, or remove a card with a delete widget.
+- Side panel with an **Add items** / **Options** ribbon, plus Export and Settings actions.
+- Add items: category tabs (Music, Games, Books, Movies, Shows, Custom), search, results, and **Import image**.
+- Options: title, show titles, width/height, background, gap, and show numbers, saved per project.
+- Settings for output directory, file format template, presentation font, and save behavior.
+- Export to HTML, PDF, and PNG, using the selected presentation font.
+- HTML export creates a self-contained folder with the grid page, per-card pages, media, CSS, and amber particle background.
+
+## Tech stack (planned)
+
+- Python 3, PyQt6 or PySide6 (TBD) for the desktop GUI.
+- Media metadata and images from external APIs:
+  - [last.fm](https://www.last.fm/) for music.
+  - [Internet Archive](https://archive.org/) for books, audio, video, and archive media.
+  - [IGDB](https://www.igdb.com/) for games.
+  - [The Movie Database (TMDB)](https://www.themoviedb.org/) for movies and TV.
+
+## Documentation
+
+- [Product spec](docs/product-spec.md): goals, features, acceptance criteria, client requirements.
+- [API integrations](docs/integrations.md): providers, categories, auth, caching, attribution.
+- [Design](docs/design.md): UI breakdown from the brainstorm sketches.
+- [Architecture](docs/architecture.md): modules, data model, export pipeline.
+- [Roadmap](docs/roadmap.md): milestones and delivery timeline.
+- [Docs index](docs/index.md): everything above in one place.
+- [AI conversation log](docs/aiconvo/README.md): per-stage prompt history for the submission PDF.
+- [Client brief](docs/professor.md): the professor's assignment prompt and constraints.
+- [Brainstorm](docs/brainstorm/basicthoughts): raw feature notes and Excalidraw exports.
+
+## Submission deliverables
+
+- Project files: source, tests, and docs.
+- AI conversation log as PDF, generated from `docs/aiconvo/`.
+- HTML preview page of screenshots, data, and stats.
+- PDF version of the preview page.
+- Documentation PDF.
+
+## Quickstart
+
+TBD. The Python environment, dependencies, and run command will be added once the app scaffold exists.
+
+## Repository rules
+
+See [AGENTS.md](AGENTS.md) for structure, formatting, and contribution conventions.
