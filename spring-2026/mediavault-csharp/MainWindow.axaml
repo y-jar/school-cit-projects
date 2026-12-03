@@ -1,0 +1,282 @@
+<!-- Made by park jones <3 -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="jones_park_project_2.MainWindow"
+        Title="jones_park_project_2"
+        CornerRadius="6"
+        Background="#CD5B45">
+        <!-- Main body within the window, within a grid that will have these sections within it:
+        1. project 2: Making media objects
+        2. Future: replace manual entering, with just grabbing files and reading the data off of them?  -->
+        
+        <!-- the layout container (i will not style it, the sections within will be styled #BORDERS) -->
+        <Grid RowDefinitions="auto,*,auto" ColumnDefinitions="Auto,*">
+                <!-- THE PLAN
+                 there will be two sides:
+                []Data Section(left): which has data feilds to enter + a lower spot to navigate
+                []Review section(right): has sections[reviewQuote, statisticsDPnDntOnCmediaChild +NOTE(dynamic on what user picks in the data navigation in the Data section)]
+                []hard change section(bottom(row)): to display stretched buttons for clearing fields, clearing Cmedia Objects
+                `
+                Colors: i am wanting to do something akin to Coral or brick red, as they go well with the hues i am 
+                liking right now. will experiment -->
+                
+                <!-- layout rules [OUTDATED] -->
+                <!-- <Grid.RowDefinitions> -->
+                <!--         <RowDefinition Height="*"/> -->
+                <!--         <RowDefinition Height="Auto"/> -->
+                <!-- </Grid.RowDefinitions> -->
+                <!-- <Grid.ColumnDefinitions> -->
+                <!--         <ColumnDefinition Width="300" /> -->
+                <!--         <ColumnDefinition Width="*" /> -->
+                <!-- </Grid.ColumnDefinitions> -->
+                
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <!--                                    Data Section -->
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <Border Grid.Column="0" Background="Coral" Padding="3" CornerRadius="4" 
+                        Margin="3">
+                        <!-- . -->
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto">
+                                <!-- ``````````````````````````Main Contents`````````````````````````-->
+                                <!-- Here is all the data that would need to be entered:
+                                MAIN:
+                                Media title> name
+                                Date Media Was made> dateCreated
+                                Artists of the Media> artists
+                                
+                                Per-Child:
+                                -VideoM
+                                -MusicM
+                                -BookM
+                                
+                                Media List Section 
+                                        after data is submitted, a new item in the list at the bottom left, will show up 
+                                        and it will automatically load/focus the new CMedia object on the right side. 
+                                        the user can also click the other objects in the list to load them manually.
+                                 -->
+                                
+                                <!-- basic stats text -->
+                                <StackPanel Grid.ColumnSpan="2">
+                                        <TextBlock Text="Main Contents:" Foreground="Black" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <!-- basic stats entry -->
+                                <StackPanel Grid.Row="1" Grid.Column="1">
+                                        <Border>
+                                                <TextBox Watermark="Enter Title Here" FontSize="12"
+                                                         x:Name="TxtTitleBox"/>
+                                        </Border>
+                                        <Border>
+                                                <StackPanel Orientation="Horizontal">
+                                                        <TextBox Watermark="Year" FontSize="12"
+                                                                 x:Name="TxtDateBox"/>
+                                                        <TextBox Watermark="Month (1-12)" FontSize="12" x:Name="TxtDateMonth"/>
+                                                </StackPanel>
+                                        </Border>
+                                        <Border>
+                                                <TextBox Watermark="Enter Artists Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtArtistBox"/>
+                                        </Border>
+                                        <Border>
+                                                <TextBox Watermark="Enter The Summery Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtSummeryBox"/>
+                                        </Border>
+                                        
+                                        <!-- ``````````````Expansion: groupbox and radio buttons`````````` -->
+                                        <HeaderedContentControl>
+                                                <!-- there isnt a "groupbox" in my avalonia vers, so you are getting this :) -->
+                                                <StackPanel Margin="5">
+                                                        <TextBlock Text="Select Condition:" Foreground="Black"/>
+                                                        <!-- wow, we have radio buttons! -->
+                                                        <RadioButton Content="New" x:Name="RdoConditionNew" IsChecked="True"/>
+                                                        <RadioButton Content="Pre-Owned" x:Name="RdoConditionPreOwned"/>
+                                                        <RadioButton Content="Archive" x:Name="RdoConditionArchive"/>
+                                                </StackPanel>
+                                        </HeaderedContentControl>
+                                        
+                                        <!-- ````````````````````````Drop down``````````````````````````` -->
+                                        <!-- drop down to show types of specified media
+                                        video, music, book -->
+                                        <TextBlock Text="What Kind Of Media?" Foreground="Black"/>
+                                        <ComboBox x:Name="CmbMediaType" SelectionChanged="CmbMediaType_OnSelectionChanged">
+                                                <ComboBoxItem Foreground="#FDBCB4" Content="Video"/>
+                                                <ComboBoxItem Foreground="#FDBCB4" Content="Song / Music"/>
+                                                <ComboBoxItem Foreground="#FDBCB4" Content="Book"/>
+                                        </ComboBox> 
+                                        
+                                        <!-- ````````````````````````Media type Entries`````````````` -->
+                                        <!-- video media -->
+                                        <StackPanel x:Name="PanelVideo" IsVisible="False">
+                                                <TextBox Watermark="Enter Duration[Minutes.Seconds] Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtWatchDuration"/>
+                                                <TextBox Watermark="Enter Publishing Company Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtPublishingCompany"/>
+                                                <TextBox Watermark="Enter Studio here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtStudio"/>
+                                        </StackPanel>
+                                        
+                                        <!-- Music Media -->
+                                        <StackPanel x:Name="PanelMusic" IsVisible="False">
+                                                <TextBox Watermark="Enter Duration[Minutes.Seconds] Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtSongDuration"/>
+                                                <TextBox Watermark="Enter The Genre Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtSongGenre"/>
+                                                <TextBox Watermark="Enter the Mood Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtSongMood"/>
+                                        </StackPanel>
+                                        
+                                        <!-- Book Media -->
+                                        <StackPanel x:Name="PanelBook" IsVisible="False">
+                                                <TextBox Watermark="Enter The Word Count Here" TextWrapping="Wrap"
+                                                         FontSize="12" x:Name="TxtWordCount"/>
+                                                <TextBlock Text="Is it of a Series?" Foreground="Black"/>
+                                                <ComboBox x:Name="CmbBookMediaSeriesYesOrNo">
+                                                        <ComboBoxItem Foreground="#FDBCB4" Content="Yes"/>
+                                                        <ComboBoxItem Foreground="#FDBCB4" Content="No"/>
+                                                </ComboBox>
+                                        </StackPanel>
+                                        
+                                        <!-- the review section, shows if valid -->
+                                        <StackPanel x:Name="PanelReview" IsVisible="False">
+                                                <TextBlock Text="Review the Media"/>
+                                                <TextBox Watermark="Enter a simple Review"
+                                                         x:Name="TxtInputComment"/>
+                                                <!-- Will replace with a slider later for improved error handleing -->
+                                                <TextBox x:Name="TxtInputRating"
+                                                         Watermark="Enter [1-5] Rating"/>
+                                        </StackPanel>
+                                        
+                                        <!-- ```````````````````````Bottom buttons```````````````````````` -->
+                                        <!-- entry buttons [will add more if need be] -->
+                                        <UniformGrid>
+                                                <Button Background="DarkRed" HorizontalAlignment="Stretch"
+                                                        HorizontalContentAlignment="Center" Foreground="#FDBCB4"
+                                                        x:Name="BtnAddFieldsToNewObject" Click="BTNAddFieldsToNewObject_OnClick"
+                                                        Content="Add New Media" FontWeight="Bold"/>
+                                        </UniformGrid>
+                                </StackPanel>
+                        </Grid>
+                </Border>
+                <!-- . -->
+                <!-- ```````````````````````````````List of the created objects ```````````````````````````````` 
+                                        (that are selectable to load to the Review section)-->
+                <Border Grid.Row="1" Grid.Column="0" Background="Coral" Padding="3" CornerRadius="4" 
+                        Margin="3">
+                        <StackPanel>
+                                <TextBlock Text="Media List" Foreground="Black" FontWeight="Bold" FontSize="20"
+                                           HorizontalAlignment="Center"/>
+                                <ListBox x:Name="MyMediaList" 
+                                         Margin="5" SelectionChanged="MyMediaList_OnSelectionChanged" 
+                                         Background="Transparent" Foreground="Black">
+                                </ListBox>
+                        </StackPanel>
+                </Border>
+                
+                
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <!--                                Review / DataViewer Section -->
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <Border Grid.Column="1" Grid.Row="0">
+                        <!-- . -->
+                        <StackPanel>
+                                <!-- . -->
+                                <!-- ``````````````````````````Main Contents````````````````````````` 
+                                Title block at top
+                                Stat block(shows all stats for the picked object)
+                                Review section,
+                                Summery section at the near bottom -->
+                                <Border Padding="3,3,3,3" CornerRadius="4" Background="Coral" Margin="3">
+                                        <StackPanel>
+                                                <!-- titleblock -->
+                                                <TextBlock x:Name="TxtTitle" TextAlignment="Center" 
+                                                           Text="TitlePlaceHolder" HorizontalAlignment="Center" FontWeight="Bold"
+                                                           FontSize="20" Foreground="Black"/>
+                                                
+                                                <!-- Stats bar (gotta stop using <panels>, they just don't work) -->
+                                                <Grid ColumnDefinitions="Auto, *">
+                                                        <Border Background="DarkRed" CornerRadius="4"
+                                                                Margin="0,0,0,3">
+                                                                <TextBlock Text="Stats: " FontWeight="Bold" 
+                                                                           Background="Transparent" 
+                                                                           Foreground="#FDBCB4"/>
+                                                        </Border>
+                                                        <!-- stats contents -->
+                                                        <TextBlock Grid.Column="1" FontStyle="Italic" FontWeight="SemiLight"
+                                                                   Text="PlaceHolder Content That Fills Space" 
+                                                                   HorizontalAlignment="Stretch"
+                                                                   TextWrapping="Wrap" Foreground="Black"
+                                                                   x:Name="TxtBlkStatsContents"/>
+                                                </Grid >
+                                                
+                                                <!-- artists list -->
+                                                <Grid ColumnDefinitions="Auto, *">
+                                                        <Border Background="DarkRed" CornerRadius="4"
+                                                                Margin="0,0,0,3">
+                                                                <TextBlock Text="Artists: " FontWeight="Bold" 
+                                                                           Background="Transparent" 
+                                                                           Foreground="#FDBCB4"/>
+                                                        </Border>
+                                                        <!-- stats contents -->
+                                                        <TextBlock Grid.Column="1" FontStyle="Italic" FontWeight="SemiLight"
+                                                                   Text="The Artists Will Show Here" 
+                                                                   HorizontalAlignment="Stretch"
+                                                                   TextWrapping="Wrap" Foreground="Black"
+                                                                   x:Name="TxtBlkArtistsList"/>
+                                                </Grid>
+                                                
+                                                <!-- Review section
+                                                Rating, Comment -->
+                                                <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, *, *">
+                                                        <!-- Review Handlers -->
+                                                        <TextBlock Grid.Row="0" Text="Review" 
+                                                                   FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"
+                                                                   Grid.ColumnSpan="2" Foreground="Black"/>
+                                                        <TextBlock Grid.Row="1" Text="Rating:" FontWeight="SemiBold"
+                                                                   Foreground="Black"/>
+                                                        <TextBlock Grid.Row="2" Text="Comment:" FontWeight="SemiBold"
+                                                                   Foreground="Black"/>
+                                                        
+                                                        <!-- review results
+                                                        after events, these will be changed -->
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" FontStyle="Italic"
+                                                                   x:Name="TxtBlkRating" TextWrapping="Wrap"
+                                                                   Text="?/5" Foreground="Black"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" FontStyle="Italic"
+                                                                x:Name="TxtBlkComment" TextWrapping="Wrap" Foreground="Black"
+                                                                Text="This is where a very long user review would go, and now it will wrap Correctly within the column Yippee"/>
+                                                </Grid>
+                                        </StackPanel>
+                                </Border>
+                                
+                                <!-- Summery section -->
+                                <Border Padding="3,3,3,3" CornerRadius="4" Background="Coral" Margin="3"
+                                        Grid.Row="1">
+                                        <StackPanel>
+                                                <TextBlock Text="~Summery~" Foreground="Black" FontSize="20" HorizontalAlignment="Center"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="15" Foreground="Black"
+                                                           Text="Select an item from the list to see its summary."
+                                                           x:Name="TxtBlkSummary"/>
+                                        </StackPanel>
+                                </Border>
+                        </StackPanel>
+                </Border>
+                
+                
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <!--                            hard change section at the bottom-->
+                <!-- ``````````````````````````````````````````````````````````````````````````````````````` -->
+                <UniformGrid Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2">
+                        <!-- this will have: 
+                        Two Buttons: BTNClearAllEntryFields, BTNClearAllMediaStored-->
+                        <Button Content="Clear All Entry Fields" Background="DarkRed" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" Foreground="#FDBCB4"
+                                x:Name="BTNClearAllEntryFields" Click="BTNClearAllEntryFields_OnClick"/>
+                        <!-- . -->
+                        <Button Content="Clear All Media" Background="DarkRed" HorizontalAlignment="Stretch" 
+                                HorizontalContentAlignment="Center" Foreground="#FDBCB4"
+                                x:Name="BTNClearAllMediaStored" Click="BTNClearAllMediaStored_OnClick"/>
+                </UniformGrid>
+        </Grid>
+</Window>
