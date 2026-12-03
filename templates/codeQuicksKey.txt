@@ -1,0 +1,51 @@
+java:
+//file: 
+//Written by 
+//Written on
+
+System.out.print("");
+System.out.print("Enter text here >>> ");
+Scanner input = new Scanner(System.in);
+''' '''' = input.next();
+-----------------------------
+Python:
+#
+#
+#
+-----------------------------
+Html:
+<!DOCTYPE html>
+<!--
+	Name/Student:
+	FileName:
+	Date:
+	Notes:
+-->
+<!--/-->
+<html lang="en">
+<head>
+	<title>TITLENAME</title>
+	<meta charset="utf-8">
+
+</head>
+<body>
+
+</body>
+</html>
+-----------------------------
+C#:
+///////////////////////////////
+/*
+Prompt: 
+	
+*/
+///////
+/*
+	Name: 
+	File Name: 
+	What it does: 
+*/
+///////////////////////////////
+PUBLISH:
+dotnet publish -r win-x64 /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:PublishTrimmed=true --output "FilePathToDirectory"
+-----------------------------
