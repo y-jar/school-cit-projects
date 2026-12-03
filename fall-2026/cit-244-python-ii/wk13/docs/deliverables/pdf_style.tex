@@ -1,0 +1,22 @@
+% pdf_style.tex - AssetVault (CIT 244 wk13) deliverable PDF header
+% version: 0.1
+%
+% Header-includes passed to pandoc with --pdf-engine=xelatex so the
+% generated PDF has clean margins, spaced paragraphs, capped image widths,
+% and non-overflowing code blocks.
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{graphicx}
+
+% No first-line indent; space paragraphs instead.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Small typewriter font for code blocks so the benchmark tables do not
+% overflow the page.
+\AtBeginEnvironment{verbatim}{\footnotesize}

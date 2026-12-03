@@ -1,0 +1,6 @@
+AssetTag,Manufacturer,Model,SerialNumber,CPU,RAM_GB,Storage_TB,OperatingSystem,IPAddress,Rack,VirtualizationHost,WarrantyExpiration
+SV3001,Dell,PowerEdge R740,DLR740001,Intel Xeon Silver 4210,64,4,Windows Server 2022,192.168.1.10,Rack-A1,Yes,2028-05-31
+SV3002,HPE,ProLiant DL380 Gen10,HPE380002,Intel Xeon Gold 5218,128,8,VMware ESXi,192.168.1.11,Rack-A2,Yes,2027-11-15
+SV3003,Dell,PowerEdge R650,DLR650003,Intel Xeon Silver 4314,128,12,Windows Server 2022,192.168.1.12,Rack-B1,No,2029-02-28
+SV3004,Lenovo,ThinkSystem SR650,LNSR65004,Intel Xeon Gold 6230,256,16,Red Hat Enterprise Linux,192.168.1.13,Rack-B2,Yes,2028-09-30
+SV3005,HPE,ProLiant DL360 Gen10,HPE360005,Intel Xeon Silver 4210R,64,4,Ubuntu Server 24.04,192.168.1.14,Rack-C1,No,2027-06-30

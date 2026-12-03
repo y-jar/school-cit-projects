@@ -1,0 +1,6 @@
+AssetTag,Manufacturer,Model,SerialNumber,CPU,RAM_GB,Storage_GB,OperatingSystem,Location,AssignedTo,PurchaseDate
+DUP001,Dell,OptiPlex 7090,DL7090A123,Intel i7-11700,16,512,Windows 11,MATH101,John Smith,2024-03-15
+DUP001,HP,EliteDesk 800,HP800B456,Intel i5-9500,8,256,Windows 10,ENG202,Jane Doe,2023-01-10
+,Dell,OptiPlex 7090,DL7090A123,Intel i7-11700,16,512,Windows 11,MATH101,John Smith,2024-03-15
+PC9101,Dell,OptiPlex 7090,DL7090A123,Intel i7-11700,16,512,Windows 11,MATH101,John Smith,2024-13-40
+PC9601,Lenovo,ThinkCentre M720,LN720C567,Intel i5-9500,16,512,Windows 10,LIB201,James Wilson,2021-11-30
