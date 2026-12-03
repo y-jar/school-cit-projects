@@ -113,13 +113,24 @@ class TierList:
 
     def assign(self, index: int, item: MediaItem) -> None:
         """Place media on a card, discarding any previous notes and overrides."""
+        self.assign_content(index, item)
+
+    def assign_content(
+        self,
+        index: int,
+        item: MediaItem,
+        description: str = "",
+        title_override: str | None = None,
+        year_override: int | None = None,
+    ) -> None:
+        """Place media on a card with explicit notes and overrides."""
         card = self.card_at(index)
         if card is None:
             return
         card.item = item
-        card.description = ""
-        card.title_override = None
-        card.year_override = None
+        card.description = description
+        card.title_override = title_override
+        card.year_override = year_override
 
     def clear(self, index: int) -> None:
         """Empty a card back to its ``+`` placeholder state."""

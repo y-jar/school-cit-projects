@@ -22,6 +22,7 @@ class CardGrid(QWidget):
     card_clicked = Signal(int)
     card_double_clicked = Signal(int)
     card_delete_requested = Signal(int)
+    card_item_dropped = Signal(int, object)
     card_image_needed = Signal(str)
 
     def __init__(
@@ -77,6 +78,7 @@ class CardGrid(QWidget):
             widget.clicked.connect(self.card_clicked)
             widget.double_clicked.connect(self.card_double_clicked)
             widget.delete_requested.connect(self.card_delete_requested)
+            widget.item_dropped.connect(self.card_item_dropped)
             row = card.index // options.columns
             column = card.index % options.columns
             self._layout.addWidget(

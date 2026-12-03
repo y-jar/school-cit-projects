@@ -1,10 +1,11 @@
-"""Add items panel: category tabs, search, results grid, and Import image."""
+"""Add items panel: category tabs, search, results, carry, and Import image."""
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
+    QApplication,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -25,6 +26,7 @@ from tierlist.services.media_import import import_media_file
 from tierlist.services.media_search import MediaSearchService
 from tierlist.ui import theme
 from tierlist.ui.card import make_placeholder_pixmap
+from tierlist.ui.dragdrop import run_drag
 from tierlist.ui.workers import ImageSignals, ImageWorker, SearchSignals, SearchWorker
 
 CATEGORIES = ("movies", "tv", "games", "books", "music", "archive", "custom")
@@ -40,18 +42,20 @@ CATEGORY_LABELS = {
 RESULT_COLUMNS = 2
 TILE_IMAGE_WIDTH = 114
 TILE_IMAGE_HEIGHT = 150
+CARRY_IMAGE_SIZE = 48
 IMAGE_FILTER = "Images (*.png *.jpg *.jpeg *.webp *.gif)"
 
 
 class ResultTile(QFrame):
-    """One search result tile with a thumbnail. Drag support lands with M4."""
+    """One search result tile with a thumbnail and a drag source."""
 
-    double_clicked = Signal(object)
+    carry_started = Signal(object)
 
     def __init__(self, item: MediaItem, parent: QWidget | None = None) -> None:
         """Build the tile for one media item."""
         super().__init__(parent)
         self._item = item
+        self._press_pos: QPoint | None = None
         self.setObjectName("tile")
         self.setFixedWidth(130)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -84,16 +88,93 @@ class ResultTile(QFrame):
         """Show a local image file on the tile."""
         self._image_label.setPixmap(QPixmap(path))
 
-    def mouseDoubleClickEvent(self, event) -> None:
+    def pixmap(self) -> QPixmap | None:
+        """Return the tile's current thumbnail."""
+        return self._image_label.pixmap()
+
+    def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
-            self.double_clicked.emit(self._item)
-        super().mouseDoubleClickEvent(event)
+            self._press_pos = event.position().toPoint()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._press_pos is None:
+            return
+        moved = event.position().toPoint() - self._press_pos
+        if moved.manhattanLength() < QApplication.startDragDistance():
+            return
+        self._press_pos = None
+        self.carry_started.emit(self._item)
+        run_drag(self, self._item, self._image_label.pixmap())
+
+
+class CarryStrip(QFrame):
+    """Shows the carried item and can be dragged onto a card again."""
+
+    carry_started = Signal(object)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """Build a hidden carry strip."""
+        super().__init__(parent)
+        self._item: MediaItem | None = None
+        self._press_pos: QPoint | None = None
+        self.setObjectName("carry")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+        self._image_label = QLabel()
+        self._image_label.setFixedSize(CARRY_IMAGE_SIZE, CARRY_IMAGE_SIZE)
+        self._image_label.setScaledContents(True)
+        self._title_label = QLabel()
+        self._hint_label = QLabel("Esc to cancel")
+        self._hint_label.setStyleSheet(f"color: {theme.MUTED};")
+        layout.addWidget(self._image_label)
+        layout.addWidget(self._title_label, 1)
+        layout.addWidget(self._hint_label)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setStyleSheet(
+            f"QFrame#carry {{ background: {theme.SURFACE};"
+            f" border: 1px dashed {theme.ACCENT}; border-radius: 6px; }}"
+        )
+        self.setVisible(False)
+
+    def set_item(self, item: MediaItem, pixmap: QPixmap | None) -> None:
+        """Show the carried item with its thumbnail."""
+        self._item = item
+        self._title_label.setText(item.title or "Untitled")
+        if pixmap is not None and not pixmap.isNull():
+            self._image_label.setPixmap(pixmap)
+        else:
+            self._image_label.setPixmap(
+                make_placeholder_pixmap(item.title, CARRY_IMAGE_SIZE, CARRY_IMAGE_SIZE)
+            )
+        self.setVisible(True)
+
+    def clear(self) -> None:
+        """Hide the strip and forget the carried item."""
+        self._item = None
+        self.setVisible(False)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._press_pos = event.position().toPoint()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._press_pos is None or self._item is None:
+            return
+        moved = event.position().toPoint() - self._press_pos
+        if moved.manhattanLength() < QApplication.startDragDistance():
+            return
+        self._press_pos = None
+        self.carry_started.emit(self._item)
+        run_drag(self, self._item, self._image_label.pixmap())
 
 
 class AddItemsPanel(QWidget):
     """The Add items panel: category tabs, search, results, and Import image."""
 
-    place_requested = Signal(object)
+    carry_started = Signal(object)
     imported = Signal(object)
 
     def __init__(
@@ -140,6 +221,10 @@ class AddItemsPanel(QWidget):
         self._import_button.clicked.connect(self._on_import_clicked)
         layout.addWidget(self._import_button)
 
+        self.carry_strip = CarryStrip()
+        self.carry_strip.carry_started.connect(self.carry_started.emit)
+        layout.addWidget(self.carry_strip)
+
         self._status_label = QLabel("")
         self._status_label.setStyleSheet(f"color: {theme.MUTED};")
         layout.addWidget(self._status_label)
@@ -178,6 +263,22 @@ class AddItemsPanel(QWidget):
         self._manual_items = list(items)
         if self.current_category() == "custom":
             self._render_items(self._manual_items, f"{len(items)} imported item(s).")
+
+    def set_carried(self, item: MediaItem | None) -> None:
+        """Show or clear the carry strip from the window's carry state."""
+        if item is None:
+            self.carry_strip.clear()
+            return
+        pixmap = None
+        if item.image_url:
+            local = Path(item.image_url)
+            if local.is_file():
+                pixmap = QPixmap(str(local))
+            else:
+                cached = self._cache.get_image_path(item.image_url)
+                if cached is not None:
+                    pixmap = QPixmap(str(cached))
+        self.carry_strip.set_item(item, pixmap)
 
     def run_search(self) -> None:
         """Start a search for the current category and query."""
@@ -248,7 +349,7 @@ class AddItemsPanel(QWidget):
         self._clear_results()
         for position, item in enumerate(items):
             tile = ResultTile(item)
-            tile.double_clicked.connect(self.place_requested.emit)
+            tile.carry_started.connect(self.carry_started.emit)
             row = position // RESULT_COLUMNS
             column = position % RESULT_COLUMNS
             self._results_layout.addWidget(tile, row, column)

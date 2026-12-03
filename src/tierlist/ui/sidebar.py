@@ -19,7 +19,7 @@ PANEL_INDEX_OPTIONS = 1
 class Sidebar(QWidget):
     """The left sidebar hosting the ribbon and the swapped panels."""
 
-    place_requested = Signal(object)
+    carry_started = Signal(object)
     imported = Signal(object)
     options_changed = Signal()
     size_changed = Signal(int, int)
@@ -42,7 +42,7 @@ class Sidebar(QWidget):
         self._stack.addWidget(self.options_panel)
 
         self._ribbon.tab_changed.connect(self._stack.setCurrentIndex)
-        self.add_panel.place_requested.connect(self.place_requested.emit)
+        self.add_panel.carry_started.connect(self.carry_started.emit)
         self.add_panel.imported.connect(self.imported.emit)
         self.options_panel.options_changed.connect(self.options_changed.emit)
         self.options_panel.size_changed.connect(self.size_changed.emit)
@@ -60,3 +60,7 @@ class Sidebar(QWidget):
     def set_manual_items(self, items: list[MediaItem]) -> None:
         """Update the manual items shown in the Custom tab."""
         self.add_panel.set_manual_items(items)
+
+    def set_carried(self, item: MediaItem | None) -> None:
+        """Show or clear the carry strip for the window's carry state."""
+        self.add_panel.set_carried(item)

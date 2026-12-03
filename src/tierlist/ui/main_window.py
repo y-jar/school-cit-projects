@@ -4,13 +4,15 @@ The window owns the ``TierList`` model, mutates it in controller slots,
 then refreshes the grid through the single ``_refresh`` path.
 """
 
-from PySide6.QtGui import QAction
+from dataclasses import dataclass
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
     QLabel,
     QMainWindow,
-    QMessageBox,
     QVBoxLayout,
     QWidget,
 )
@@ -68,6 +70,16 @@ SAMPLE_MEDIA: list[MediaItem] = [
 ]
 
 
+@dataclass
+class CarriedContent:
+    """The full content being carried: notes stay attached to the media."""
+
+    item: MediaItem
+    description: str = ""
+    title_override: str | None = None
+    year_override: int | None = None
+
+
 class MainWindow(QMainWindow):
     """Top-level window owning the tier list model and its controller logic."""
 
@@ -87,6 +99,7 @@ class MainWindow(QMainWindow):
         self._expanded_index: int | None = None
         self._sample_cursor = 0
         self._manual_items: list[MediaItem] = []
+        self._carried: CarriedContent | None = None
         self._build_ui()
         self._refresh()
 
@@ -99,6 +112,11 @@ class MainWindow(QMainWindow):
     def expanded_index(self) -> int | None:
         """Return the index of the expanded card, or None when all are collapsed."""
         return self._expanded_index
+
+    @property
+    def carried_content(self) -> CarriedContent | None:
+        """Return the content currently being carried, or None."""
+        return self._carried
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -122,13 +140,16 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         self._connect_actions()
         self._build_test_menu()
+        escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        escape.activated.connect(self._on_escape)
 
     def _connect_actions(self) -> None:
         self.grid.card_clicked.connect(self._toggle_expanded)
         self.grid.card_double_clicked.connect(self._open_editor)
         self.grid.card_delete_requested.connect(self._clear_card)
+        self.grid.card_item_dropped.connect(self._on_item_dropped)
         self.grid.card_image_needed.connect(self._fetch_card_image)
-        self.sidebar.place_requested.connect(self._place_item)
+        self.sidebar.carry_started.connect(self._on_carry_started)
         self.sidebar.imported.connect(self._on_imported)
         self.sidebar.options_changed.connect(self._on_options_changed)
         self.sidebar.size_changed.connect(self.set_grid_size)
@@ -154,14 +175,59 @@ class MainWindow(QMainWindow):
         self._tier_list.resize(columns, rows)
         self._refresh()
 
-    def _place_item(self, item: MediaItem) -> None:
-        """Place a searched or imported item on the first empty card."""
-        index = self._tier_list.first_empty_index()
-        if index is None:
-            QMessageBox.information(self, "Tier List", "The grid is full.")
+    def _on_carry_started(self, item: MediaItem) -> None:
+        """Adopt a dragged item as the active carry, with fresh content."""
+        self._set_carry(CarriedContent(item=item))
+
+    def _on_escape(self) -> None:
+        """Cancel the carry when one is active."""
+        if self._carried is not None:
+            self._set_carry(None)
+
+    def _on_item_dropped(self, index: int, item: MediaItem) -> None:
+        """Place carried content; a filled card's content becomes the new carry."""
+        card = self._tier_list.card_at(index)
+        if card is None:
             return
-        self._tier_list.assign(index, item)
+        carried = self._carried
+        if carried is None or carried.item.id != item.id:
+            carried = CarriedContent(item=item)
+        if card.is_empty():
+            self._tier_list.assign_content(
+                index,
+                carried.item,
+                carried.description,
+                carried.title_override,
+                carried.year_override,
+            )
+            self._set_carry(None)
+        else:
+            displaced = CarriedContent(
+                item=card.item,
+                description=card.description,
+                title_override=card.title_override,
+                year_override=card.year_override,
+            )
+            self._tier_list.assign_content(
+                index,
+                carried.item,
+                carried.description,
+                carried.title_override,
+                carried.year_override,
+            )
+            self._set_carry(displaced)
         self._refresh()
+
+    def _set_carry(self, content: CarriedContent | None) -> None:
+        """Update the carry state, the status hint, and the carry strip."""
+        self._carried = content
+        if content is None:
+            self.statusBar().clearMessage()
+            self.sidebar.set_carried(None)
+            return
+        title = content.item.title or "Untitled"
+        self.statusBar().showMessage(f"Carrying: {title} (drop on a card, Esc to cancel)")
+        self.sidebar.set_carried(content.item)
 
     def _on_imported(self, item: MediaItem) -> None:
         """Store an imported item and show it in the Custom tab."""

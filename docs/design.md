@@ -147,6 +147,8 @@ Visual states to define in code:
 - No results: empty message plus a prominent **Import image** button.
 - Import error: inline message for an unsupported or unreadable file, no card created.
 
+Implementation notes (M4, December 3, 2026): drag sources are result tiles and the carry strip; drags start after a press-and-move threshold and carry a thumbnail cursor; drop targets show a 2px amber border during drag hover; the carry is window state, shown in the status bar and in a sidebar carry strip that can be dragged again; a drop outside any card leaves the carry intact; `Esc` cancels; a drop on a filled card displaces its full content, notes included, into the carry.
+
 Import flow:
 
 1. Click **Import image**.

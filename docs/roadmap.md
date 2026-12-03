@@ -39,18 +39,18 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 - [x] Provider base protocol and shared cache.
 - [x] One provider end to end: Internet Archive, verified live keyless. (TMDB, IGDB, and last.fm clients were built here, then removed: last.fm over its Pro paywall, TMDB and IGDB in the December 2 keyless pivot. See `docs/aiconvo/11-keyless-pivot.md`.)
 - [x] Remaining providers: last.fm (later swapped to MusicBrainz over its Pro paywall), Internet Archive, IGDB.
-- [x] **Import image** button: file picker, validation, manual media item, offline fallback. Double-click placement is a stopgap until drag and drop lands in M4.
+- [x] **Import image** button: file picker, validation, manual media item, offline fallback. Double-click placement was a stopgap, removed in M4.
 - [ ] Manual media entry path for non-image files (TBD scope, deferred with FR-8c).
 - [x] Missing-credential and offline states.
 
 ## M4: Drag, drop, swap (target: December 4, morning)
 
-- [ ] Custom MIME payload and drag source.
-- [ ] Drop on empty card assigns.
-- [ ] Drop on filled card swaps.
-- [ ] `Esc` cancels carry.
-- [ ] Drop-outside keeps carry.
-- [ ] Visual states for carrying, valid target, and swap.
+- [x] Custom MIME payload and drag source. Tiles start drags on a press-and-move threshold, with thumbnail cursors.
+- [x] Drop on empty card assigns.
+- [x] Drop on filled card swaps; the card's full content (notes and overrides) becomes the new carry.
+- [x] `Esc` cancels carry via a window shortcut.
+- [x] Drop-outside keeps carry; the sidebar carry strip allows re-dragging the displaced item.
+- [x] Visual states for carrying (status bar and carry strip), valid target (2px amber border), and swap (displaced content visible in the strip).
 
 ## M5: Settings and persistence (target: December 4, afternoon)
 

@@ -99,7 +99,7 @@ Rules:
   - Tests: `.venv/bin/python -m pytest`
   - App: `.venv/bin/python -m tierlist`
 - `uv run` is unusable in this checkout because the directory name contains a colon; call `.venv/bin/python` directly.
-- Current status: 101 tests passing (models, editor, workers, providers, search dispatch, import, UI smoke); the app launches offscreen and on the desktop session; all six categories verified live with zero credentials.
+- Current status: 113 tests passing (models, editor, workers, providers, search dispatch, import, drag and drop, UI smoke); the app launches offscreen and on the desktop session; all six categories verified live with zero credentials; drag, drop, swap, and Esc carry all wired.
 
 ## 9. Commit style
 

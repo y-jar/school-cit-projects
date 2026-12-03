@@ -44,6 +44,7 @@ Rules:
   - `09-media-sidebar.md`
   - `10-musicbrainz-swap.md`
   - `11-keyless-pivot.md`
+  - `12-drag-drop-swap.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

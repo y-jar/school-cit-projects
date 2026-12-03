@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from tierlist.models import Card, PresentationOptions
 from tierlist.ui import theme
+from tierlist.ui.dragdrop import MIME_TYPE, decode_item
 
 CARD_WIDTH = 200
 IMAGE_WIDTH = 184
@@ -38,11 +39,12 @@ def make_placeholder_pixmap(text: str, width: int, height: int) -> QPixmap:
 
 
 class CardWidget(QFrame):
-    """A single tier grid cell that toggles, edits, and clears."""
+    """A single tier grid cell that toggles, edits, clears, and receives drops."""
 
     clicked = Signal(int)
     double_clicked = Signal(int)
     delete_requested = Signal(int)
+    item_dropped = Signal(int, object)
 
     def __init__(
         self,
@@ -59,6 +61,8 @@ class CardWidget(QFrame):
         self._options = options
         self._expanded = expanded
         self._image_path = image_path
+        self._drop_hover = False
+        self.setAcceptDrops(True)
         self._click_timer = QTimer(self)
         self._click_timer.setSingleShot(True)
         self._click_timer.setInterval(theme.CLICK_DELAY_MS)
@@ -131,10 +135,15 @@ class CardWidget(QFrame):
         return page
 
     def _style_sheet(self) -> str:
-        border = theme.ACCENT if self._expanded else theme.BORDER
+        if self._drop_hover:
+            border = f"2px solid {theme.ACCENT}"
+        elif self._expanded:
+            border = f"1px solid {theme.ACCENT}"
+        else:
+            border = f"1px solid {theme.BORDER}"
         return (
             f"QFrame#card {{ background: {theme.SURFACE};"
-            f" border: 1px solid {border}; border-radius: 8px; }}"
+            f" border: {border}; border-radius: 8px; }}"
             f"QFrame#card:hover {{ background: {theme.SURFACE_HOVER}; }}"
             f"QLabel#plus {{ color: {theme.FAINT}; font-size: 28px;"
             f" border: none; background: transparent; }}"
@@ -183,6 +192,43 @@ class CardWidget(QFrame):
 
     def _emit_click(self) -> None:
         self.clicked.emit(self._index)
+
+    def accepts_drop(self, mime) -> bool:
+        """Report whether the MIME data carries a tier list media payload."""
+        return mime.hasFormat(MIME_TYPE)
+
+    def _set_drop_hover(self, active: bool) -> None:
+        if self._drop_hover == active:
+            return
+        self._drop_hover = active
+        self.setStyleSheet(self._style_sheet())
+
+    def dragEnterEvent(self, event) -> None:
+        if self.accepts_drop(event.mimeData()):
+            event.acceptProposedAction()
+            self._set_drop_hover(True)
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event) -> None:
+        if self.accepts_drop(event.mimeData()):
+            event.acceptProposedAction()
+        super().dragMoveEvent(event)
+
+    def dragLeaveEvent(self, event) -> None:
+        self._set_drop_hover(False)
+        super().dragLeaveEvent(event)
+
+    def dropEvent(self, event) -> None:
+        self._set_drop_hover(False)
+        if not self.accepts_drop(event.mimeData()):
+            super().dropEvent(event)
+            return
+        item = decode_item(event.mimeData())
+        if item is None:
+            event.ignore()
+            return
+        event.acceptProposedAction()
+        self.item_dropped.emit(self._index, item)
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():

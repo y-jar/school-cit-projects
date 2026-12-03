@@ -137,6 +137,23 @@ class TestTierListMutations:
         assert card.is_empty()
         assert card.description == ""
 
+    def test_assign_content_preserves_notes_and_overrides(self) -> None:
+        tier_list = TierList.create(PresentationOptions(columns=1, rows=1))
+        tier_list.assign_content(0, make_item(), "my note", "Renamed", 2001)
+        card = tier_list.card_at(0)
+        assert card is not None and card.item is not None
+        assert card.description == "my note"
+        assert card.title_override == "Renamed"
+        assert card.year_override == 2001
+        assert card.display_title == "Renamed"
+        assert card.display_year == 2001
+
+    def test_assign_content_ignores_out_of_range_index(self) -> None:
+        tier_list = TierList.create(PresentationOptions(columns=1, rows=1))
+        tier_list.assign_content(9, make_item(), "note")
+        assert tier_list.card_at(0) is not None
+        assert tier_list.card_at(0).is_empty()
+
     def test_swap_moves_full_content(self) -> None:
         tier_list = TierList.create(PresentationOptions(columns=2, rows=1))
         tier_list.assign(0, make_item(title="Left", year=2000))
