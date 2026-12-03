@@ -109,3 +109,41 @@ def test_data_json_maps_images_and_cards(tmp_path: Path) -> None:
         "assets/media/"
     )
     assert payload["options"]["gap"] == 11
+
+
+def test_index_contains_statistics_section(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    export_html(make_bundle_request(tmp_path, bundle))
+    index = (bundle / "index.html").read_text(encoding="utf-8")
+    assert "Statistics" in index
+    assert "2 of 3 cards filled" in index
+    assert "sources: Manual 1, Movies 1" in index
+    assert "years: 1999" in index
+    assert "1 with notes" in index
+
+
+def test_index_lists_all_card_information(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    export_html(make_bundle_request(tmp_path, bundle))
+    index = (bundle / "index.html").read_text(encoding="utf-8")
+    assert "All cards" in index
+    assert "still unmatched" in index
+    assert '<a href="cards/card-0.html">Renamed</a>' in index
+    assert 'cards/card-1.html' not in index
+    assert "Movies" in index
+    assert "Manual" in index
+
+
+def test_card_page_shows_source_line(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    export_html(make_bundle_request(tmp_path, bundle))
+    page = (bundle / "cards" / "card-0.html").read_text(encoding="utf-8")
+    assert "Source: Movies" in page
+
+
+def test_grid_card_shows_clamped_note(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    export_html(make_bundle_request(tmp_path, bundle))
+    index = (bundle / "index.html").read_text(encoding="utf-8")
+    assert '<span class="note">still unmatched</span>' in index
+    assert index.count('class="note"') == 1

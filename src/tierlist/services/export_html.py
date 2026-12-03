@@ -9,6 +9,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from tierlist.models import Card
 from tierlist.services.export import ExportError, ExportRequest
+from tierlist.services.stats import collect_stats, describe, provider_label
 
 TEMPLATE_DIR = Path(__file__).parent.parent / "resources" / "html"
 STYLE_SOURCE = TEMPLATE_DIR / "style.css"
@@ -99,6 +100,7 @@ def _card_view(card: Card, image_map: dict[str, str]) -> dict:
         "image": image,
         "initial": title[:1].upper() if title else "?",
         "page_url": item.page_url if item is not None else None,
+        "provider_label": provider_label(item.provider) if item is not None else None,
     }
 
 
@@ -120,6 +122,7 @@ def _write_index(
 ) -> None:
     options = request.tier_list.options
     template = _ENV.get_template("index.html.j2")
+    stats_display = describe(collect_stats(request.tier_list))
     html = template.render(
         title=options.title,
         background_color=options.background_color,
@@ -129,6 +132,7 @@ def _write_index(
         show_titles=options.show_titles,
         show_numbers=options.show_numbers,
         cards=cards,
+        stats=stats_display,
         attributions=_attributions(request),
     )
     _write_text(bundle / "index.html", html)

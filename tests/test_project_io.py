@@ -128,6 +128,6 @@ def test_empty_project_roundtrip(tmp_path: Path) -> None:
     path = tmp_path / "project.json"
     save_project(path, TierList.create(), [])
     loaded, manual = load_project(path)
-    assert len(loaded.cards) == 25
+    assert len(loaded.cards) == 20
     assert all(card.is_empty() for card in loaded.cards)
     assert manual == []

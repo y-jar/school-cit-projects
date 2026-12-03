@@ -397,8 +397,8 @@ def test_new_project_resets_everything(window: MainWindow) -> None:
     window.seed_sample()
     window.set_grid_size(6, 4)
     window.new_project()
-    assert window.tier_list.options.columns == 5
+    assert window.tier_list.options.columns == 4
     assert window.tier_list.options.rows == 5
     assert all(card.is_empty() for card in window.tier_list.cards)
     assert window.sidebar.add_panel._manual_items == []
-    assert window.sidebar.options_panel._width_spin.value() == 5
+    assert window.sidebar.options_panel._width_spin.value() == 4

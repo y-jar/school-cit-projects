@@ -82,6 +82,16 @@ h1 { font-weight: 700; }
   color: var(--muted);
 }
 
+.note {
+  padding: 0 8px 8px;
+  color: var(--muted);
+  font-size: 0.85em;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .number {
   position: absolute;
   top: 4px;
@@ -98,6 +108,56 @@ footer {
   text-align: center;
   font-size: 0.9em;
 }
+
+.stats dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+}
+
+.listing table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.listing th, .listing td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.listing th {
+  color: var(--muted);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.listing td:first-child { width: 3%; }
+.listing tr:last-child td { border-bottom: none; }
+.listing a { color: var(--accent); text-decoration: none; }
+.listing .description { color: var(--text); }
 
 .card-page .crumbs { color: var(--muted); }
 .card-page .crumbs a { color: var(--accent); text-decoration: none; }

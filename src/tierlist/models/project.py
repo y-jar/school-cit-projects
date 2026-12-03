@@ -65,7 +65,7 @@ class PresentationOptions:
 
     title: str = "Tier List"
     show_titles: bool = True
-    columns: int = 5
+    columns: int = 4
     rows: int = 5
     background_type: str = "color"
     background_color: str = "#1a1a1a"

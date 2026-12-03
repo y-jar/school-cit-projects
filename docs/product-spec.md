@@ -129,6 +129,8 @@ Presentation options are saved with each project and applied to the exported lis
 - FR-22d: Apply the presentation options (title, titles, columns, rows, background, gap, numbers) to the HTML.
 - FR-22e: Apply the project theme: charcoal background, amber accent, muted text, card hover, and drifting amber particles. Do not copy another site's layout.
 - FR-22f: Include provider attribution in the exported pages.
+- FR-22g: Every export lists all card information, including descriptions: HTML gains a statistics section and an all-cards table (number, title, year, source, description) plus a source line on each card page; PDF appends listing pages with word-wrapped descriptions; PNG carries the statistics line.
+- FR-22h: Every export presents media statistics: filled and empty counts, per-source counts, the year span, and the number of cards with notes.
 - FR-23: For HTML, open the exported `index.html` in the default browser.
 - FR-24: If no format is chosen, show an error and return to the main app without exporting.
 - FR-25: On failure, remove the partial export directory and leave no half-written bundle.
@@ -211,6 +213,7 @@ The project is done when:
 - Manual media entry works when a provider is unavailable.
 - **Import image** adds a local image as card media, including when a search returns no results.
 - All three export formats produce valid output in the configured directory.
+- Exports list every card with title, year, source, and description, and include media statistics.
 - HTML export is a self-contained directory with `index.html`, per-card pages, media, CSS, and particles. It opens offline.
 - The HTML export uses the project theme and presentation options, not another site's layout.
 - Settings survive an app restart.

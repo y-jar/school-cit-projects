@@ -38,10 +38,10 @@ class TestTierListCreation:
         assert [card.index for card in tier_list.cards] == list(range(6))
         assert tier_list.schema_version == 1
 
-    def test_default_grid_is_five_by_five(self) -> None:
+    def test_default_grid_is_four_by_five(self) -> None:
         tier_list = TierList.create()
-        assert len(tier_list.cards) == 25
-        assert tier_list.options.columns == 5
+        assert len(tier_list.cards) == 20
+        assert tier_list.options.columns == 4
         assert tier_list.options.rows == 5
 
 

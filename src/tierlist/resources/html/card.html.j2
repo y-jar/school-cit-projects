@@ -13,6 +13,9 @@
     {%- if card.year %}
     <p class="year">{{ card.year }}</p>
     {%- endif %}
+    {%- if card.provider_label %}
+    <p class="provider">Source: {{ card.provider_label }}</p>
+    {%- endif %}
     {%- if card.image %}
     <img class="hero" src="{{ card.image }}" alt="{{ card.title }}">
     {%- else %}

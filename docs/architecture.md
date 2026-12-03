@@ -242,6 +242,7 @@ The **Import image** button covers the case where no provider returns the media 
 - File chooser: prefer the Qt native dialog, which uses the desktop portal when available. Fallback to `QFileDialog` non-native mode. Portal detection method TBD.
 - On error, remove temp files or the partial directory and surface a message.
 - The presentation font is resolved at export time; a missing family falls back to the default and the result message carries a notice.
+- Export completeness, added December 3, 2026: every export carries full card information and media statistics from `services/stats.py` (filled and empty counts, per-source counts with display labels, year span from display years, notes count). HTML shows a statistics section and an all-cards table on `index.html` (number, title, year, source, description) plus a source line on each card page; PDF draws the statistics line under the title and appends listing pages with word-wrapped descriptions; PNG draws the same statistics line and stays a visual replica.
 
 ### 9.1 HTML bundle
 

@@ -48,6 +48,7 @@ Rules:
   - `13-settings-and-persistence.md`
   - `14-export.md`
   - `15-card-rearrangement.md`
+  - `16-export-completeness.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

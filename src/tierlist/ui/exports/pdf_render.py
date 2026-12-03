@@ -1,4 +1,4 @@
-"""PDF export: a single-page grid replica rendered through QPdfWriter."""
+"""PDF export: a grid replica page plus listing pages, via QPdfWriter."""
 
 from PySide6.QtCore import QMarginsF, QRectF
 from PySide6.QtGui import (
@@ -10,14 +10,22 @@ from PySide6.QtGui import (
 )
 
 from tierlist.services.export import ExportError, ExportRequest
-from tierlist.ui.exports.painter import draw_tier_list, missing_font_notice
+from tierlist.services.stats import collect_stats, describe
+from tierlist.ui.exports.painter import (
+    draw_listing,
+    draw_stats,
+    draw_tier_list,
+    missing_font_notice,
+)
 
 MARGIN = 16.0
-HEADER = 48.0
+TITLE_HEIGHT = 44.0
+STATS_HEIGHT = 22.0
+HEADER = TITLE_HEIGHT + STATS_HEIGHT
 
 
 def export_pdf(request: ExportRequest) -> str | None:
-    """Render the tier list to a single landscape PDF page."""
+    """Render the grid replica, then the full card listing, to PDF pages."""
     options = request.tier_list.options
     writer = QPdfWriter(str(request.output_path))
     writer.setResolution(96)
@@ -28,6 +36,7 @@ def export_pdf(request: ExportRequest) -> str | None:
     )
     page_width = writer.width()
     page_height = writer.height()
+    page_rect = QRectF(0, 0, page_width, page_height)
     columns = options.columns
     rows = options.rows
     gap = options.gap
@@ -37,15 +46,30 @@ def export_pdf(request: ExportRequest) -> str | None:
     card_height = (
         max(page_height - 2 * MARGIN - HEADER - (rows - 1) * gap, rows) / rows
     )
+    grid_width = columns * card_width + (columns - 1) * gap
+    family = request.settings.presentation_font
+    stats_display = describe(collect_stats(request.tier_list))
     painter = QPainter(writer)
     try:
-        painter.fillRect(
-            QRectF(0, 0, page_width, page_height),
-            QColor(options.background_color),
-        )
+        painter.fillRect(page_rect, QColor(options.background_color))
         draw_tier_list(
-            painter, request, card_width, card_height, MARGIN, HEADER
+            painter,
+            request,
+            card_width,
+            card_height,
+            MARGIN,
+            HEADER,
+            TITLE_HEIGHT,
         )
+        stats_rect = QRectF(
+            MARGIN, MARGIN + TITLE_HEIGHT, grid_width, STATS_HEIGHT
+        )
+        draw_stats(painter, stats_rect, family, stats_display)
+        if any(not card.is_empty() for card in request.tier_list.cards):
+            writer.newPage()
+            draw_listing(
+                painter, request, page_rect, MARGIN, family, writer.newPage
+            )
     finally:
         painter.end()
     if not request.output_path.is_file() or request.output_path.stat().st_size == 0:

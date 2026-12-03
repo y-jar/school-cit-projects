@@ -30,3 +30,4 @@ htmlcov/
 /exports/
 *.log
 wk99-final.bundle
+tierlist.json

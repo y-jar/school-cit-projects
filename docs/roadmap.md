@@ -76,6 +76,7 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 - [x] All exports apply the presentation font, with fallback and a notice when the family is missing.
 - [x] File explorer popup via `QDesktopServices` (xdg-open). Portal detection stays deferred as an open decision for the file dialog.
 - [x] No-format error path, surfaced as a message.
+- [x] Exports list all card information with descriptions and present media statistics, from `services/stats.py`. Added December 3, 2026, before M7: HTML statistics section plus all-cards table, PDF listing pages, statistics line on PDF and PNG.
 
 ## M7: Quality pass (target: December 6)
 
