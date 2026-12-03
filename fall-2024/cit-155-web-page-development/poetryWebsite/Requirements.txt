@@ -1,0 +1,55 @@
+/////////////////////////////////////:Start://///////////////////////////////////
+This website's goal is to be a kind of art gallery for poetry and provides additinal
+information if you navigate to diffrent pages.
+
+
+/////////////////////////////////////:Requirements://///////////////////////////////////
+The requirements for the final project are listed below. 
+This is worth 100 points and must be submitted by 11:55pm Eastern time May 1. 
+All files (images, CSS, etc.) must be submitted for full credit. .Very important - 
+I expect a thought-out site with your own code! Do not just copy and paste code from 
+the homework and expect a passing score.
+
+
+The requirements for your website itself are as follows:
+
+1. 5 html pages (with navigation to each on each page)
+
+2. 1 table (with table header) with at least five rows
+
+3. minimum of 3 external hyperlinks (one of which must be an email link)
+
+4. external stylesheet with style for at least five different elements (body, p, etc. )
+
+5. at least 2 images with alt tags
+
+6. contact form with at least 5 elements (text box, radio buttons, etc.)
+
+7. at least one audio or video file
+
+8. at least one advanced CSS technique from the week 14 module -tell me which 
+technique you used and where in the text below
+
+9. paragraph and heading tags used as appropriate
+
+10. an ordered list with at list 5 items
+
+11. comments on each HTML and CSS file with your name and the filename
+
+12. media query that changes styles for mobile device
+
+13. one JavaScript (JQuery is fine)
+
+
+/////////////////////////////////////:Side Objectives://///////////////////////////////////
+Include a video presentation that provides an overview of your project and include 
+this with your project submission. Show me your website and with each page explain 
+how it meets the requirement (table, form, etc.). Be sure to explain both the 
+JavaScript and the advanced CSS technique used. The length of the video doesn't need 
+to be more than a couple of minutes. The video can be submitted in your zip file, 
+uploaded to YouTube(provide me the link), shared from OneDrive or any other method 
+as long as I can access it.
+
+
+You must also upload your website to GitHub, Instructions for doing so are in this 
+video. Include a hyperlink to your website in the textbox where you submit your files.

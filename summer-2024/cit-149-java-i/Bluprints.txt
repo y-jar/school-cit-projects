@@ -1,0 +1,40 @@
+////////////////////////////////WORDS&RULES//////////////////////////////////:
+formatline
+<
+////////////////////////////////WORTWORT//////////////////////////////////:
+mini<
+//////////WORTWORT////////////
+>
+>
+
+sepertating like within catagory:
+<
+-----------------
+>
+////////////////////////////////KeyBinds//////////////////////////////////:
+ctrl+ } or { : increseis the indent of a selected or highlighted area to the right or left
+
+////////////////////////////////JAVA//////////////////////////////////:
+-----------------
+//
+/*
+
+*/
+//
+public class BLABLAH{
+    //
+    public static void main(String[]args){}//end of:
+    //
+}
+-----------------
+import java.
+public (){}
+public void set(type var){this.=;}
+public wort get(){return ;}
+try{}catch(ExeptionQueryIf holderVar){}
+-----------------
+System.out.print("");
+FAV COLORS:
+53,62,79 RGB Cloud burst dark greyish
+----------------------------------------------------WORTWORT
+////////////////////////////////python//////////////////////////////////:

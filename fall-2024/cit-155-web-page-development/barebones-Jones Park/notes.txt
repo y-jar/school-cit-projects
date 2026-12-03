@@ -1,0 +1,11 @@
+Note to Reader: if you have any questions please contact me!
+Assignment: Upload a zip file of your barebones website. The website should contain the following:
+
+    A minimum of two html files
+    A stylesheet with body background color
+    Both html files must be linked to the stylesheet
+    All files must include comments with your name, date and filename
+    Each HTML file must have: Doctype, HTML, Head, Title, Charset, Body - opening and closing tags when needed.
+
+
+The toolbar with the attachment option will appear after you click in the submission box.
