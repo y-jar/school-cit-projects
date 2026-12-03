@@ -17,8 +17,8 @@ from tierlist.models import (
 def make_item(**overrides) -> MediaItem:
     """Build a minimal media item, applying keyword overrides."""
     fields: dict = {
-        "id": "tmdb:123",
-        "provider": "tmdb",
+        "id": "cinemeta:123",
+        "provider": "cinemeta",
         "title": "Sample Title",
         "year": 2024,
         "subtitle": None,

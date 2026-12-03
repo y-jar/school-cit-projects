@@ -38,7 +38,7 @@ src/tierlist/         application package (planned)
   services/           settings, filenames, export, paths
   ui/                 Qt widgets, dialogs, drag and drop
 tests/                pytest suite
-.env.example          placeholder API key names
+.env.example          documents that no credentials are required
 pyproject.toml        project metadata and dependencies
 shell.nix             native Qt runtime libraries for NixOS
 ```
@@ -71,8 +71,9 @@ Rules:
 
 ## 6. API and secrets
 
-- Keys live in `.env`, mirrored by `.env.example` with placeholders only.
-- `.env` is git-ignored and never committed, logged, printed, exported, or screenshotted.
+- All media sources are keyless: no accounts, logins, or API keys.
+- `.env.example` documents that and reserves `.env` for future optional settings; `.env` stays git-ignored.
+- If a secret is ever introduced, never commit, log, print, or export it.
 - Every request has a timeout, a throttle, and a cache.
 - Tests never call live APIs. Use recorded fixtures.
 - Respect provider attribution and terms.
@@ -96,7 +97,7 @@ Rules:
   - Tests: `.venv/bin/python -m pytest`
   - App: `.venv/bin/python -m tierlist`
 - `uv run` is unusable in this checkout because the directory name contains a colon; call `.venv/bin/python` directly.
-- Current status: 39 tests passing (models, editor, UI smoke); the app launches offscreen and on the desktop session.
+- Current status: 101 tests passing (models, editor, workers, providers, search dispatch, import, UI smoke); the app launches offscreen and on the desktop session; all six categories verified live with zero credentials.
 
 ## 9. Commit style
 

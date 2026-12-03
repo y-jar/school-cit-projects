@@ -10,26 +10,24 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
-    QSpinBox,
+    QMessageBox,
     QVBoxLayout,
     QWidget,
 )
 
-from tierlist.models import (
-    MAX_COLUMNS,
-    MAX_ROWS,
-    MIN_COLUMNS,
-    MIN_ROWS,
-    MediaItem,
-    TierList,
-)
+from tierlist.models import MediaItem, TierList
+from tierlist.providers.cache import DiskCache
+from tierlist.services.media_search import MediaSearchService
+from tierlist.ui import theme
 from tierlist.ui.card_grid import CardGrid
 from tierlist.ui.dialogs.card_editor import CardEditorDialog
+from tierlist.ui.sidebar import Sidebar
+from tierlist.ui.workers import ImageSignals, ImageWorker
 
 SAMPLE_MEDIA: list[MediaItem] = [
     MediaItem(
-        id="tmdb:603",
-        provider="tmdb",
+        id="cinemeta:tt0133093",
+        provider="cinemeta",
         title="The Matrix",
         year=1999,
         subtitle=None,
@@ -38,8 +36,8 @@ SAMPLE_MEDIA: list[MediaItem] = [
         media_type="movie",
     ),
     MediaItem(
-        id="igdb:1030",
-        provider="igdb",
+        id="gamelegend:hollow-knight",
+        provider="gamelegend",
         title="Hollow Knight",
         year=2017,
         subtitle=None,
@@ -48,8 +46,8 @@ SAMPLE_MEDIA: list[MediaItem] = [
         media_type="game",
     ),
     MediaItem(
-        id="lastfm:album:kind-of-blue",
-        provider="lastfm",
+        id="musicbrainz:kind-of-blue",
+        provider="musicbrainz",
         title="Kind of Blue",
         year=1959,
         subtitle=None,
@@ -73,14 +71,22 @@ SAMPLE_MEDIA: list[MediaItem] = [
 class MainWindow(QMainWindow):
     """Top-level window owning the tier list model and its controller logic."""
 
-    def __init__(self) -> None:
-        """Create the window, the model, the grid, and the size controls."""
-        super().__init__()
+    def __init__(
+        self,
+        search: MediaSearchService,
+        cache: DiskCache,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Create the window, the model, the sidebar, and the grid."""
+        super().__init__(parent)
         self.setWindowTitle("Tier List")
         self.resize(1280, 800)
+        self._search = search
+        self._cache = cache
         self._tier_list = TierList.create()
         self._expanded_index: int | None = None
         self._sample_cursor = 0
+        self._manual_items: list[MediaItem] = []
         self._build_ui()
         self._refresh()
 
@@ -96,38 +102,36 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         central = QWidget()
-        outer = QVBoxLayout(central)
+        outer = QHBoxLayout(central)
         outer.setContentsMargins(12, 12, 12, 12)
         outer.setSpacing(12)
-        outer.addLayout(self._build_size_controls())
-        self.grid = CardGrid()
+        self.sidebar = Sidebar(self._search, self._cache, self._tier_list)
+        self.sidebar.setFixedWidth(360)
+        outer.addWidget(self.sidebar)
+        right = QVBoxLayout()
+        right.setSpacing(8)
+        self._heading_label = QLabel(self._tier_list.options.title)
+        self._heading_label.setStyleSheet(
+            f"color: {theme.TEXT}; font-size: 18px; font-weight: bold;"
+            f" border: none; background: transparent;"
+        )
+        right.addWidget(self._heading_label)
+        self.grid = CardGrid(self._cache)
+        right.addWidget(self.grid, 1)
+        outer.addLayout(right, 1)
+        self.setCentralWidget(central)
+        self._connect_actions()
+        self._build_test_menu()
+
+    def _connect_actions(self) -> None:
         self.grid.card_clicked.connect(self._toggle_expanded)
         self.grid.card_double_clicked.connect(self._open_editor)
         self.grid.card_delete_requested.connect(self._clear_card)
-        outer.addWidget(self.grid, 1)
-        self.setCentralWidget(central)
-        self._build_test_menu()
-
-    def _build_size_controls(self) -> QHBoxLayout:
-        """Temporary width and height controls until the Options panel lands."""
-        row = QHBoxLayout()
-        row.setSpacing(8)
-        width_label = QLabel("Width")
-        self._width_spin = QSpinBox()
-        self._width_spin.setRange(MIN_COLUMNS, MAX_COLUMNS)
-        self._width_spin.setValue(self._tier_list.options.columns)
-        self._width_spin.valueChanged.connect(self._set_columns)
-        height_label = QLabel("Height")
-        self._height_spin = QSpinBox()
-        self._height_spin.setRange(MIN_ROWS, MAX_ROWS)
-        self._height_spin.setValue(self._tier_list.options.rows)
-        self._height_spin.valueChanged.connect(self._set_rows)
-        row.addWidget(width_label)
-        row.addWidget(self._width_spin)
-        row.addWidget(height_label)
-        row.addWidget(self._height_spin)
-        row.addStretch(1)
-        return row
+        self.grid.card_image_needed.connect(self._fetch_card_image)
+        self.sidebar.place_requested.connect(self._place_item)
+        self.sidebar.imported.connect(self._on_imported)
+        self.sidebar.options_changed.connect(self._on_options_changed)
+        self.sidebar.size_changed.connect(self.set_grid_size)
 
     def _build_test_menu(self) -> None:
         test_menu = self.menuBar().addMenu("&Test")
@@ -146,17 +150,27 @@ class MainWindow(QMainWindow):
         self._refresh()
 
     def set_grid_size(self, columns: int, rows: int) -> None:
-        """Set the grid size, sync the size controls, and refresh."""
+        """Set the grid size and refresh."""
         self._tier_list.resize(columns, rows)
-        self._width_spin.setValue(self._tier_list.options.columns)
-        self._height_spin.setValue(self._tier_list.options.rows)
         self._refresh()
 
-    def _set_columns(self, value: int) -> None:
-        self.set_grid_size(value, self._tier_list.options.rows)
+    def _place_item(self, item: MediaItem) -> None:
+        """Place a searched or imported item on the first empty card."""
+        index = self._tier_list.first_empty_index()
+        if index is None:
+            QMessageBox.information(self, "Tier List", "The grid is full.")
+            return
+        self._tier_list.assign(index, item)
+        self._refresh()
 
-    def _set_rows(self, value: int) -> None:
-        self.set_grid_size(self._tier_list.options.columns, value)
+    def _on_imported(self, item: MediaItem) -> None:
+        """Store an imported item and show it in the Custom tab."""
+        self._manual_items.append(item)
+        self.sidebar.set_manual_items(self._manual_items)
+        self.sidebar.select_category("custom")
+
+    def _on_options_changed(self) -> None:
+        self._refresh()
 
     def _toggle_expanded(self, index: int) -> None:
         if self._tier_list.card_at(index) is None:
@@ -182,6 +196,17 @@ class MainWindow(QMainWindow):
             self._expanded_index = None
         self._refresh()
 
+    def _fetch_card_image(self, url: str) -> None:
+        """Download a card image off the UI thread and apply it on arrival."""
+        signals = ImageSignals(self)
+        signals.ready.connect(self._on_card_image_ready)
+        worker = ImageWorker(url, self._cache, signals)
+        worker.start()
+
+    def _on_card_image_ready(self, url: str, path: str) -> None:
+        self.grid.update_card_image_by_url(url, path)
+
     def _refresh(self) -> None:
         """The single refresh path after any model mutation."""
+        self._heading_label.setText(self._tier_list.options.title)
         self.grid.refresh(self._tier_list, self._expanded_index)

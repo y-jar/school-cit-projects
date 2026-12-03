@@ -11,8 +11,8 @@ def make_card(**overrides) -> Card:
     fields: dict = {
         "index": 0,
         "item": MediaItem(
-            id="tmdb:603",
-            provider="tmdb",
+            id="cinemeta:tt0133093",
+            provider="cinemeta",
             title="The Matrix",
             year=1999,
             subtitle=None,

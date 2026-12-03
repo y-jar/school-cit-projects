@@ -30,10 +30,11 @@ src/
     providers/
       __init__.py
       base.py              MediaProvider protocol, errors
-      lastfm.py
+      cinemeta.py
+      tvmaze.py
+      gamelegend.py
       internet_archive.py
-      igdb.py
-      tmdb.py
+      musicbrainz.py
       cache.py             disk cache for responses and metadata
     services/
       settings.py          load/save user settings
@@ -42,12 +43,15 @@ src/
       export_html.py       HTML bundle writer
       browser.py           open exported HTML
       paths.py             output directory validation
+      media_search.py      category-to-provider dispatch used by the UI
+      images.py            image downloads into the cache
       media_import.py      validate and import local images
     ui/
       __init__.py
       main_window.py
       ribbon.py            sidebar ribbon tabs and actions
       sidebar.py
+      workers.py           search and image worker threads
       panels/
         add_items.py       categories, search, import, results
         options.py         presentation options controls
@@ -163,9 +167,11 @@ Click disambiguation:
 
 Concurrency:
 
-- Use `QThreadPool` plus `QRunnable` workers for network calls, or `QtNetwork`. Decision TBD.
+- Decided December 2, 2026: workers are daemon Python threads (`threading.Thread`) that emit Qt signals, which Qt queues back to the UI thread.
+- QThreadPool plus QRunnable was tested first and rejected: pool-thread event posts and signal emissions are dropped silently in this PySide6 6.12.1 environment, while plain Python threads deliver reliably. The probe series is recorded in `docs/aiconvo/09-media-sidebar.md`.
 - Workers emit success or error signals; the UI thread applies results.
-- Cancel in-flight searches when the query changes.
+- A generation counter on the Add items panel ignores results from a superseded search.
+- Workers guard their emits so a receiver deleted at shutdown is ignored rather than raising.
 
 ## 6. Drag and drop
 
@@ -190,8 +196,8 @@ Edge cases:
 - Each module owns its endpoints, auth, and response parsing.
 - A shared `cache.py` stores JSON responses and downloaded images on disk with TTLs.
 - A rate limiter per provider prevents quota violations.
-- Credentials are read once at startup from environment variables (`.env` loaded locally).
-- Missing credentials disable the category tab with a clear message.
+- All providers are keyless; no credentials are read, stored, or configured.
+- Provider failures surface as messages; no tab is ever disabled for credentials.
 
 See [integrations.md](integrations.md) for endpoints and attribution.
 
@@ -214,7 +220,7 @@ The **Import image** button covers the case where no provider returns the media 
 - Presentation font applies to HTML, PDF, and PNG exports only. The app UI keeps its theme font.
 - Resolve the font at export time. If the family is unavailable, fall back to the default and surface a notice.
 - Presentation options (title, grid size, gap, background, toggles) are project data in `PresentationOptions`, not app settings.
-- API keys are never stored in settings. They stay in the environment.
+- No credentials exist, so nothing secret is ever stored in settings.
 - `filenames.py` owns token expansion (date, time, spacer) and collision handling (`name_1`, `name_2`, or fail). Behavior TBD.
 
 ## 9. Export pipeline
@@ -289,8 +295,7 @@ Rules:
 | Purpose | Candidate |
 | --- | --- |
 | GUI | PySide6 6.12.1 (installed) |
-| HTTP | `httpx` or `requests` |
-| Env loading | `python-dotenv` |
+| HTTP | `httpx` |
 | Image handling | Pillow, if export or thumbnails need it |
 | HTML templating | Jinja2, if the HTML export is non-trivial |
 | Testing | pytest |
@@ -307,7 +312,6 @@ Pin versions in `pyproject.toml` once chosen.
 ## 14. Open decisions
 
 - JSON project schema details and migration policy.
-- Worker threading model.
 - PDF and PNG rendering approach.
 - Portal detection on Linux.
 - Background Type values beyond color.

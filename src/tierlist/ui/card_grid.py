@@ -1,5 +1,7 @@
 """Card grid widget: renders the tier list as a scrollable card grid."""
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QGridLayout,
@@ -8,7 +10,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from tierlist.models import TierList
+from tierlist.models import MediaItem, TierList
+from tierlist.providers.cache import DiskCache
 from tierlist.ui import theme
 from tierlist.ui.card import CardWidget
 
@@ -19,25 +22,27 @@ class CardGrid(QWidget):
     card_clicked = Signal(int)
     card_double_clicked = Signal(int)
     card_delete_requested = Signal(int)
+    card_image_needed = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None) -> None:
-        """Create an empty grid container."""
+    def __init__(
+        self,
+        cache: DiskCache | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Create an empty grid container with an optional image cache."""
         super().__init__(parent)
+        self._cache = cache
         self._cards: list[CardWidget] = []
         self._content = QWidget()
         self._content.setStyleSheet("background: transparent;")
         self._layout = QGridLayout(self._content)
         self._layout.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea(self)
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(self._content)
-        scroll.setStyleSheet(
-            f"QScrollArea {{ border: 1px solid {theme.BORDER};"
-            f" border-radius: 8px; background: {theme.BACKGROUND}; }}"
-        )
+        self._scroll = QScrollArea(self)
+        self._scroll.setWidgetResizable(True)
+        self._scroll.setWidget(self._content)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
+        outer.addWidget(self._scroll)
 
     def refresh(self, tier_list: TierList, expanded_index: int | None) -> None:
         """Rebuild the card widgets from the model."""
@@ -47,21 +52,61 @@ class CardGrid(QWidget):
             widget = item.widget()
             if widget is not None:
                 widget.deleteLater()
-        gap = tier_list.options.gap
-        self._layout.setHorizontalSpacing(gap)
-        self._layout.setVerticalSpacing(gap)
+        options = tier_list.options
+        self._layout.setHorizontalSpacing(options.gap)
+        self._layout.setVerticalSpacing(options.gap)
+        self._scroll.setStyleSheet(
+            f"QScrollArea {{ border: 1px solid {theme.BORDER};"
+            f" border-radius: 8px; background: {options.background_color}; }}"
+        )
+        needed: set[str] = set()
         for card in tier_list.cards:
-            widget = CardWidget(card, expanded=card.index == expanded_index)
+            image_path = self._resolve_image(card.item)
+            if (
+                image_path is None
+                and card.item is not None
+                and card.item.image_url
+            ):
+                needed.add(card.item.image_url)
+            widget = CardWidget(
+                card,
+                options,
+                expanded=card.index == expanded_index,
+                image_path=image_path,
+            )
             widget.clicked.connect(self.card_clicked)
             widget.double_clicked.connect(self.card_double_clicked)
             widget.delete_requested.connect(self.card_delete_requested)
-            row = card.index // tier_list.options.columns
-            column = card.index % tier_list.options.columns
+            row = card.index // options.columns
+            column = card.index % options.columns
             self._layout.addWidget(
-                widget, row, column, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter
+                widget,
+                row,
+                column,
+                Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter,
             )
             self._cards.append(widget)
+        for url in needed:
+            self.card_image_needed.emit(url)
+
+    def _resolve_image(self, item: MediaItem | None) -> str | None:
+        """Return a local image path for an item, or None when unresolved."""
+        if item is None or not item.image_url:
+            return None
+        if Path(item.image_url).is_file():
+            return item.image_url
+        if self._cache is not None:
+            cached = self._cache.get_image_path(item.image_url)
+            if cached is not None:
+                return str(cached)
+        return None
 
     def card_widgets(self) -> list[CardWidget]:
         """Return the card widgets in model order."""
         return list(self._cards)
+
+    def update_card_image_by_url(self, url: str, path: str) -> None:
+        """Apply a downloaded image to every card showing that URL."""
+        for widget in self._cards:
+            if widget.card.item is not None and widget.card.item.image_url == url:
+                widget.set_image_path(path)

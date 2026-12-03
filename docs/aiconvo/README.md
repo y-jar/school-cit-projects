@@ -41,6 +41,9 @@ Rules:
   - `06-ribbon-and-html-theme.md`
   - `07-flaw-fixes.md`
   - `08-scaffold-and-grid.md`
+  - `09-media-sidebar.md`
+  - `10-musicbrainz-swap.md`
+  - `11-keyless-pivot.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

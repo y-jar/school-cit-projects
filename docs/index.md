@@ -6,7 +6,7 @@ Tier List App, CIT 244: Python II final project.
 
 - [README](../README.md): overview, stack, quickstart placeholder.
 - [Product spec](product-spec.md): goals, features, acceptance criteria, client requirements.
-- [API integrations](integrations.md): last.fm, Internet Archive, IGDB, TMDB.
+- [API integrations](integrations.md): Cinemeta, TVmaze, GameLegend, Internet Archive, MusicBrainz.
 - [Design](design.md): UI layout and interactions from the sketches.
 - [Architecture](architecture.md): modules, data model, export pipeline.
 - [Roadmap](roadmap.md): milestones, deadline, risks.

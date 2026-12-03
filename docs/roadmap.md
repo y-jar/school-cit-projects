@@ -33,15 +33,15 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 ## M3: Media sidebar (target: December 3)
 
-- [ ] Sidebar ribbon: Add items and Options tabs, Export and Settings actions, panel swapping.
-- [ ] Add items panel: category tabs, search bar, results grid, Import image.
-- [ ] Options panel: title, show titles, width/height, background, gap, show numbers.
-- [ ] Provider base protocol and shared cache.
-- [ ] One provider end to end first (TMDB suggested, broad and simple).
-- [ ] Remaining providers: last.fm, Internet Archive, IGDB.
-- [ ] **Import image** button: file picker, validation, manual media item, offline fallback.
-- [ ] Manual media entry path for non-image files (TBD scope).
-- [ ] Missing-credential and offline states.
+- [x] Sidebar ribbon: Add items and Options tabs, panel swapping. Export and Settings actions are present and disabled until their stages.
+- [x] Add items panel: category tabs, search bar, results grid, Import image.
+- [x] Options panel: title, show titles, width/height, background, gap, show numbers. Absorbed the temporary M2 size controls.
+- [x] Provider base protocol and shared cache.
+- [x] One provider end to end: Internet Archive, verified live keyless. (TMDB, IGDB, and last.fm clients were built here, then removed: last.fm over its Pro paywall, TMDB and IGDB in the December 2 keyless pivot. See `docs/aiconvo/11-keyless-pivot.md`.)
+- [x] Remaining providers: last.fm (later swapped to MusicBrainz over its Pro paywall), Internet Archive, IGDB.
+- [x] **Import image** button: file picker, validation, manual media item, offline fallback. Double-click placement is a stopgap until drag and drop lands in M4.
+- [ ] Manual media entry path for non-image files (TBD scope, deferred with FR-8c).
+- [x] Missing-credential and offline states.
 
 ## M4: Drag, drop, swap (target: December 4, morning)
 
@@ -103,7 +103,8 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Late scope creep | Submit-ready state delayed | Freeze features December 6; new ideas go to future work, not this window. |
-| API credentials or quota issues | Sidebar unusable for a category | Manual media entry always works; cache results. |
+| Community keyless sources (Cinemeta, GameLegend) have no SLA | A category could go dark near submission | Every provider sits behind a one-file seam; cached results and Import image still work. |
 | PDF/PNG rendering takes longer than expected | Export incomplete | Start the export spike early on December 5; fall back to the Qt paint path. |
 | A day runs long | Next milestone slips | Reorder within the day plan; scope stays complete, hours extend. |
 | No rubric yet | Quality target unclear | Keep docs and tests strong, ask professor for the rubric. |
+| last.fm Pro paywall (closed) | Music search would need a paid subscription | Music swapped to keyless MusicBrainz on December 2, 2026; the last.fm client was removed. |

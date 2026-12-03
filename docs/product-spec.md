@@ -160,21 +160,22 @@ Presentation options are saved with each project and applied to the exported lis
 
 ## 9. API requirements
 
-Media search and images come from four providers. Full detail is in [integrations.md](integrations.md).
+Media search and images come from five keyless providers. Full detail is in [integrations.md](integrations.md).
 
 | Provider | Category |
 | --- | --- |
-| last.fm | Music |
-| Internet Archive | Books, audio, video, archive media |
-| IGDB | Games |
-| The Movie Database (TMDB) | Movies and TV |
+| Cinemeta | Movies |
+| TVmaze | TV |
+| GameLegend | Games |
+| Internet Archive | Books, Archive |
+| MusicBrainz | Music |
 
 Requirements:
 
-- API credentials come from environment variables, never from committed files.
+- No provider requires credentials, accounts, or logins. The app works fully automatically.
 - Each provider gets an isolated client module with a shared result shape.
 - Results are cached locally to reduce calls and support repeat searches.
-- Missing credentials or provider errors degrade to a clear message and manual media entry.
+- Provider errors degrade to a clear message and manual media entry.
 - Provider attribution and terms are shown where required.
 
 ## 10. Non-functional requirements
@@ -204,7 +205,7 @@ The project is done when:
 - The presentation font applies to HTML, PDF, and PNG exports.
 - The sidebar ribbon switches between **Add items** and **Options** panels.
 - Presentation options change the preview and persist with the project.
-- Search returns results for each provider that has valid credentials.
+- Search returns results for every category; all providers are keyless.
 - Manual media entry works when a provider is unavailable.
 - **Import image** adds a local image as card media, including when a search returns no results.
 - All three export formats produce valid output in the configured directory.
@@ -217,9 +218,6 @@ The project is done when:
 ## 13. Open questions
 
 - Project storage format and schema versioning.
-- Concurrency model for API calls (thread pool vs Qt workers).
-- Which last.fm endpoints are used for images, and whether a fallback provider is needed.
-- Which last.fm data, if any, supplies a year. Default is blank and editable.
 - Default presentation font, and the fallback when the chosen font is not installed.
 - Whether exported HTML bundles font files or relies on installed system fonts.
 - Expansion animation and whether the grid reflows or overlays neighbors.

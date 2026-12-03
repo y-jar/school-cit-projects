@@ -1,10 +1,12 @@
-"""Application constants and environment loading."""
+"""Application constants and platform paths."""
 
-from dotenv import load_dotenv
+import os
+from pathlib import Path
 
 APP_NAME = "Tier List"
 
-
-def load_env() -> None:
-    """Load a local ``.env`` file when present, without overriding real environment variables."""
-    load_dotenv(override=False)
+CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tierlist"
+DATA_DIR = (
+    Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "tierlist"
+)
+ASSETS_DIR = DATA_DIR / "assets"

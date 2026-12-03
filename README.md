@@ -6,7 +6,7 @@ Built as the final project for CIT 244: Python II.
 
 ## Status
 
-Scaffold and core grid complete (M1, M2): a PySide6 app with tested models, a card grid with expansion and an editor, and a runnable window. Media sidebar, drag and drop, settings, and export are next.
+Scaffold, core grid, and media sidebar complete (M1 through M3): tested models, the card grid with expansion and editing, and a sidebar with fully keyless provider search (Cinemeta for Movies, TVmaze for TV, GameLegend for Games, Internet Archive for Books and Archive, MusicBrainz for Music; no accounts, logins, or API keys anywhere), plus Import image and presentation options. Drag and drop, settings, and export are next.
 
 ## Features (planned)
 
@@ -25,11 +25,12 @@ Scaffold and core grid complete (M1, M2): a PySide6 app with tested models, a ca
 ## Tech stack (planned)
 
 - Python 3.11+ with PySide6 for the desktop GUI.
-- Media metadata and images from external APIs:
-  - [last.fm](https://www.last.fm/) for music.
-  - [Internet Archive](https://archive.org/) for books, audio, video, and archive media.
-  - [IGDB](https://www.igdb.com/) for games.
-  - [The Movie Database (TMDB)](https://www.themoviedb.org/) for movies and TV.
+- Media metadata and images from keyless external APIs, no signups or keys:
+  - Cinemeta (the public Stremio metadata add-on) for movies.
+  - [TVmaze](https://www.tvmaze.com/api) for TV.
+  - [GameLegend](https://www.gamelegend.com/docs/api) for games.
+  - [Internet Archive](https://archive.org/) for books and archive media.
+  - [MusicBrainz](https://musicbrainz.org/) for music, with cover art from the [Cover Art Archive](https://coverartarchive.org/).
 
 ## Documentation
 

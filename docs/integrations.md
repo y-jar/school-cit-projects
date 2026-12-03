@@ -1,48 +1,72 @@
 # API Integrations
 
-Status: Draft
+Status: Revised for the keyless pivot, December 2, 2026
 Related: [product-spec.md](product-spec.md), [architecture.md](architecture.md)
 
-The media sidebar pulls from four providers. Each provider is wrapped in its own client module that returns the same `MediaItem` shape, so the UI never talks to a provider directly.
+The media sidebar pulls from five keyless providers. No accounts, logins, or API keys exist anywhere in the app. Each provider is wrapped in its own client module that returns the same `MediaItem` shape, so the UI never talks to a provider directly.
 
-Details below reflect general API knowledge as of writing. Endpoints, auth flows, quotas, and attribution text must be rechecked against current provider docs during implementation and are marked TBD where unverified.
+Details below were verified live during implementation; recorded response fixtures live under `tests/providers/fixtures/`.
 
 ## 1. Provider overview
 
-| Provider | Category tabs | Env var(s) | Auth | Notes |
-| --- | --- | --- | --- | --- |
-| last.fm | Music | `LASTFM_API_KEY` | API key on each request | Metadata and images for artists, albums, tracks. |
-| Internet Archive | Books, audio, video, archive media | `INTERNET_ARCHIVE_S3_KEY`, `INTERNET_ARCHIVE_S3_SECRET` (optional) | None for public search | Broad archive search. Credentials only needed for restricted items or uploads, which are out of scope. |
-| IGDB | Games | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | Twitch OAuth2 client credentials | Needs a Twitch developer application. Query language is Apicalypse. |
-| The Movie Database (TMDB) | Movies, TV | `TMDB_API_KEY` or `TMDB_READ_TOKEN` | API key or v4 bearer token | Metadata and poster images. Attribution required. |
+| Provider | Category tabs | Auth | Notes |
+| --- | --- | --- | --- |
+| Cinemeta | Movies | none | The public Stremio metadata add-on; posters via MetaHub. Community run, no SLA. |
+| TVmaze | TV | none | Official keyless API, CC BY-SA. At least 20 calls per 10 seconds per IP. |
+| GameLegend | Games | none | Keyless discovery API; attribution required. |
+| Internet Archive | Books, Archive | none | Broad keyless search across mediatypes. |
+| MusicBrainz | Music | none | Release search; cover art via the Cover Art Archive. |
+
+Pivot history: the app originally targeted TMDB (Movies, TV), IGDB (Games), and last.fm (Music). All three require account signups, and last.fm additionally moved its API behind a Pro paywall on December 1, 2026. On December 2, 2026 the app pivoted to fully keyless equivalents: Cinemeta, TVmaze, and GameLegend joined Internet Archive and MusicBrainz, and the TMDB, IGDB, and last.fm clients were removed. See [aiconvo/09-media-sidebar.md](aiconvo/09-media-sidebar.md), [aiconvo/10-musicbrainz-swap.md](aiconvo/10-musicbrainz-swap.md), and [aiconvo/11-keyless-pivot.md](aiconvo/11-keyless-pivot.md).
+
+### 1.1 Credentials
+
+None. No signups, no keys, no `.env` values. `.env.example` documents this and reserves the file for future optional settings.
 
 ## 2. Category mapping
 
 | UI tab | Provider | Search concept |
 | --- | --- | --- |
-| Movies | TMDB | `search/movie` |
-| TV | TMDB | `search/tv` |
-| Games | IGDB | `games` with a name search |
+| Movies | Cinemeta | `catalog/movie/top/search={query}.json` |
+| TV | TVmaze | `search/shows?q=` |
+| Games | GameLegend | `/api/v1/games?q=` with limit and offset |
 | Books | Internet Archive | `advancedsearch` restricted to texts |
-| Music | last.fm | artist, album, or track search |
+| Music | MusicBrainz | `release` search, with cover art from the Cover Art Archive and placeholder fallback |
 | Archive | Internet Archive | `advancedsearch` across mediatypes |
 | Custom | none | Manual and imported items only. No provider search. |
 
-Manual media entry accepts a local image (including GIF), video, or other file and does not call any provider.
+Manual media entry accepts a local image (including GIF) and does not call any provider.
 
 ## 3. Provider details
 
-### 3.1 last.fm
+### 3.1 Cinemeta
 
-- Base endpoint: `https://ws.audioscrobbler.com/2.0/`.
-- Auth: `api_key` query parameter on every call.
-- Useful methods: `artist.search`, `album.search`, `track.search`, plus `*.getInfo` for details.
-- Images: album and artist images are returned in several sizes. Availability is inconsistent, so a placeholder image is required.
-- Response format: JSON via `format=json`.
-- Rate limits: TBD, recheck current terms. Cache aggressively.
-- Attribution: show last.fm branding where their data appears.
+- Search: `https://v3-cinemeta.strem.io/catalog/movie/top/search={query}.json` with a percent-encoded query.
+- Auth: none. Community Stremio add-on infrastructure without an SLA; the client sends a meaningful User-Agent and throttles to one request per 0.5 seconds.
+- Posters: `https://images.metahub.space/poster/small/{imdb_id}/img`.
+- Year: `releaseInfo`, parsed for the leading 4 digits; a range like `2008-2013` takes the start year.
+- Paging: the addon search returns one page. Paging is TBD if it is ever needed.
+- Attribution: movie metadata from Cinemeta; posters from MetaHub.
 
-### 3.2 Internet Archive
+### 3.2 TVmaze
+
+- Search: `https://api.tvmaze.com/search/shows?q={query}`, with fuzzy matching.
+- Auth: none. Official public API licensed CC BY-SA; linking back to the show page satisfies attribution, and the item `page_url` does.
+- Rate limit: at least 20 calls every 10 seconds per IP; the client throttles to one request per 0.6 seconds and a 429 degrades to a retryable message.
+- Images: `show.image.original` or `medium` from the TVmaze CDN; hotlinking is permitted, and this app caches locally regardless.
+- Year: `premiered`, parsed for the leading 4 digits.
+- Attribution: TV data from TVmaze.
+
+### 3.3 GameLegend
+
+- Search: `https://www.gamelegend.com/api/v1/games?q={query}` with `limit` and page-based `offset`.
+- Auth: none. Attribution required; every response embeds an `_attribution` object.
+- Rate limit: 100 requests per minute per IP; the client throttles to one request per 0.7 seconds.
+- Covers: `coverImageUrl`, served from the Steam CDN.
+- Year: `releaseDate`, parsed for the leading 4 digits.
+- Attribution: game data from GameLegend.
+
+### 3.4 Internet Archive
 
 - Search: `https://archive.org/advancedsearch.php` with `q`, `fl[]`, `rows`, `page`, `output=json`.
 - Metadata: `https://archive.org/metadata/{identifier}`.
@@ -52,24 +76,14 @@ Manual media entry accepts a local image (including GIF), video, or other file a
 - Rate limits: not clearly published. Throttle requests and cache.
 - Attribution: link back to the item page.
 
-### 3.3 IGDB
+### 3.5 MusicBrainz
 
-- Token: POST to `https://id.twitch.tv/oauth2/token` with `client_id`, `client_secret`, `grant_type=client_credentials`.
-- API: POST `https://api.igdb.com/v4/games` with `Client-ID` and `Authorization: Bearer <token>` headers. Body uses Apicalypse syntax.
-- Images: `https://images.igdb.com/igdb/image/upload/t_cover_big/{image_id}.jpg` (verify size names).
-- Rate limit: 4 requests per second is the commonly documented limit. Enforce a client-side throttle.
-- Token lifetime: cache the token and refresh before expiry.
-- Attribution: follow current IGDB and Twitch terms.
-
-### 3.4 The Movie Database (TMDB)
-
-- Base endpoint: `https://api.themoviedb.org/3/`.
-- Auth: `api_key` parameter, or `Authorization: Bearer` with a v4 read token. Support both, prefer the token.
-- Endpoints: `search/movie`, `search/tv`, `movie/{id}`, `tv/{id}`, `configuration` for image base URLs.
-- Images: `https://image.tmdb.org/t/p/{size}{path}` (sizes like `w500`).
-- Rate limit: commonly described as around 50 requests per second, not guaranteed. Cache and throttle.
-- Attribution: display "This product uses the TMDB API but is not endorsed or certified by TMDB."
-- Region and language: default to `en-US`, make configurable later. TBD.
+- Search: `https://musicbrainz.org/ws/2/release` with `query`, `fmt=json`, `limit`, and `offset`.
+- Auth: none for public search. The terms require a meaningful `User-Agent` header, which the client sends.
+- Rate limit: about one request per second; the client enforces a 1.1 second throttle and the first live probe showed the server can return busy messages, so failures surface as a retryable message.
+- Cover art: `https://coverartarchive.org/release/{mbid}/front-250`. Not every release has art; a failed download falls back to the placeholder image.
+- Year: the release `date` field, parsed for the leading four digits. Often missing, and blank is valid.
+- Attribution: music data from MusicBrainz, cover art from the Cover Art Archive. Recheck the current license wording before wide sharing; TBD.
 
 ## 4. Shared client interface
 
@@ -80,9 +94,12 @@ class MediaProvider:
     name: str
     categories: list[str]
 
-    def search(self, query: str, page: int = 1) -> list[MediaItem]: ...
-    def details(self, item_id: str) -> MediaItem | None: ...
+    def is_configured(self) -> bool: ...
+    def missing_credentials_message(self) -> str: ...
+    def search(self, category: str, query: str, page: int = 1) -> list[MediaItem]: ...
 ```
+
+The `category` argument exists because the Internet Archive serves two tabs; `details()` is deferred until a provider needs it.
 
 Rules:
 
@@ -95,10 +112,11 @@ Year mapping:
 
 | Provider | Field | Notes |
 | --- | --- | --- |
-| TMDB | `release_date` (movie), `first_air_date` (TV) | Take the leading 4 digits. |
-| IGDB | `first_release_date` | Unix timestamp, convert to year. |
+| Cinemeta | `releaseInfo` | Take the leading 4 digits; ranges take the start year. |
+| TVmaze | `premiered` | Take the leading 4 digits. |
+| GameLegend | `releaseDate` | Take the leading 4 digits. |
 | Internet Archive | `year`, else `date` | Parse the leading 4 digits. |
-| last.fm | none reliable | Leave blank; the user can edit it. |
+| MusicBrainz | `date` | Parse the leading 4 digits; often missing, and blank stays valid. |
 | Manual import | none | Blank; the user can edit it. |
 
 A missing year is valid. The card shows a blank year and double-click editing fills it.
@@ -113,7 +131,7 @@ A missing year is valid. The card shows a blank year and double-click editing fi
 
 ## 6. Failure and empty states
 
-- Missing credentials: disable that tab, show which env var is missing. The **Import image** button stays available.
+- Every provider is keyless, so no category can be blocked by missing credentials.
 - Rate limited: show a retry message, back off, keep cached results usable.
 - No results: show an empty state with a prompt to refine the query and a prominent **Import image** button.
 - Image load failure: show a placeholder, keep the card usable.
@@ -129,20 +147,19 @@ HTML export must work offline, so exported pages never hotlink providers.
 - Copy images into `assets/media/` with sanitized, hashed filenames. Keep a stable mapping in `data.json`.
 - Manual imports are copied into the same folder.
 - Include provider attribution in the footer of `index.html` and each card page.
-- Do not include API keys, signed URLs, or tokens in the bundle.
+- The bundle contains no credentials or signed URLs.
 - Rehosting rules vary by provider. Treat the export as personal use and verify terms before sharing widely. TBD.
 - If a provider is offline at export time, the bundle still completes with placeholders.
 
 ## 8. Secrets
 
-- All keys live in `.env` locally, mirrored by `.env.example` with placeholders.
-- `.env` is git-ignored. Never log, print, or export keys.
-- Settings that record credentials must be excluded from shared exports and docs.
+- No credentials exist anywhere in the app.
+- `.env.example` documents that and reserves `.env` for future optional settings; `.env` stays git-ignored.
+- If a secret is ever introduced, never log, print, commit, or export it.
 
 ## 9. Open questions
 
-- Whether last.fm alone is enough for music images, or a fallback provider is needed.
 - Exact attribution strings and logo requirements for each provider.
-- Whether IGDB requires additional Twitch app review for non-commercial use.
-- TMDB image caching rules and whether posters may be stored locally long term.
+- GameLegend longevity: it is a newer community service, so the one-file provider seam is the swap path if it goes dark.
+- Whether MetaHub poster images may be cached long term.
 - Whether Internet Archive search needs any key for the intended volume.
