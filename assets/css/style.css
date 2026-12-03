@@ -237,25 +237,14 @@ a.terminal:hover,
     font-size: 0.68rem;
 }
 
-.terminal-dots {
-    display: flex;
-    gap: 0.35rem;
-}
-
-.terminal-dots i {
-    display: block;
-    width: 0.52rem;
-    height: 0.52rem;
-    background: #4a3838;
-    border-radius: 50%;
-}
-
-.terminal-dots i:nth-child(2) {
-    background: #4a442c;
-}
-
-.terminal-dots i:nth-child(3) {
-    background: #30433a;
+.terminal-jar {
+    flex-shrink: 0;
+    display: inline-block;
+    width: 1.05rem;
+    height: 1.05rem;
+    background: url("../img/favicon.png") center / contain no-repeat;
+    opacity: 0.35;
+    filter: saturate(0.6);
 }
 
 .terminal-title {
