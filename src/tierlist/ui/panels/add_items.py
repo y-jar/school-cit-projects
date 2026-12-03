@@ -185,6 +185,7 @@ class AddItemsPanel(QWidget):
         self._manual_items: list[MediaItem] = []
         self._tiles: list[ResultTile] = []
         self._generation = 0
+        self._pending_tile_images: set[str] = set()
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -377,15 +378,23 @@ class AddItemsPanel(QWidget):
         if cached is not None:
             tile.set_image(str(cached))
             return
+        if item.image_url in self._pending_tile_images:
+            return
+        self._pending_tile_images.add(item.image_url)
         signals = ImageSignals(self)
         signals.ready.connect(self._on_tile_image_ready)
+        signals.failed.connect(self._on_tile_image_failed)
         worker = ImageWorker(item.image_url, self._cache, signals)
         worker.start()
 
     def _on_tile_image_ready(self, url: str, path: str) -> None:
+        self._pending_tile_images.discard(url)
         for tile in self._tiles:
             if tile.item.image_url == url:
                 tile.set_image(path)
+
+    def _on_tile_image_failed(self, url: str) -> None:
+        self._pending_tile_images.discard(url)
 
     def _on_import_clicked(self) -> None:
         path_text, _filter = QFileDialog.getOpenFileName(

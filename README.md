@@ -64,7 +64,7 @@ uv pip install -e ".[dev]"      # install pinned dependencies
 .venv/bin/python -m tierlist    # launch the app
 ```
 
-Note: `uv run` does not work in this checkout because the directory name contains a colon. Call `.venv/bin/python` directly.
+Or run `./run.sh` for a one-command launch. Note: `uv run` does not work in this checkout because the directory name contains a colon. Call `.venv/bin/python` directly.
 
 ## Repository rules
 

@@ -80,14 +80,14 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 ## M7: Quality pass (target: December 6)
 
-- [ ] Tests for models, filenames, export selection, provider parsing, year mapping, overrides, and HTML bundle layout.
-- [ ] Manual offline check of an exported HTML folder: links, images, descriptions, particles, attribution.
-- [ ] Theme check against the webjar palette, without copying its layout.
-- [ ] Keyboard accessibility and focus order.
-- [ ] Empty, loading, error, and offline states reviewed.
-- [ ] In-flight image download dedup: a grid refresh during a pending download spawns a new ImageWorker per refresh for the same URL. Wasted requests only, not a correctness bug. Noted during the M4 review.
-- [ ] Packaging or a clear run script.
-- [ ] Screenshots added to docs.
+- [x] Tests for models, filenames, export selection, provider parsing, year mapping, overrides, and HTML bundle layout. Audited the existing suites and added `leading_year` parsing and theme-token tests.
+- [x] Manual offline check of an exported HTML folder. Added an automated asset-completeness test that caught a real bug (card-page images had a wrong relative path, now `../assets/media/...`); the human browser check lives in `docs/manual-checklist.md`.
+- [x] Theme check against the webjar palette, without copying its layout. `tests/test_theme.py` locks every token to its design hex value.
+- [x] Keyboard accessibility and focus order. Cards are focusable in grid order; Enter or Space toggles, Delete clears, and focus shows an amber border.
+- [x] Empty, loading, error, and offline states reviewed and documented in `docs/manual-checklist.md`.
+- [x] In-flight image download dedup: the window and the sidebar panel track pending URLs so a refresh no longer spawns duplicate workers.
+- [x] Packaging or a clear run script: added `run.sh`, and README documents the `nix-shell` plus `uv` path.
+- [ ] Screenshots added to docs: captured in `images-from-tests/`; the M8 preview page will surface them.
 
 ## M8: Submission prep (freeze December 6, submit December 7 to 10)
 

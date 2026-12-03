@@ -15,6 +15,7 @@ from tierlist.ui.dialogs.export import ExportDialog
 from tierlist.ui.dialogs.settings import SettingsDialog
 from tierlist.ui.dragdrop import DragPayload, make_mime_data
 from tierlist.ui.main_window import MainWindow
+from tierlist.ui.panels.add_items import ResultTile
 from fakes import UNAVAILABLE_MESSAGE, FakeSearchService, make_sample_items
 
 
@@ -340,6 +341,67 @@ def test_build_export_request_collects_state(window: MainWindow) -> None:
     request = window._build_export_request()
     assert len(request.image_paths) == len(window.tier_list.cards)
     assert request.attributions
+
+
+def test_card_image_download_dedup(window: MainWindow, monkeypatch) -> None:
+    starts: list[str] = []
+
+    class FakeWorker:
+        def __init__(self, url, cache, signals):
+            self.url = url
+
+        def start(self) -> None:
+            starts.append(self.url)
+
+    monkeypatch.setattr("tierlist.ui.main_window.ImageWorker", FakeWorker)
+    url = "https://example.com/poster.jpg"
+    window._fetch_card_image(url)
+    window._fetch_card_image(url)
+    assert starts == [url]
+    window._on_card_image_ready(url, "/tmp/f.png")
+    window._fetch_card_image(url)
+    assert starts == [url, url]
+
+
+def test_tile_image_download_dedup(window: MainWindow, monkeypatch) -> None:
+    starts: list[str] = []
+
+    class FakeWorker:
+        def __init__(self, url, cache, signals):
+            self.url = url
+
+        def start(self) -> None:
+            starts.append(self.url)
+
+    monkeypatch.setattr("tierlist.ui.panels.add_items.ImageWorker", FakeWorker)
+    panel = window.sidebar.add_panel
+    item = MediaItem(
+        id="x",
+        provider="cinemeta",
+        title="T",
+        year=None,
+        subtitle=None,
+        image_url="https://example.com/a.jpg",
+        page_url=None,
+        media_type="movie",
+    )
+    tile = ResultTile(item)
+    panel._load_tile_image(tile)
+    panel._load_tile_image(tile)
+    assert starts == ["https://example.com/a.jpg"]
+    panel._on_tile_image_ready("https://example.com/a.jpg", "/tmp/f.jpg")
+    panel._load_tile_image(tile)
+    assert starts == ["https://example.com/a.jpg", "https://example.com/a.jpg"]
+
+
+def test_keyboard_toggles_and_clears_card(window: MainWindow) -> None:
+    window.seed_sample()
+    widget = window.grid.card_widgets()[0]
+    QTest.keyClick(widget, Qt.Key.Key_Return)
+    assert window.expanded_index == 0
+    widget = window.grid.card_widgets()[0]
+    QTest.keyClick(widget, Qt.Key.Key_Delete)
+    assert window.tier_list.card_at(0).is_empty()
 
 
 def test_settings_dialog_maps_and_previews_fields(qapp) -> None:

@@ -1,6 +1,7 @@
 """Tests for the HTML export bundle."""
 
 import json
+import re
 from pathlib import Path
 
 from tierlist.models import MediaItem, PresentationOptions, TierList
@@ -147,3 +148,22 @@ def test_grid_card_shows_clamped_note(tmp_path: Path) -> None:
     index = (bundle / "index.html").read_text(encoding="utf-8")
     assert '<span class="note">still unmatched</span>' in index
     assert index.count('class="note"') == 1
+
+
+def _local_references(html: str) -> list[str]:
+    refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+    return [
+        ref
+        for ref in refs
+        if not ref.startswith(("http:", "https:", "mailto:", "#"))
+    ]
+
+
+def test_bundle_is_offline_complete(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    export_html(make_bundle_request(tmp_path, bundle))
+    pages = list((bundle / "cards").glob("*.html")) + [bundle / "index.html"]
+    for page in pages:
+        for ref in _local_references(page.read_text(encoding="utf-8")):
+            target = (page.parent / ref).resolve()
+            assert target.exists(), f"{page.name} references missing {ref}"

@@ -17,7 +17,7 @@
     <p class="provider">Source: {{ card.provider_label }}</p>
     {%- endif %}
     {%- if card.image %}
-    <img class="hero" src="{{ card.image }}" alt="{{ card.title }}">
+    <img class="hero" src="../{{ card.image }}" alt="{{ card.title }}">
     {%- else %}
     <div class="placeholder hero"><span>{{ card.initial }}</span></div>
     {%- endif %}

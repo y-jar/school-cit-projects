@@ -10,6 +10,7 @@ Tier List App, CIT 244: Python II final project.
 - [Design](design.md): UI layout and interactions from the sketches.
 - [Architecture](architecture.md): modules, data model, export pipeline.
 - [Roadmap](roadmap.md): milestones, deadline, risks.
+- [Manual test checklist](manual-checklist.md): the by-hand checks for each stage.
 - [Client brief](professor.md): the professor's assignment prompt.
 - [AI conversation log](aiconvo/README.md): per-stage prompt history for the submission PDF.
 

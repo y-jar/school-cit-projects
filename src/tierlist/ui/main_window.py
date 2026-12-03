@@ -116,6 +116,7 @@ class MainWindow(QMainWindow):
         self._sample_cursor = 0
         self._manual_items: list[MediaItem] = []
         self._carried: CarriedContent | None = None
+        self._pending_card_images: set[str] = set()
         self._build_ui()
         self._refresh()
 
@@ -433,14 +434,22 @@ class MainWindow(QMainWindow):
         self._refresh()
 
     def _fetch_card_image(self, url: str) -> None:
-        """Download a card image off the UI thread and apply it on arrival."""
+        """Download a card image off the UI thread, deduplicating in-flight URLs."""
+        if url in self._pending_card_images:
+            return
+        self._pending_card_images.add(url)
         signals = ImageSignals(self)
         signals.ready.connect(self._on_card_image_ready)
+        signals.failed.connect(self._on_card_image_failed)
         worker = ImageWorker(url, self._cache, signals)
         worker.start()
 
     def _on_card_image_ready(self, url: str, path: str) -> None:
+        self._pending_card_images.discard(url)
         self.grid.update_card_image_by_url(url, path)
+
+    def _on_card_image_failed(self, url: str) -> None:
+        self._pending_card_images.discard(url)
 
     def _refresh(self) -> None:
         """The single refresh path after any model mutation."""

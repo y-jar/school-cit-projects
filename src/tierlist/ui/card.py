@@ -71,6 +71,7 @@ class CardWidget(QFrame):
         self._drop_hover = False
         self._press_pos: QPoint | None = None
         self.setAcceptDrops(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setObjectName("card")
         self.setFixedWidth(CARD_WIDTH)
         self._build()
@@ -159,6 +160,7 @@ class CardWidget(QFrame):
             f" border: none; background: transparent; }}"
             f"QLabel#number {{ color: {theme.ACCENT}; font-weight: bold;"
             f" border: none; background: transparent; }}"
+            f"QFrame#card:focus {{ border: 1px solid {theme.ACCENT}; }}"
             f"QLabel {{ border: none; background: transparent; }}"
             f"QToolButton {{ background: transparent; border: none;"
             f" color: {theme.MUTED}; font-size: 14px; font-weight: bold; }}"
@@ -265,6 +267,19 @@ class CardWidget(QFrame):
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
             self.double_clicked.emit(self._index)
         super().mouseDoubleClickEvent(event)
+
+    def keyPressEvent(self, event) -> None:
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            if not self._card.is_empty():
+                self.clicked.emit(self._index)
+            event.accept()
+            return
+        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            if not self._card.is_empty():
+                self.delete_requested.emit(self._index)
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def enterEvent(self, event) -> None:
         if not self._card.is_empty():
