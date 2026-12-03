@@ -32,12 +32,13 @@ When behavior changes, update the matching doc in the same change. Do not leave 
 
 ```
 docs/                 documentation and design references
-src/tierlist/         application package (planned)
+src/tierlist/         application package
   models/             plain dataclasses, no Qt imports
   providers/          one module per media API
   services/           settings, filenames, export, paths
   ui/                 Qt widgets, dialogs, drag and drop
 tests/                pytest suite
+images-from-tests/    manual test screenshots, named for their stage
 .env.example          documents that no credentials are required
 pyproject.toml        project metadata and dependencies
 shell.nix             native Qt runtime libraries for NixOS
@@ -49,6 +50,7 @@ Rules:
 - `providers/` must not import UI code.
 - `ui/` must not call provider APIs directly. Go through services.
 - New top-level directories require a note in this file.
+- `images-from-tests/` holds screenshots the author captures while testing the app manually. Files are named for the stage they document and are committed.
 
 ## 4. Python conventions
 
