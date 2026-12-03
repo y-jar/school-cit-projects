@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SimpleBankOrderly{% endblock %}</title>
+  <style>
+    :root {
+      /* Gruvbox dark (theme.py THEMES["Gruvbox"]) - keep in sync with theme.py */
+      --base:#282828; --pane:#1d2021; --field-bg:#3c3836;
+      --field-bg-readonly:#32302f; --field-bg-disabled:#504945;
+      --surface-accent:#504945; --surface-accent-active:#665c54;
+      --text:#ebdbb2; --text-muted:#928374; --field-text:#ebdbb2;
+      --button-text:#ebdbb2; --button-text-active:#fbf1c7;
+      --select-bg:#458588; --select-fg:#fbf1c7; --focus-ring:#83a598;
+      --border:#504945;
+      --success:#b8bb26; --error:#fb4934; --warning:#fe8019; --info:#83a598;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--base); color:var(--text); line-height:1.5;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    header { background:var(--pane); border-bottom:1px solid var(--border); }
+    header .wrap, main { max-width:860px; margin:0 auto; padding:0 16px; }
+    header .wrap { display:flex; align-items:center; justify-content:space-between;
+      padding-top:12px; padding-bottom:12px; }
+    header .brand { font-weight:700; text-decoration:none; color:var(--text); }
+    nav a { margin-left:16px; color:var(--select-bg); text-decoration:none; font-size:.95rem; }
+    nav a:hover { color:var(--select-fg); text-decoration:underline; }
+    main { padding-top:24px; padding-bottom:48px; }
+    h1 { font-size:1.5rem; margin:0 0 16px; }
+    h2 { font-size:1.1rem; margin:24px 0 8px; }
+    table { width:100%; border-collapse:collapse; background:var(--field-bg-readonly);
+      border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+    th { background:var(--pane); font-size:.8rem; text-transform:uppercase;
+      letter-spacing:.03em; color:var(--text-muted); }
+    tr:last-child td { border-bottom:none; }
+    a.row-link { color:var(--select-bg); text-decoration:none; }
+    a.row-link:hover { color:var(--select-fg); text-decoration:underline; }
+    .toolbar { display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+    input[type=search],input[type=text],input[type=number],select {
+      padding:8px 10px; border:1px solid var(--border); border-radius:6px;
+      font:inherit; background:var(--field-bg); color:var(--field-text); }
+    input::placeholder { color:var(--text-muted); }
+    button,.button { padding:8px 14px; border:1px solid var(--surface-accent);
+      background:var(--surface-accent); color:var(--button-text); border-radius:6px;
+      font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+    button:hover,.button:hover { background:var(--surface-accent-active);
+      color:var(--button-text-active); }
+    button.secondary,.button.secondary { background:transparent; border-color:var(--border);
+      color:var(--select-bg); }
+    button.secondary:hover,.button.secondary:hover { background:var(--field-bg);
+      color:var(--select-fg); }
+    button.danger { background:var(--error); border-color:var(--error); }
+    fieldset { border:1px solid var(--border); border-radius:8px;
+      background:var(--field-bg-readonly); padding:16px; margin:0 0 16px; }
+    label { display:block; font-size:.9rem; margin-bottom:4px; }
+    .field { margin-bottom:12px; }
+    .muted { color:var(--text-muted); }
+    .flash { padding:10px 14px; border-radius:6px; margin-bottom:16px;
+      border:1px solid; background:var(--field-bg-readonly); }
+    .flash.success { border-color:var(--success); color:var(--success); }
+    .flash.error { border-color:var(--error); color:var(--error); }
+    .flash.warning { border-color:var(--warning); color:var(--warning); }
+    .flash.info { border-color:var(--info); color:var(--info); }
+    .empty { color:var(--text-muted); padding:24px; text-align:center;
+      background:var(--field-bg-readonly); border:1px dashed var(--border); border-radius:8px; }
+    .score { color:var(--text-muted); font-size:.85rem; }
+    .summary { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; }
+    .summary dt { color:var(--text-muted); }
+    .summary dd { margin:0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('index') }}">SimpleBankOrderly</a>
+      <nav>
+        <a href="{{ url_for('index') }}">Accounts</a>
+        <a href="{{ url_for('new_account_form') }}">New Account</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

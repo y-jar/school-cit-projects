@@ -1,0 +1,239 @@
+SimpleBankOrderly - MySQL Setup & Integration Notes
+Version: 1.0.0
+Author: Park (y-jar)
+Course: CIT 244 - Python II (Fall 2026), week 6 assignment
+Target machine: calender (NixOS, managed by the y-jar/nix-config repo)
+Last updated: 2026-09-30
+
+
+============================================================
+0. WHY / WHAT THIS COVERS
+============================================================
+The week 6 requirement: add MySQL to the banking app and store the customer's
+name, address, account number, and account balance in the database, while
+keeping the transaction records in the existing text files
+(transactions.txt / accounts.txt).
+
+This note documents:
+  1. how MySQL is installed and configured on this machine (NixOS is
+     declarative, so there is no installer wizard - the DB is described in
+     config and built), and
+  2. how the Python app connects to it and how the schema maps to the
+     professor's required fields.
+
+
+============================================================
+1. HOW MYSQL IS INSTALLED/CONFIGURED (NixOS, declarative)
+============================================================
+On a normal distro you download and run an installer. On NixOS the database
+is a service described in configuration and reproduced by a rebuild.
+
+This repo has a reusable module:
+    juajar/sysjar/server/mysql.nix      ->  exposes `sysset.server.mysql`
+Options: enable, flavor, port, bindAddress, openFirewall, dataDir, databases,
+         users, settings, initialScript, workbench, backup.
+
+On calender it is switched on in hstjar/calender/system.nix:
+
+    server.mysql = {
+      enable = true;
+      flavor = "mysql";            # Oracle MySQL 8.x (pkgs.mysql84)
+      databases = [ "bank" ];
+      users = [
+        {
+          name = "jar";            # unix-socket auth (no password)
+          ensurePermissions = { "bank.*" = "ALL PRIVILEGES"; };
+        }
+      ];
+      workbench = true;            # mysql-workbench GUI (screenshots/admin)
+      backup = {
+        enable = true;
+        databases = [ "bank" ];
+      };
+    };
+
+Apply it with:
+    nhs calender
+    # or: sudo nixos-rebuild switch --flake ~/nix-config#calender
+
+Design choices / notes:
+  - The professor specified MySQL, so flavor = "mysql". The module also
+    supports MariaDB ("flavor" = "mariadb") as a drop-in replacement, so the
+    engine is a per-host choice rather than hard-coded.
+  - mysql80 was removed from nixpkgs (end of life 2026-04-30); the current
+    Oracle MySQL package is mysql84 (8.4.x).
+  - bindAddress stays 127.0.0.1 and openFirewall stays false, so the server
+    only accepts connections from this machine (localhost). Exactly what a
+    single-machine class project needs; nothing is exposed on the LAN.
+
+
+============================================================
+2. WHAT THE OPTIONS ACTUALLY DO
+============================================================
+(from the module's option descriptions)
+  flavor        "mariadb" (default) or "mysql" (Oracle MySQL 8.x).
+  port          3306 unless changed.
+  bindAddress   "127.0.0.1" = localhost only. "0.0.0.0" is LAN-wide (only with
+                openFirewall + a passworded user).
+  openFirewall  false. Opens the port in the firewall when true.
+  dataDir       /var/lib/mysql (where the actual databases live on disk).
+  databases     names created automatically if missing -> "bank".
+  users         local users using unix-SOCKET auth (NO password). A user named
+                "jar" means the OS user "jar" can log in with no password.
+  settings      extra my.cnf options, merged under settings.mysqld.
+  initialScript .sql file run once on first start (e.g. to create a passworded
+                user).
+  workbench     installs the mysql-workbench GUI client (desktop hosts only).
+  backup        nightly mysqldump of backup.databases into backup.location on
+                the backup.calendar schedule (systemd timer).
+
+
+============================================================
+3. AUTHENTICATION: NO PASSWORD (socket) vs PASSWORD (TCP)
+============================================================
+Two ways the Python app can log in:
+
+  A) Unix SOCKET, as the local user "jar" - NO password. This is what the
+     `users` option above set up for us:
+         mysql.connector.connect(
+             unix_socket="/run/mysqld/mysqld.sock",
+             user="jar",
+             database="bank",
+         )
+
+  B) TCP 127.0.0.1 with a password (closer to the usual tutorials). Create the
+     user once, by hand:
+         sudo mysql
+         CREATE USER 'bankapp'@'127.0.0.1' IDENTIFIED BY 'a-dev-password';
+         GRANT ALL PRIVILEGES ON bank.* TO 'bankapp'@'127.0.0.1';
+         FLUSH PRIVILEGES;
+     then connect with host="127.0.0.1", user="bankapp", password="...".
+     MySQL 8.4 defaults to caching_sha2_password: mysql-connector-python
+     handles it; PyMySQL additionally needs the `cryptography` package.
+
+  Which to use: (A) is simplest and has no secret to manage for a local
+  project. (B) is worth documenting because it demonstrates user/password
+  authentication, which is what an employer would expect to see.
+
+
+============================================================
+4. THE DATABASE SCHEMA (customer data the professor asked for)
+============================================================
+Note: the old text file stored number,lastname,firstname,middlename,balance -
+it had NO address. The database gains the address field.
+
+    CREATE TABLE IF NOT EXISTS customers (
+      account_number INT PRIMARY KEY,
+      last_name      VARCHAR(64)  NOT NULL,
+      first_name     VARCHAR(64)  NOT NULL,
+      middle_name    VARCHAR(64)  NULL,          -- optional in this project
+      address        VARCHAR(255) NOT NULL,      -- NEW vs the text file
+      balance        DECIMAL(12,2) NOT NULL DEFAULT 0.00
+    );
+
+Money uses DECIMAL(12,2), never FLOAT - so balances stay exact, matching the
+app's existing rule that all money is decimal.Decimal quantized to cents.
+
+Transactions remain in transactions.txt (per the requirement) as the audit
+history:
+    account_number,amount,type,current_balance,timestamp
+
+The existing accounts.txt record can be migrated with a short script that
+parses each line and INSERTs into customers, defaulting address to
+'PLEASECHANGEME' until it is filled in.
+
+
+============================================================
+5. PYTHON INTEGRATION (mysql-connector-python)
+============================================================
+Install into the project environment:
+    pip install mysql-connector-python
+(or add it to the project's shell.nix / venv.)
+
+Keep the layering the app already uses (the GUI never touches storage
+directly). A repository class mirrors AccountStore so BankService can swap
+file storage for the DB:
+
+    import mysql.connector
+    from decimal import Decimal
+
+    class CustomerRepository:
+        """DB-backed customer storage (mirrors AccountStore's role)."""
+
+        def __init__(self, config):           # config: unix_socket/port/user/database
+            self.conn = mysql.connector.connect(**config)
+
+        def create(self, account_number, last, first, middle, address, balance):
+            cur = self.conn.cursor()
+            cur.execute(
+                "INSERT INTO customers "
+                "(account_number, last_name, first_name, middle_name, address, balance) "
+                "VALUES (%s, %s, %s, %s, %s, %s)",
+                (account_number, last, first, middle, address, Decimal(balance)),
+            )
+            self.conn.commit()
+
+        def get(self, account_number):
+            cur = self.conn.cursor(dictionary=True)
+            cur.execute(
+                "SELECT * FROM customers WHERE account_number = %s",
+                (account_number,),
+            )
+            return cur.fetchone()
+
+        def update_balance(self, account_number, new_balance):
+            cur = self.conn.cursor()
+            cur.execute(
+                "UPDATE customers SET balance = %s WHERE account_number = %s",
+                (Decimal(new_balance), account_number),
+            )
+            self.conn.commit()
+
+Integration notes:
+  - Convert money to decimal.Decimal before binding it to the DECIMAL column.
+  - Use parameterised queries (%s placeholders) - never string-format SQL.
+  - Keep the audit trail: the DB stores current state, while transactions.txt
+    still receives one line per transaction (as required).
+  - The clock is injected in the current code (v1.4.0) for testability; keep
+    that pattern when adding DB writes so timestamps stay deterministic in tests.
+
+
+============================================================
+6. VERIFY / TEST
+============================================================
+    sudo mysql -e 'SHOW DATABASES;'            # should list "bank"
+    sudo mysql bank -e 'DESCRIBE customers;'
+    sudo mysql bank -e 'SELECT * FROM customers;'
+    systemctl status mysql                     # active (running)
+    ls -l /var/backup/mysql/                   # bank.gz appears after 01:15
+
+Testing: keep the pytest suite green. Add DB tests against a throwaway
+database (e.g. "bank_test") that is created and dropped by the fixtures, so
+tests never touch real data.
+
+
+============================================================
+7. LIMITATIONS / THINGS TO CONSIDER (self-critique)
+============================================================
+  - The `users` option uses socket auth (no password): great for one machine,
+    NOT acceptable for anything network-facing.
+  - No secret manager is used; the optional TCP password (section 3B) is set
+    manually once and deliberately NOT stored in Nix.
+  - The DB server is declarative, but the DATA is not: dropping the schema or
+    the "bank" database is a manual SQL action and is not undone by a rebuild.
+  - Backups are a nightly mysqldump of "bank" only; restoring is a manual
+    `mysql bank < bank.sql` step.
+  - If this project moves to another machine, the MySQL data in /var/lib/mysql
+    is not in git - it must be dumped and restored separately.
+  - mysql80 is gone from nixpkgs; the engine is chosen per host via `flavor`.
+  - Two databases engines are avoided: this host did not already run MySQL, so
+    no existing service was disturbed.
+
+
+============================================================
+8. REFERENCES (in my configuration repo)
+============================================================
+  Module:    juajar/sysjar/server/mysql.nix       (sysset.server.mysql)
+  Host:      hstjar/calender/system.nix           (server.mysql = { ... })
+  Template:  hstjar/0_TEMPLATE/system.nix         (commented mysql block)
+  Server docs: resjar/docbin/                     (per-service guides)
