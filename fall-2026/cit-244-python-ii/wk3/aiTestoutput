@@ -1,0 +1,1198 @@
+step 1 test run - basic GUI prototype (vis.py wired into main.py)
+date: Wed Sep 9 2026
+python: 3.13.15 (NixOS), tkinter 8.6, obtained via:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])"
+display: :0 (XWayland session) - real display, no virtual framebuffer needed
+
+=-=-=-=test 1: syntax compile check
+command (from wk3/):
+    python3 -c "compile(open('vis.py').read(), 'vis.py', 'exec'); compile(open('main.py').read(), 'main.py', 'exec'); print('COMPILE PASS: vis.py, main.py')"
+output:
+    COMPILE PASS: vis.py, main.py
+result: PASS - both files compile with no syntax errors
+
+=-=-=-=test 2: module import check
+command (from wk3/):
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 -c 'import vis, main; print(\"IMPORT PASS: vis and main import cleanly\")'"
+output:
+    IMPORT PASS: vis and main import cleanly
+result: PASS - vis.py and main.py import cleanly (tkinter included)
+
+=-=-=-=test 3: GUI construction smoke test
+what it checks: both sections build, all 8 inputs exist, the field variables carry
+the requested names (firstName, middleName, lastName, accountName, accountNumber,
+initialBalance, depositAmount, withdrawalAmount), Update + Reset buttons exist with
+callable placeholder handlers, and typed values round-trip through the variables
+command:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/opencode/smoke_test_step1.py"
+script (/tmp/opencode/smoke_test_step1.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    transaction_fields = vis.build_transaction_frame(root_window)
+    root_window.update_idletasks()
+
+    customer_frame, transaction_frame = root_window.winfo_children()
+
+    customer_entries = [
+        section_child
+        for section_child in customer_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_entries = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_buttons = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Button)
+    ]
+
+    assert len(root_window.winfo_children()) == 2, "expected customer + transaction sections"
+    assert len(customer_entries) == 6, "expected six customer input rows"
+    assert len(transaction_entries) == 2, "expected deposit and withdrawal inputs"
+    assert len(transaction_buttons) == 2, "expected Update and Reset buttons"
+    assert sorted(customer_fields) == [
+        "accountName",
+        "accountNumber",
+        "firstName",
+        "initialBalance",
+        "lastName",
+        "middleName",
+    ], "customer field variables missing or misnamed"
+    assert sorted(transaction_fields) == [
+        "depositAmount",
+        "withdrawalAmount",
+    ], "transaction field variables missing or misnamed"
+    assert sorted(button.cget("text") for button in transaction_buttons) == [
+        "Reset",
+        "Update",
+    ], "expected Update and Reset button labels"
+
+    customer_fields["firstName"].set("Park")
+    customer_fields["accountNumber"].set("12345")
+    transaction_fields["depositAmount"].set("50")
+    assert customer_fields["firstName"].get() == "Park", "firstName round-trip failed"
+    assert customer_fields["accountNumber"].get() == "12345", "accountNumber round-trip failed"
+    assert transaction_fields["depositAmount"].get() == "50", "depositAmount round-trip failed"
+
+    vis.on_update_pressed()
+    vis.on_reset_pressed()
+
+    root_window.destroy()
+
+    print("PASS: two separated sections built (Customer Information, Transactions)")
+    print("PASS: six customer inputs wired to the requested name and account variables")
+    print("PASS: Deposit and Withdrawal inputs wired to their own variables")
+    print("PASS: Update and Reset buttons present with callable placeholder handlers")
+    print("PASS: typed values round-trip through the field variables")
+output:
+    PASS: two separated sections built (Customer Information, Transactions)
+    PASS: six customer inputs wired to the requested name and account variables
+    PASS: Deposit and Withdrawal inputs wired to their own variables
+    PASS: Update and Reset buttons present with callable placeholder handlers
+    PASS: typed values round-trip through the field variables
+result: PASS - every assertion held
+
+=-=-=-=test 4: main.py entry path test
+what it checks: vis.run() (the function main.py calls) builds the window, sets the
+title, and returns cleanly once the main loop ends (main loop is patched to stop
+immediately so the test needs no timeout games)
+command:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/opencode/run_path_test_step1.py"
+script (/tmp/opencode/run_path_test_step1.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+
+    closed_window_titles = []
+
+    def quick_mainloop(root_window_self, *mainloop_arguments):
+        root_window_self.update_idletasks()
+        closed_window_titles.append(root_window_self.title())
+        root_window_self.destroy()
+
+    tk.Tk.mainloop = quick_mainloop
+
+    vis.run()
+
+    assert closed_window_titles == ["Bank Account Register"], (
+        "vis.run() did not open the register window"
+    )
+    print("PASS: vis.run() (the main.py entry path) built and closed the register window")
+output:
+    PASS: vis.run() (the main.py entry path) built and closed the register window
+result: PASS
+
+=-=-=-=test 5: real launch test
+what it checks: python3 main.py opens a working window on the real display and
+keeps running with no crash. A GUI main loop runs forever by design, so the test
+ends it after 3 s on purpose; exit 124 = killed by our own timeout, not a crash
+command (from wk3/):
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 python3 main.py; echo launch_exit=\$?"
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s
+
+=-=-=-=how to run the app on this machine
+the default python3 here is built WITHOUT _tkinter (NixOS default), so launch with:
+    nix-shell -p "python3.withPackages (ps: [ ps.tkinter ])" --run "python3 main.py"
+
+=-=-=-=environment fix: manual launch (follow-up, same day)
+problem: launching through a venv failed:
+    /home/jar/.venvs/wk2/bin/python .../wk3/main.py
+    ModuleNotFoundError: No module named '_tkinter'
+cause: every venv built from this machine's default python3 (the Nix build of
+3.13.15) inherits an interpreter compiled WITHOUT _tkinter, and pip cannot add
+it (it is part of the interpreter build, not a PyPI package). the wk2 venv
+cannot be fixed in place because its base interpreter is the tkinter-less one.
+fix: created a fresh venv from the uv-managed standalone CPython 3.14.6, which
+bundles Tcl/Tk (tkinter 9.0). it is self-contained, so it survives
+nix-collect-garbage:
+    uv venv /home/jar/.venvs/wk3 --python /home/jar/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/bin/python3 --seed
+(--seed installs pip 26.2.1 so the venv works like the wk2 one; wk2 is untouched)
+
+=-=-=-=test 6: tkinter check inside the new venv
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python -c "import tkinter; root_window = tkinter.Tk(); root_window.destroy(); print('PASS: venv tkinter', tkinter.TkVersion, '- Tk window created and destroyed')"
+output:
+    PASS: venv tkinter 9.0 - Tk window created and destroyed
+result: PASS
+
+=-=-=-=test 7: real launch test through the venv (the manual-launch path)
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 /home/jar/.venvs/wk3/bin/python main.py; echo launch_exit=$?
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s (124 = our own timeout)
+
+=-=-=-=how to run the app now (supersedes the nix-shell note above)
+    /home/jar/.venvs/wk3/bin/python "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3/main.py"
+
+=-=-=-=step 2 test run - event handlers, gates, dark tint (visLogic.py added, vis.py reworked)
+date: Wed Sep 9 2026
+python: 3.14.6 via /home/jar/.venvs/wk3 (tkinter 9.0), display :0
+note: the step-1 smoke script (smoke_test_step1.py) is superseded by
+smoke_test_step2.py below, because the placeholder handlers moved out of
+vis.py into visLogic.RegisterLogic.
+
+=-=-=-=test 8: compile + import check
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python -c "compile(open('vis.py').read(), 'vis.py', 'exec'); compile(open('visLogic.py').read(), 'visLogic.py', 'exec'); compile(open('main.py').read(), 'main.py', 'exec'); import vis, visLogic, main; print('COMPILE + IMPORT PASS: vis.py, visLogic.py, main.py')"
+output:
+    COMPILE + IMPORT PASS: vis.py, visLogic.py, main.py
+result: PASS
+
+=-=-=-=test 9: keystroke gate + validator unit checks
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/gate_unit_test_step2.py
+script (/tmp/opencode/gate_unit_test_step2.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import visLogic
+
+    gate_checks = [
+        (visLogic.letters_only_gate, "Jar", True),
+        (visLogic.letters_only_gate, "Mary-Jane", True),
+        (visLogic.letters_only_gate, "O'Brien", True),
+        (visLogic.letters_only_gate, "Anne Marie", True),
+        (visLogic.letters_only_gate, "", True),
+        (visLogic.letters_only_gate, "Jar1", False),
+        (visLogic.letters_only_gate, "Jar!", False),
+        (visLogic.digits_only_gate, "12345", True),
+        (visLogic.digits_only_gate, "", True),
+        (visLogic.digits_only_gate, "12a45", False),
+        (visLogic.digits_only_gate, "12.45", False),
+        (visLogic.digits_only_gate, "-123", False),
+        (visLogic.positive_amount_gate, "123.45", True),
+        (visLogic.positive_amount_gate, "5.", True),
+        (visLogic.positive_amount_gate, ".5", True),
+        (visLogic.positive_amount_gate, "", True),
+        (visLogic.positive_amount_gate, "1.2.3", False),
+        (visLogic.positive_amount_gate, "-5", False),
+        (visLogic.positive_amount_gate, "5a", False),
+    ]
+
+    for gate_function, sample_text, expected_verdict in gate_checks:
+        actual_verdict = gate_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{gate_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(gate_checks)} keystroke gate checks held")
+
+    validator_checks = [
+        (visLogic.is_valid_name, "Jar", True),
+        (visLogic.is_valid_name, "Mary-Jane", True),
+        (visLogic.is_valid_name, "Anne Marie", True),
+        (visLogic.is_valid_name, " ", False),
+        (visLogic.is_valid_name, "'", False),
+        (visLogic.is_valid_name, "Jar1", False),
+        (visLogic.is_positive_integer, "12345", True),
+        (visLogic.is_positive_integer, "007", True),
+        (visLogic.is_positive_integer, "0", False),
+        (visLogic.is_positive_integer, "", False),
+        (visLogic.is_positive_integer, "12.5", False),
+        (visLogic.is_positive_amount, "123.45", True),
+        (visLogic.is_positive_amount, "0", False),
+        (visLogic.is_positive_amount, "0.00", False),
+        (visLogic.is_positive_amount, "", False),
+        (visLogic.is_positive_amount, "abc", False),
+    ]
+
+    for validator_function, sample_text, expected_verdict in validator_checks:
+        actual_verdict = validator_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{validator_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(validator_checks)} validator checks held")
+
+    assert visLogic.format_as_money(150) == "$150.00"
+    assert visLogic.format_as_money(-50.5) == "-$50.50"
+    print("PASS: money formatting checks held")
+output:
+    PASS: 19 keystroke gate checks held
+    PASS: 16 validator checks held
+    PASS: money formatting checks held
+result: PASS
+
+=-=-=-=test 10: controller scenario checks (real StringVars driven headlessly)
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/controller_test_step2.py
+script (/tmp/opencode/controller_test_step2.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+    import visLogic
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    balance_variable = tk.StringVar(value="not registered")
+    transaction_frame, transaction_fields = vis.build_transaction_frame(
+        root_window, balance_variable
+    )
+    status_label = vis.build_status_label(root_window)
+    register_logic = visLogic.RegisterLogic(
+        customer_fields, transaction_fields, balance_variable, status_label
+    )
+    vis.add_transaction_buttons(transaction_frame, register_logic)
+
+
+    def current_status_text():
+        return status_label.cget("text")
+
+
+    def fill_valid_customer_information():
+        customer_fields["firstName"].set("Park")
+        customer_fields["middleName"].set("Anne Marie")
+        customer_fields["lastName"].set("Jones")
+        customer_fields["accountName"].set("Everyday Checking")
+        customer_fields["accountNumber"].set("12345")
+        customer_fields["initialBalance"].set("100")
+
+
+    register_logic.on_update_pressed()
+    assert "First Name" in current_status_text(), current_status_text()
+    assert status_label.cget("foreground") == visLogic.STATUS_ERROR_COLOR
+    assert balance_variable.get() == "not registered"
+
+    fill_valid_customer_information()
+    customer_fields["lastName"].set("Jon3s")
+    register_logic.on_update_pressed()
+    assert "Last Name" in current_status_text(), current_status_text()
+    customer_fields["lastName"].set("Jones")
+
+    transaction_fields["depositAmount"].set("50")
+    register_logic.on_update_pressed()
+    assert balance_variable.get() == "$150.00", balance_variable.get()
+    assert transaction_fields["depositAmount"].get() == ""
+    assert transaction_fields["withdrawalAmount"].get() == ""
+    assert "Deposit of $50.00 applied" in current_status_text(), current_status_text()
+    assert status_label.cget("foreground") == visLogic.STATUS_SUCCESS_COLOR
+
+    register_logic.on_update_pressed()
+    assert "Account information saved" in current_status_text(), current_status_text()
+    assert balance_variable.get() == "$150.00"
+
+    transaction_fields["depositAmount"].set("10")
+    transaction_fields["withdrawalAmount"].set("20")
+    register_logic.on_update_pressed()
+    assert "not both" in current_status_text(), current_status_text()
+
+    transaction_fields["depositAmount"].set("0")
+    transaction_fields["withdrawalAmount"].set("")
+    register_logic.on_update_pressed()
+    assert (
+        "Deposit must be a positive number" in current_status_text()
+    ), current_status_text()
+    assert transaction_fields["depositAmount"].get() == "0"
+
+    transaction_fields["depositAmount"].set("25")
+    register_logic.on_update_pressed()
+    assert balance_variable.get() == "$175.00", balance_variable.get()
+
+    transaction_fields["withdrawalAmount"].set("300")
+    register_logic.on_update_pressed()
+    assert balance_variable.get() == "-$125.00", balance_variable.get()
+    assert transaction_fields["withdrawalAmount"].get() == ""
+
+    transaction_fields["withdrawalAmount"].set("abc")
+    register_logic.on_update_pressed()
+    assert (
+        "Withdrawal must be a positive number" in current_status_text()
+    ), current_status_text()
+
+    transaction_fields["depositAmount"].set("30")
+    transaction_fields["withdrawalAmount"].set("40")
+    register_logic.on_reset_pressed()
+    assert transaction_fields["depositAmount"].get() == ""
+    assert transaction_fields["withdrawalAmount"].get() == ""
+    assert "cleared" in current_status_text(), current_status_text()
+    register_logic.on_reset_pressed()
+    assert "cleared" in current_status_text(), current_status_text()
+
+    root_window.destroy()
+
+    print("PASS: empty basic info rejected with a red error naming the field")
+    print("PASS: digit smuggled into a name caught by validation")
+    print("PASS: first transaction auto-registers from initial balance, then clears the amounts")
+    print("PASS: update with no transaction saves info without touching the balance")
+    print("PASS: deposit and withdrawal together rejected")
+    print("PASS: non-positive deposit rejected, entry kept for correcting")
+    print("PASS: deposits accumulate ($100 -> $150 -> $175)")
+    print("PASS: withdrawal past balance allowed, shows -$125.00")
+    print("PASS: garbage withdrawal rejected")
+    print("PASS: reset clears both amounts and repeats its result when pressed again")
+output:
+    PASS: empty basic info rejected with a red error naming the field
+    PASS: digit smuggled into a name caught by validation
+    PASS: first transaction auto-registers from initial balance, then clears the amounts
+    PASS: update with no transaction saves info without touching the balance
+    PASS: deposit and withdrawal together rejected
+    PASS: non-positive deposit rejected, entry kept for correcting
+    PASS: deposits accumulate ($100 -> $150 -> $175)
+    PASS: withdrawal past balance allowed, shows -$125.00
+    PASS: garbage withdrawal rejected
+    PASS: reset clears both amounts and repeats its result when pressed again
+result: PASS - all 10 scenarios held
+
+=-=-=-=test 11: step-2 widget inventory smoke test
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/smoke_test_step2.py
+script (/tmp/opencode/smoke_test_step2.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+    import visLogic
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    balance_variable = tk.StringVar(value="not registered")
+    transaction_frame, transaction_fields = vis.build_transaction_frame(
+        root_window, balance_variable
+    )
+    status_label = vis.build_status_label(root_window)
+    register_logic = visLogic.RegisterLogic(
+        customer_fields, transaction_fields, balance_variable, status_label
+    )
+    vis.add_transaction_buttons(transaction_frame, register_logic)
+    root_window.update_idletasks()
+
+    customer_frame, rebuilt_transaction_frame, rebuilt_status_label = (
+        root_window.winfo_children()
+    )
+
+    customer_entries = [
+        section_child
+        for section_child in customer_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_entries = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    transaction_buttons = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Button)
+    ]
+    transaction_labels = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Label)
+    ]
+
+    assert len(root_window.winfo_children()) == 3, "expected both sections + status line"
+    assert len(customer_entries) == 6, "expected six customer input rows"
+    assert len(transaction_entries) == 2, "expected deposit and withdrawal inputs"
+    assert len(transaction_buttons) == 2, "expected Update and Reset buttons"
+    assert sorted(button.cget("text") for button in transaction_buttons) == [
+        "Reset",
+        "Update",
+    ], "expected Update and Reset button labels"
+    assert transaction_labels[0].cget("text") == "Current Balance", (
+        "expected the balance row at the top of the island"
+    )
+
+    gated_entries = [
+        field_entry
+        for field_entry in customer_entries + transaction_entries
+        if field_entry.cget("validate") == "key"
+    ]
+    ungated_entries = [
+        field_entry
+        for field_entry in customer_entries + transaction_entries
+        if field_entry.cget("validate") != "key"
+    ]
+    assert len(gated_entries) == 7, "expected 7 of 8 entries keystroke-gated"
+    assert len(ungated_entries) == 1, "expected only the account name to be free text"
+
+    root_window.destroy()
+
+    print("PASS: dark-tinted window built with both islands and a status line")
+    print("PASS: 6 customer inputs, 7 of 8 entries keystroke-gated, account name free text")
+    print("PASS: balance row + Update and Reset buttons present in the Transactions island")
+output:
+    PASS: dark-tinted window built with both islands and a status line
+    PASS: 6 customer inputs, 7 of 8 entries keystroke-gated, account name free text
+    PASS: balance row + Update and Reset buttons present in the Transactions island
+result: PASS
+
+=-=-=-=test 12: entry path rerun (step-1 script, unchanged)
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/run_path_test_step1.py
+output:
+    PASS: vis.run() (the main.py entry path) built and closed the register window
+result: PASS - still valid after the step-2 rework
+
+=-=-=-=test 13: real launch test (dark tint visible)
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 /home/jar/.venvs/wk3/bin/python main.py; echo launch_exit=$?
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s
+
+=-=-=-=step 3 test run - Customer class (user.py added, visLogic.py delegates)
+date: Wed Sep 9 2026
+python: 3.14.6 via /home/jar/.venvs/wk3 (tkinter 9.0), display :0
+note: the validators moved from visLogic.py into user.py (the class owns the
+rules now), so test 15 below supersedes the validator half of test 9; the
+keystroke gates remain in visLogic.py and are re-checked there.
+
+=-=-=-=test 14: compile + import check (all four modules)
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python -c "compile(open('vis.py').read(), 'vis.py', 'exec'); compile(open('visLogic.py').read(), 'visLogic.py', 'exec'); compile(open('user.py').read(), 'user.py', 'exec'); compile(open('main.py').read(), 'main.py', 'exec'); import vis, visLogic, user, main; print('COMPILE + IMPORT PASS: vis.py, visLogic.py, user.py, main.py')"
+output:
+    COMPILE + IMPORT PASS: vis.py, visLogic.py, user.py, main.py
+result: PASS
+
+=-=-=-=test 15: Customer class + gate unit checks
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/user_class_test_step3.py
+script (/tmp/opencode/user_class_test_step3.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import visLogic
+    import user
+
+    validator_checks = [
+        (user.is_valid_name, "Jar", True),
+        (user.is_valid_name, "Mary-Jane", True),
+        (user.is_valid_name, "Anne Marie", True),
+        (user.is_valid_name, " ", False),
+        (user.is_valid_name, "'", False),
+        (user.is_valid_name, "Jar1", False),
+        (user.is_positive_integer, "12345", True),
+        (user.is_positive_integer, "007", True),
+        (user.is_positive_integer, "0", False),
+        (user.is_positive_integer, "", False),
+        (user.is_positive_integer, "12.5", False),
+        (user.is_positive_amount, "123.45", True),
+        (user.is_positive_amount, "0", False),
+        (user.is_positive_amount, "0.00", False),
+        (user.is_positive_amount, "", False),
+        (user.is_positive_amount, "abc", False),
+    ]
+
+    for validator_function, sample_text, expected_verdict in validator_checks:
+        actual_verdict = validator_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{validator_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(validator_checks)} validator checks held (now owned by user.py)")
+
+    gate_checks = [
+        (visLogic.letters_only_gate, "Mary-Jane O'Brien", True),
+        (visLogic.letters_only_gate, "Jar1", False),
+        (visLogic.digits_only_gate, "12a45", False),
+        (visLogic.digits_only_gate, "12345", True),
+        (visLogic.positive_amount_gate, "1.2.3", False),
+        (visLogic.positive_amount_gate, "123.45", True),
+    ]
+
+    for gate_function, sample_text, expected_verdict in gate_checks:
+        actual_verdict = gate_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{gate_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(gate_checks)} keystroke gate checks held (still in visLogic.py)")
+
+    customer = user.Customer(
+        "Park", "Anne Marie", "Jones", "Everyday Checking", "12345", "100"
+    )
+    assert customer.getFirstName() == "Park"
+    assert customer.getMiddleName() == "Anne Marie"
+    assert customer.getLastName() == "Jones"
+    assert customer.getAccountName() == "Everyday Checking"
+    assert customer.getAccountNumber() == 12345
+    assert customer.getUserBalance() == 100.0
+    assert customer.getFullName() == "Park Anne Marie Jones"
+    print("PASS: constructor stores all six values, accountNumber as int, balance as float")
+
+
+    def constructor_raises(expected_message, **bad_values):
+        constructor_values = {
+            "firstName": "Park",
+            "middleName": "Anne Marie",
+            "lastName": "Jones",
+            "accountName": "Everyday Checking",
+            "accountNumber": "12345",
+            "initialBalance": "100",
+        }
+        constructor_values.update(bad_values)
+        try:
+            user.Customer(**constructor_values)
+        except ValueError as construction_error:
+            assert str(construction_error) == expected_message, str(construction_error)
+            return
+        raise AssertionError(f"constructor accepted {bad_values!r}")
+
+
+    constructor_raises("First Name is required (letters only)", firstName="Jon3s")
+    constructor_raises("Middle Name is required (letters only)", middleName=" ")
+    constructor_raises("Last Name is required (letters only)", lastName="")
+    constructor_raises("Account Name is required", accountName="   ")
+    constructor_raises(
+        "Account Number must be a positive whole number", accountNumber="12a45"
+    )
+    constructor_raises(
+        "Account Number must be a positive whole number", accountNumber="0"
+    )
+    constructor_raises(
+        "Initial Balance must be a positive number", initialBalance="0"
+    )
+    constructor_raises(
+        "Initial Balance must be a positive number", initialBalance="abc"
+    )
+    print("PASS: constructor rejects each invalid field with a naming message")
+
+    customer.setLastName("Johnson-Reed")
+    assert customer.getLastName() == "Johnson-Reed"
+    customer.setAccountNumber(67890)
+    assert customer.getAccountNumber() == 67890
+    try:
+        customer.setFirstName("Park!")
+        raise AssertionError("setFirstName accepted a bad name")
+    except ValueError as update_error:
+        assert str(update_error) == "First Name is required (letters only)"
+    assert customer.getFirstName() == "Park"
+    print("PASS: setters update valid values and reject invalid ones without storing")
+
+    customer.deposit("50")
+    assert customer.getUserBalance() == 150.0
+    customer.deposit(25)
+    assert customer.getUserBalance() == 175.0
+    customer.withdrawal("300")
+    assert customer.getUserBalance() == -125.0
+
+    for bad_amount in ("0", "-5", "abc", ""):
+        try:
+            customer.deposit(bad_amount)
+            raise AssertionError(f"deposit accepted {bad_amount!r}")
+        except ValueError as deposit_error:
+            assert str(deposit_error) == "Deposit must be a positive number"
+        try:
+            customer.withdrawal(bad_amount)
+            raise AssertionError(f"withdrawal accepted {bad_amount!r}")
+        except ValueError as withdrawal_error:
+            assert str(withdrawal_error) == "Withdrawal must be a positive number"
+
+    assert customer.getUserBalance() == -125.0
+    print("PASS: deposit/withdrawal apply positive amounts, reject the rest, balance may go negative")
+output:
+    PASS: 16 validator checks held (now owned by user.py)
+    PASS: 6 keystroke gate checks held (still in visLogic.py)
+    PASS: constructor stores all six values, accountNumber as int, balance as float
+    PASS: constructor rejects each invalid field with a naming message
+    PASS: setters update valid values and reject invalid ones without storing
+    PASS: deposit/withdrawal apply positive amounts, reject the rest, balance may go negative
+result: PASS
+
+=-=-=-=test 16: controller scenario retest (object-state assertions)
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/controller_test_step3.py
+script (/tmp/opencode/controller_test_step3.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+    import visLogic
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    balance_variable = tk.StringVar(value="not registered")
+    transaction_frame, transaction_fields = vis.build_transaction_frame(
+        root_window, balance_variable
+    )
+    status_label = vis.build_status_label(root_window)
+    register_logic = visLogic.RegisterLogic(
+        customer_fields, transaction_fields, balance_variable, status_label
+    )
+    vis.add_transaction_buttons(transaction_frame, register_logic)
+
+
+    def current_status_text():
+        return status_label.cget("text")
+
+
+    def fill_valid_customer_information():
+        customer_fields["firstName"].set("Park")
+        customer_fields["middleName"].set("Anne Marie")
+        customer_fields["lastName"].set("Jones")
+        customer_fields["accountName"].set("Everyday Checking")
+        customer_fields["accountNumber"].set("12345")
+        customer_fields["initialBalance"].set("100")
+
+
+    register_logic.on_update_pressed()
+    assert "First Name" in current_status_text(), current_status_text()
+    assert status_label.cget("foreground") == visLogic.STATUS_ERROR_COLOR
+    assert register_logic.customer is None
+    assert balance_variable.get() == "not registered"
+
+    fill_valid_customer_information()
+    customer_fields["lastName"].set("Jon3s")
+    register_logic.on_update_pressed()
+    assert "Last Name" in current_status_text(), current_status_text()
+    customer_fields["lastName"].set("Jones")
+
+    transaction_fields["depositAmount"].set("50")
+    register_logic.on_update_pressed()
+    assert register_logic.customer is not None, "customer was not created"
+    assert register_logic.customer.getUserBalance() == 150.0
+    assert register_logic.customer.getFullName() == "Park Anne Marie Jones"
+    assert register_logic.customer.getAccountNumber() == 12345
+    assert balance_variable.get() == "$150.00", balance_variable.get()
+    assert transaction_fields["depositAmount"].get() == ""
+    assert transaction_fields["withdrawalAmount"].get() == ""
+    assert "Deposit of $50.00 applied" in current_status_text(), current_status_text()
+    assert status_label.cget("foreground") == visLogic.STATUS_SUCCESS_COLOR
+
+    register_logic.on_update_pressed()
+    assert (
+        "Account information saved for Park Anne Marie Jones" in current_status_text()
+    ), current_status_text()
+    assert register_logic.customer.getUserBalance() == 150.0
+
+    customer_fields["lastName"].set("Johnson-Reed")
+    register_logic.on_update_pressed()
+    assert register_logic.customer.getLastName() == "Johnson-Reed"
+    assert "Johnson-Reed" in current_status_text(), current_status_text()
+    assert register_logic.customer.getUserBalance() == 150.0
+
+    customer_fields["initialBalance"].set("999")
+    register_logic.on_update_pressed()
+    assert register_logic.customer.getUserBalance() == 150.0, (
+        "editing initialBalance must never reset the running balance"
+    )
+    customer_fields["initialBalance"].set("100")
+
+    transaction_fields["depositAmount"].set("10")
+    transaction_fields["withdrawalAmount"].set("20")
+    register_logic.on_update_pressed()
+    assert "not both" in current_status_text(), current_status_text()
+
+    transaction_fields["depositAmount"].set("0")
+    transaction_fields["withdrawalAmount"].set("")
+    register_logic.on_update_pressed()
+    assert (
+        "Deposit must be a positive number" in current_status_text()
+    ), current_status_text()
+    assert transaction_fields["depositAmount"].get() == "0"
+
+    transaction_fields["depositAmount"].set("25")
+    register_logic.on_update_pressed()
+    assert balance_variable.get() == "$175.00", balance_variable.get()
+    assert register_logic.customer.getUserBalance() == 175.0
+
+    transaction_fields["withdrawalAmount"].set("300")
+    register_logic.on_update_pressed()
+    assert balance_variable.get() == "-$125.00", balance_variable.get()
+    assert register_logic.customer.getUserBalance() == -125.0
+    assert transaction_fields["withdrawalAmount"].get() == ""
+
+    transaction_fields["withdrawalAmount"].set("abc")
+    register_logic.on_update_pressed()
+    assert (
+        "Withdrawal must be a positive number" in current_status_text()
+    ), current_status_text()
+
+    transaction_fields["depositAmount"].set("30")
+    transaction_fields["withdrawalAmount"].set("40")
+    register_logic.on_reset_pressed()
+    assert transaction_fields["depositAmount"].get() == ""
+    assert transaction_fields["withdrawalAmount"].get() == ""
+    assert "cleared" in current_status_text(), current_status_text()
+    register_logic.on_reset_pressed()
+    assert "cleared" in current_status_text(), current_status_text()
+
+    root_window.destroy()
+
+    print("PASS: empty basic info rejected with a red error, no customer created")
+    print("PASS: digit smuggled into a name caught before construction")
+    print("PASS: first transaction constructs the Customer, applies, then clears the amounts")
+    print("PASS: update with no transaction saves info through the setters, balance untouched")
+    print("PASS: editing basic info updates the object, never the balance")
+    print("PASS: editing initialBalance never resets the running balance")
+    print("PASS: deposit and withdrawal together rejected")
+    print("PASS: non-positive deposit rejected by the class, entry kept for correcting")
+    print("PASS: deposits accumulate ($100 -> $150 -> $175)")
+    print("PASS: withdrawal past balance allowed, object and display show -$125.00")
+    print("PASS: garbage withdrawal rejected by the class")
+    print("PASS: reset clears both amounts and repeats its result when pressed again")
+output:
+    PASS: empty basic info rejected with a red error, no customer created
+    PASS: digit smuggled into a name caught before construction
+    PASS: first transaction constructs the Customer, applies, then clears the amounts
+    PASS: update with no transaction saves info through the setters, balance untouched
+    PASS: editing basic info updates the object, never the balance
+    PASS: editing initialBalance never resets the running balance
+    PASS: deposit and withdrawal together rejected
+    PASS: non-positive deposit rejected by the class, entry kept for correcting
+    PASS: deposits accumulate ($100 -> $150 -> $175)
+    PASS: withdrawal past balance allowed, object and display show -$125.00
+    PASS: garbage withdrawal rejected by the class
+    PASS: reset clears both amounts and repeats its result when pressed again
+result: PASS - all 12 scenarios held
+
+=-=-=-=test 17: widget inventory smoke rerun (step-2 script, unchanged)
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/smoke_test_step2.py
+output:
+    PASS: dark-tinted window built with both islands and a status line
+    PASS: 6 customer inputs, 7 of 8 entries keystroke-gated, account name free text
+    PASS: balance row + Update and Reset buttons present in the Transactions island
+result: PASS - still valid after the step-3 rework (script text recorded at test 11)
+
+=-=-=-=test 18: entry path rerun (step-1 script, unchanged)
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/run_path_test_step1.py
+output:
+    PASS: vis.run() (the main.py entry path) built and closed the register window
+result: PASS - still valid after the step-3 rework (script text recorded at test 4)
+
+=-=-=-=test 19: real launch test
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 /home/jar/.venvs/wk3/bin/python main.py; echo launch_exit=$?
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s
+
+=-=-=-=step 4 test run - refining and bug hunting (user.py + visLogic.py hardened)
+date: Wed Sep 9 2026
+python: 3.14.6 via /home/jar/.venvs/wk3 (tkinter 9.0), display :0
+probe findings that drove the fixes (run read-only before changing anything):
+- names: -Park, Park-, 'Anne', "Anne  Marie", Anne--Marie, "Anne- Marie" all
+  passed both the keystroke gate and is_valid_name
+- money: "0.001" was accepted; 0.1 + 0.2 drifted to 0.30000000000000004;
+  format_as_money(round(-0.001, 2)) displayed "$-0.00"; is_positive_amount("1e5")
+  was True while the gate rejected it
+- paste: the insert/paste path was already gated; clearing via StringVar.set("")
+  did NOT disable validation on this Tk 9.0 build (classic Tk gotcha, verified)
+fixes (rule choices from my questions: cents-only money, full name rule):
+- user.py: full name rule in is_valid_name (starts and ends with a letter, no
+  two punctuation characters in a row); has_money_shape shared rule (digits,
+  one dot, two decimals) used by is_positive_amount; deposit/withdrawal round
+  the balance to cents; account names stored trimmed
+- visLogic.py: letters_only_gate requires a letter first; positive_amount_gate
+  delegates to user.has_money_shape; format_as_money uses integer cents
+
+=-=-=-=test 20: compile + import check (all four modules)
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python -c "compile(open('vis.py').read(), 'vis.py', 'exec'); compile(open('visLogic.py').read(), 'visLogic.py', 'exec'); compile(open('user.py').read(), 'user.py', 'exec'); compile(open('main.py').read(), 'main.py', 'exec'); import vis, visLogic, user, main; print('COMPILE + IMPORT PASS: vis.py, visLogic.py, user.py, main.py')"
+output:
+    COMPILE + IMPORT PASS: vis.py, visLogic.py, user.py, main.py
+result: PASS
+
+=-=-=-=test 21: expanded edge-case unit checks
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/unit_test_step4.py
+script (/tmp/opencode/unit_test_step4.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import visLogic
+    import user
+
+    name_gate_checks = [
+        (visLogic.letters_only_gate, "", True),
+        (visLogic.letters_only_gate, "A", True),
+        (visLogic.letters_only_gate, "Anne Marie-Jones", True),
+        (visLogic.letters_only_gate, "Anne-", True),
+        (visLogic.letters_only_gate, "-Anne", False),
+        (visLogic.letters_only_gate, "'Anne", False),
+        (visLogic.letters_only_gate, " Anne", False),
+        (visLogic.letters_only_gate, "Anne1", False),
+        (visLogic.letters_only_gate, "Anne!", False),
+    ]
+
+    for gate_function, sample_text, expected_verdict in name_gate_checks:
+        actual_verdict = gate_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{gate_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(name_gate_checks)} name gate checks held (first character must be a letter)")
+
+    name_validator_checks = [
+        (user.is_valid_name, "Park", True),
+        (user.is_valid_name, "Mary-Jane", True),
+        (user.is_valid_name, "O'Brien", True),
+        (user.is_valid_name, "Anne Marie", True),
+        (user.is_valid_name, "José", True),
+        (user.is_valid_name, "-Park", False),
+        (user.is_valid_name, "Park-", False),
+        (user.is_valid_name, "'Anne'", False),
+        (user.is_valid_name, "Anne  Marie", False),
+        (user.is_valid_name, "Anne--Marie", False),
+        (user.is_valid_name, "Anne- Marie", False),
+        (user.is_valid_name, "Par3k", False),
+        (user.is_valid_name, "", False),
+        (user.is_valid_name, " ", False),
+    ]
+
+    for validator_function, sample_text, expected_verdict in name_validator_checks:
+        actual_verdict = validator_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{validator_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(name_validator_checks)} name validator checks held (full rule)")
+
+    money_gate_checks = [
+        (visLogic.positive_amount_gate, "", True),
+        (visLogic.positive_amount_gate, "5", True),
+        (visLogic.positive_amount_gate, "5.", True),
+        (visLogic.positive_amount_gate, ".5", True),
+        (visLogic.positive_amount_gate, "0.01", True),
+        (visLogic.positive_amount_gate, "0.001", False),
+        (visLogic.positive_amount_gate, "1.2.3", False),
+        (visLogic.positive_amount_gate, "1e5", False),
+        (visLogic.positive_amount_gate, "-5", False),
+        (visLogic.positive_amount_gate, "5a", False),
+    ]
+
+    for gate_function, sample_text, expected_verdict in money_gate_checks:
+        actual_verdict = gate_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{gate_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(money_gate_checks)} money gate checks held (two decimals max, live)")
+
+    money_validator_checks = [
+        (user.is_positive_amount, "123.45", True),
+        (user.is_positive_amount, ".5", True),
+        (user.is_positive_amount, "5.", True),
+        (user.is_positive_amount, "0.01", True),
+        (user.is_positive_amount, "0", False),
+        (user.is_positive_amount, "0.00", False),
+        (user.is_positive_amount, "0.001", False),
+        (user.is_positive_amount, "1e5", False),
+        (user.is_positive_amount, "-5", False),
+        (user.is_positive_amount, "", False),
+        (user.is_positive_amount, "abc", False),
+        (user.is_positive_amount, 25, True),
+        (user.is_positive_amount, 0.5, True),
+    ]
+
+    for validator_function, sample_text, expected_verdict in money_validator_checks:
+        actual_verdict = validator_function(sample_text)
+        assert actual_verdict == expected_verdict, (
+            f"{validator_function.__name__}({sample_text!r}) returned"
+            f" {actual_verdict}, expected {expected_verdict}"
+        )
+    print(f"PASS: {len(money_validator_checks)} money validator checks held (gate and class agree)")
+
+    money_format_checks = [
+        (visLogic.format_as_money(150), "$150.00"),
+        (visLogic.format_as_money(-50.5), "-$50.50"),
+        (visLogic.format_as_money(-0.001), "$0.00"),
+        (visLogic.format_as_money(-0.006), "-$0.01"),
+        (visLogic.format_as_money(0.30000000000000004), "$0.30"),
+        (visLogic.format_as_money(1234.5), "$1,234.50"),
+        (visLogic.format_as_money(0), "$0.00"),
+    ]
+
+    for format_function_result, expected_text in money_format_checks:
+        assert format_function_result == expected_text, (
+            f"{format_function_result!r} != expected {expected_text!r}"
+        )
+    print(f"PASS: {len(money_format_checks)} money formatting checks held (negative-zero bug gone)")
+output:
+    PASS: 9 name gate checks held (first character must be a letter)
+    PASS: 14 name validator checks held (full rule)
+    PASS: 10 money gate checks held (two decimals max, live)
+    PASS: 13 money validator checks held (gate and class agree)
+    PASS: 7 money formatting checks held (negative-zero bug gone)
+result: PASS
+
+=-=-=-=test 22: cents arithmetic checks
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/customer_arithmetic_test_step4.py
+script fix during testing: the first run failed because the SCRIPT (not the
+app) constructed a Customer with initialBalance "0", which the class rightly
+rejects (initial balance must be positive). the drift scenario now starts
+from a valid 0.01.
+script (/tmp/opencode/customer_arithmetic_test_step4.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import visLogic
+    import user
+
+    customer = user.Customer(
+        "Park", "Anne Marie", "Jones", "Everyday Checking", "12345", "0.1"
+    )
+    customer.deposit("0.2")
+    assert customer.getUserBalance() == 0.3, customer.getUserBalance()
+    customer.deposit("0.1")
+    assert customer.getUserBalance() == 0.4, customer.getUserBalance()
+    customer.withdrawal("0.4")
+    assert customer.getUserBalance() == 0.0, customer.getUserBalance()
+    assert visLogic.format_as_money(customer.getUserBalance()) == "$0.00"
+    print("PASS: 0.1 + 0.2 + 0.1 - 0.4 lands on exactly 0.0, no float drift")
+
+    drift_customer = user.Customer(
+        "Park", "Anne Marie", "Jones", "Everyday Checking", "12345", "0.01"
+    )
+    for deposit_round_index in range(10):
+        drift_customer.deposit("0.1")
+    assert drift_customer.getUserBalance() == 1.01, drift_customer.getUserBalance()
+    print("PASS: ten 0.1 deposits accumulate to exactly 1.01 (started from 0.01)")
+
+    for bad_amount in ("0.001", "1e5", "0.1e1"):
+        try:
+            drift_customer.deposit(bad_amount)
+            raise AssertionError(f"deposit accepted {bad_amount!r}")
+        except ValueError as deposit_error:
+            assert str(deposit_error) == "Deposit must be a positive number"
+    print("PASS: sub-cent and scientific-notation deposits rejected by the class")
+
+    negative_customer = user.Customer(
+        "Park", "Anne Marie", "Jones", "Everyday Checking", "12345", "0.05"
+    )
+    negative_customer.withdrawal("0.1")
+    assert negative_customer.getUserBalance() == -0.05, negative_customer.getUserBalance()
+    assert visLogic.format_as_money(negative_customer.getUserBalance()) == "-$0.05"
+    print("PASS: withdrawals round to cents and display negative correctly")
+
+    trimmed_customer = user.Customer(
+        "Park", "Anne Marie", "Jones", "  Everyday Checking  ", "12345", "100"
+    )
+    assert trimmed_customer.getAccountName() == "Everyday Checking"
+    print("PASS: account names are stored trimmed")
+output:
+    PASS: 0.1 + 0.2 + 0.1 - 0.4 lands on exactly 0.0, no float drift
+    PASS: ten 0.1 deposits accumulate to exactly 1.01 (started from 0.01)
+    PASS: sub-cent and scientific-notation deposits rejected by the class
+    PASS: withdrawals round to cents and display negative correctly
+    PASS: account names are stored trimmed
+result: PASS after the script fix; the app itself needed no change
+
+=-=-=-=test 23: clipboard paste + gates-stay-alive regression
+command:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/paste_and_validation_test_step4.py
+script (/tmp/opencode/paste_and_validation_test_step4.py):
+    import sys
+
+    PROJECT_DIRECTORY = "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3"
+    sys.path.insert(0, PROJECT_DIRECTORY)
+
+    import tkinter as tk
+
+    import vis
+    import visLogic
+
+    root_window = tk.Tk()
+    customer_fields = vis.build_customer_frame(root_window)
+    balance_variable = tk.StringVar(value="not registered")
+    transaction_frame, transaction_fields = vis.build_transaction_frame(
+        root_window, balance_variable
+    )
+    status_label = vis.build_status_label(root_window)
+    register_logic = visLogic.RegisterLogic(
+        customer_fields, transaction_fields, balance_variable, status_label
+    )
+    vis.add_transaction_buttons(transaction_frame, register_logic)
+    root_window.update()
+
+    customer_frame = root_window.winfo_children()[0]
+    customer_entries = [
+        section_child
+        for section_child in customer_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    firstName_entry = customer_entries[0]
+    accountNumber_entry = customer_entries[4]
+    transaction_entries = [
+        section_child
+        for section_child in transaction_frame.winfo_children()
+        if isinstance(section_child, tk.Entry)
+    ]
+    deposit_entry = transaction_entries[0]
+
+
+    def paste_into(target_entry, clipboard_text):
+        """Paste clipboard text into an entry and return what actually landed."""
+        target_entry.delete(0, "end")
+        root_window.clipboard_clear()
+        root_window.clipboard_append(clipboard_text)
+        target_entry.focus_force()
+        target_entry.event_generate("<Control-v>")
+        root_window.update()
+        return target_entry.get()
+
+
+    assert paste_into(accountNumber_entry, "123") == "123", "paste mechanism did not fire"
+    print("PASS: clipboard paste mechanism fires (positive control: '123' landed)")
+
+    assert paste_into(accountNumber_entry, "12a45") == ""
+    print("PASS: pasting letters into Account Number rejected by the gate")
+
+    assert paste_into(firstName_entry, "-Park") == ""
+    print("PASS: pasting a leading-hyphen name rejected by the gate")
+
+    assert paste_into(firstName_entry, "Anne-Marie O'Brien") == "Anne-Marie O'Brien"
+    print("PASS: pasting a valid hyphenated name accepted")
+
+    assert paste_into(deposit_entry, "0.001") == ""
+    print("PASS: pasting a sub-cent amount rejected by the gate")
+
+    assert paste_into(deposit_entry, "0.01") == "0.01"
+    print("PASS: pasting a valid cents amount accepted")
+
+    customer_fields["firstName"].set("Park")
+    customer_fields["middleName"].set("Anne Marie")
+    customer_fields["lastName"].set("Jones")
+    customer_fields["accountName"].set("Everyday Checking")
+    customer_fields["accountNumber"].set("12345")
+    customer_fields["initialBalance"].set("100")
+    transaction_fields["depositAmount"].set("50")
+    register_logic.on_update_pressed()
+
+    assert deposit_entry.cget("validate") == "key", "validation died after the clear"
+    deposit_entry.insert(0, "12a45")
+    assert deposit_entry.get() == "", "gate stopped blocking after the clear"
+    print("PASS: gates stay alive after RegisterLogic clears the amounts")
+
+    root_window.destroy()
+output:
+    PASS: clipboard paste mechanism fires (positive control: '123' landed)
+    PASS: pasting letters into Account Number rejected by the gate
+    PASS: pasting a leading-hyphen name rejected by the gate
+    PASS: pasting a valid hyphenated name accepted
+    PASS: pasting a sub-cent amount rejected by the gate
+    PASS: pasting a valid cents amount accepted
+    PASS: gates stay alive after RegisterLogic clears the amounts
+result: PASS - real Ctrl+V pastes, not just insert() simulation
+
+=-=-=-=test 24: step-3 regression reruns
+commands:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/user_class_test_step3.py
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/controller_test_step3.py
+    (script texts recorded at tests 15 and 16)
+output:
+    PASS: 16 validator checks held (now owned by user.py)
+    PASS: 6 keystroke gate checks held (still in visLogic.py)
+    PASS: constructor stores all six values, accountNumber as int, balance as float
+    PASS: constructor rejects each invalid field with a naming message
+    PASS: setters update valid values and reject invalid ones without storing
+    PASS: deposit/withdrawal apply positive amounts, reject the rest, balance may go negative
+    === controller ===
+    PASS: empty basic info rejected with a red error, no customer created
+    PASS: digit smuggled into a name caught before construction
+    PASS: first transaction constructs the Customer, applies, then clears the amounts
+    PASS: update with no transaction saves info through the setters, balance untouched
+    PASS: editing basic info updates the object, never the balance
+    PASS: editing initialBalance never resets the running balance
+    PASS: deposit and withdrawal together rejected
+    PASS: non-positive deposit rejected by the class, entry kept for correcting
+    PASS: deposits accumulate ($100 -> $150 -> $175)
+    PASS: withdrawal past balance allowed, object and display show -$125.00
+    PASS: garbage withdrawal rejected by the class
+    PASS: reset clears both amounts and repeats its result when pressed again
+result: PASS - no regressions from the step-4 hardening
+
+=-=-=-=test 25: smoke + run-path reruns
+commands:
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/smoke_test_step2.py
+    PYTHONDONTWRITEBYTECODE=1 /home/jar/.venvs/wk3/bin/python /tmp/opencode/run_path_test_step1.py
+    (script texts recorded at tests 11 and 4)
+output:
+    PASS: dark-tinted window built with both islands and a status line
+    PASS: 6 customer inputs, 7 of 8 entries keystroke-gated, account name free text
+    PASS: balance row + Update and Reset buttons present in the Transactions island
+    === run path ===
+    PASS: vis.run() (the main.py entry path) built and closed the register window
+result: PASS - still valid after the step-4 hardening
+
+=-=-=-=test 26: real launch test
+command (from wk3/):
+    PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=2 3 /home/jar/.venvs/wk3/bin/python main.py; echo launch_exit=$?
+output:
+    launch_exit=124
+result: PASS - no traceback, app stayed alive the full 3 s

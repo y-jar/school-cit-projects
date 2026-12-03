@@ -1,0 +1,60 @@
+Hi this is the README of the project for week 3!
+Written by Park Jones
+
+basic reqs for this file per my professor:
+- Each prompt you input into your AI,
+- The response code,
+- Your analysis of what is wrong or lacking in that code,
+- Your next, revised prompt,
+- The output code, etc.  
+ref code: /home/jar/.venvs/wk3/bin/python "/home/jar/kilnjar/vaults-jar/school/fall 2026/CIT 244: Python II/wk3/main.py"
+professor's statment:
+Create a GUI app that functions like a banking account register. 
+The GUI should initially allow the user to input the account name, 
+number, and initial balance. Use separate inputs for first name, 
+middle name, and last name. Check that the full name of the customer 
+is entered and that only numeric values are entered in the number 
+fields. Separate the business logic by creating a Customer class 
+that includes Deposit and Withdrawal methods and an Update button. 
+Only positive values for both Deposit and Withdrawals are to be allowed 
+(the program will of course subtract the amount of a Withdrawal). 
+It should be impossible to do a Withdrawal and a Deposit at the same 
+time. After each transaction, any amounts entered for Deposit or 
+Withdrawal, etc. must be cleared before the next transaction (with a Reset button).
+
+firstly my goal: 
+STEPS:
+1. set basic GUI app prototype.
+    - write the gui logic within vis.py and any sub functions nessesary 
+        in it.
+    - GUI lib: use builtin: tkInter
+    - input values for firstName, middleName, lastName varibles for a user. 
+    - input values accountName, accountNumber, initialBalence varibles 
+        for user too.
+    - a separate island section from basic user information entering:
+        - Deposit
+        - Withdrawal
+        - Update button.
+        - Reset button.
+    - after all that wire up the vis.py using main.py
+2.  build event handlers for said inputs and buttons.
+    - inside visLogic.py write event handler logic in here.
+    - set gates for user names to be set to letters only
+    - places where numbers would be entered would gate letters and 
+        special chars. 
+    - Only positive values for both Deposit and Withdrawals are 
+        to be allowed. 
+    - make it impossible for the user to do a Withdrawal and a 
+        Deposit at the same time.
+    - After each transaction (withdrawal or deposit) must
+         clear the ammounts for the next transaction. 
+         the reset button does this too.
+3. Class building for an user. 
+    - place the logic within user.py
+    - standard constructors
+    - setters and getters
+    - data for the class like: FirstName, MiddleName, LastName.
+    - Other data like: UserBalence etc..
+    - after that update the event handlers to reflect the base
+        useage that is expected.
+4. refining and BugHunting
