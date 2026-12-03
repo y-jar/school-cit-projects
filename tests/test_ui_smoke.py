@@ -172,6 +172,9 @@ def test_displaced_notes_survive_replacement(window: MainWindow) -> None:
     window.grid.card_widgets()[0].item_dropped.emit(0, items[1])
     carried = window.carried_content
     assert carried is not None
+    window._on_carry_started(carried.item)
+    assert window.carried_content is carried
+    assert carried.description == "note A"
     window.grid.card_widgets()[5].item_dropped.emit(5, carried.item)
     replanted = window.tier_list.card_at(5)
     assert replanted is not None and replanted.item is not None

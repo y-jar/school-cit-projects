@@ -176,7 +176,9 @@ class MainWindow(QMainWindow):
         self._refresh()
 
     def _on_carry_started(self, item: MediaItem) -> None:
-        """Adopt a dragged item as the active carry, with fresh content."""
+        """Adopt a dragged item as fresh content, keeping a re-grabbed carry intact."""
+        if self._carried is not None and self._carried.item.id == item.id:
+            return
         self._set_carry(CarriedContent(item=item))
 
     def _on_escape(self) -> None:

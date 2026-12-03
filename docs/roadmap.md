@@ -83,6 +83,7 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 - [ ] Theme check against the webjar palette, without copying its layout.
 - [ ] Keyboard accessibility and focus order.
 - [ ] Empty, loading, error, and offline states reviewed.
+- [ ] In-flight image download dedup: a grid refresh during a pending download spawns a new ImageWorker per refresh for the same URL. Wasted requests only, not a correctness bug. Noted during the M4 review.
 - [ ] Packaging or a clear run script.
 - [ ] Screenshots added to docs.
 
