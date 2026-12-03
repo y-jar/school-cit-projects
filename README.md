@@ -6,7 +6,7 @@ Built as the final project for CIT 244: Python II.
 
 ## Status
 
-Scaffold, core grid, and media sidebar complete (M1 through M3): tested models, the card grid with expansion and editing, and a sidebar with fully keyless provider search (Cinemeta for Movies, TVmaze for TV, GameLegend for Games, Internet Archive for Books and Archive, MusicBrainz for Music; no accounts, logins, or API keys anywhere), plus Import image and presentation options. Drag and drop, settings, and export are next.
+Scaffold, core grid, media sidebar, and drag and drop complete (M1 through M5): tested models, the card grid with instant expansion and editing, fully keyless provider search across all six categories (no accounts, logins, or API keys anywhere), Import image, presentation options, a settings dialog with filename templates, and versioned project save/load through the Project menu. Export is next.
 
 ## Features (planned)
 

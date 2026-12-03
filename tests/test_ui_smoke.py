@@ -6,9 +6,12 @@ import pytest
 from PySide6.QtCore import QMimeData, Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QPushButton
 
 from tierlist.models import MediaItem
 from tierlist.providers.cache import DiskCache
+from tierlist.services.settings import Settings
+from tierlist.ui.dialogs.settings import SettingsDialog
 from tierlist.ui.main_window import MainWindow
 from tierlist.ui.dragdrop import make_mime_data
 from fakes import UNAVAILABLE_MESSAGE, FakeSearchService, make_sample_items
@@ -254,3 +257,73 @@ def test_imported_item_shows_in_custom_and_places(
     card = window.tier_list.card_at(0)
     assert card is not None and card.item is not None
     assert card.item.id == "manual:test"
+
+
+def test_settings_button_enabled_and_export_disabled(window: MainWindow) -> None:
+    buttons = {
+        button.text(): button for button in window.sidebar.findChildren(QPushButton)
+    }
+    assert buttons["Settings"].isEnabled() is True
+    assert buttons["Export"].isEnabled() is False
+
+
+def test_settings_dialog_maps_and_previews_fields(qapp) -> None:
+    settings = Settings(
+        output_directory="/tmp/exports", filename_template="list_{date}"
+    )
+    dialog = SettingsDialog(settings)
+    assert dialog._output_edit.text() == "/tmp/exports"
+    assert dialog._template_edit.text() == "list_{date}"
+    assert dialog._preview_list.count() == 3
+    assert dialog._preview_list.item(0).text().startswith("list_")
+    dialog._template_edit.setText("pic_{time}")
+    first_preview = dialog._preview_list.item(0).text()
+    assert first_preview.startswith("pic_") and len(first_preview) == 10
+    edited = dialog.settings()
+    assert edited.output_directory == "/tmp/exports"
+    assert edited.filename_template == "pic_{time}"
+    assert edited.presentation_font == dialog._font_combo.currentFont().family()
+
+
+def test_project_save_and_open_roundtrip(
+    window: MainWindow, tmp_path: Path
+) -> None:
+    window.seed_sample()
+    window.tier_list.card_at(0).description = "note A"
+    window.set_grid_size(3, 2)
+    manual = make_manual_item(tmp_path / "import.png")
+    window._on_imported(manual)
+    path = tmp_path / "project.json"
+    assert window.save_project_file(path) is True
+    window.new_project()
+    assert all(widget.card.is_empty() for widget in window.grid.card_widgets())
+    assert window.open_project_file(path) is True
+    assert window.tier_list.options.columns == 3
+    assert window.tier_list.options.rows == 2
+    assert window.sidebar.options_panel._width_spin.value() == 3
+    first = window.tier_list.card_at(0)
+    assert first is not None and first.item is not None
+    assert first.description == "note A"
+    assert len(window.sidebar.add_panel.result_tiles()) == 1
+
+
+def test_open_project_bad_file_reports_error(
+    window: MainWindow, tmp_path: Path, monkeypatch
+) -> None:
+    path = tmp_path / "broken.json"
+    path.write_text("not json", encoding="utf-8")
+    errors: list[str] = []
+    monkeypatch.setattr(window, "_show_project_error", errors.append)
+    assert window.open_project_file(path) is False
+    assert errors and "read" in errors[0]
+
+
+def test_new_project_resets_everything(window: MainWindow) -> None:
+    window.seed_sample()
+    window.set_grid_size(6, 4)
+    window.new_project()
+    assert window.tier_list.options.columns == 5
+    assert window.tier_list.options.rows == 5
+    assert all(card.is_empty() for card in window.tier_list.cards)
+    assert window.sidebar.add_panel._manual_items == []
+    assert window.sidebar.options_panel._width_spin.value() == 5

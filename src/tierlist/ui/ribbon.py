@@ -12,9 +12,10 @@ class RibbonBar(QWidget):
     """The ribbon at the top of the sidebar."""
 
     tab_changed = Signal(int)
+    settings_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
-        """Create the tabs and the standing, disabled actions."""
+        """Create the tabs plus the standing Export and Settings actions."""
         super().__init__(parent)
         self._buttons: list[QPushButton] = []
         layout = QHBoxLayout(self)
@@ -35,8 +36,8 @@ class RibbonBar(QWidget):
         self._export_button.setEnabled(False)
         self._export_button.setToolTip("Export arrives with the export stage.")
         self._settings_button = QPushButton("Settings")
-        self._settings_button.setEnabled(False)
-        self._settings_button.setToolTip("Settings arrives with the persistence stage.")
+        self._settings_button.setToolTip("Open application settings.")
+        self._settings_button.clicked.connect(self.settings_requested.emit)
         layout.addWidget(self._export_button)
         layout.addWidget(self._settings_button)
         self.select(0)

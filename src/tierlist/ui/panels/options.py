@@ -1,6 +1,6 @@
 """Options panel: presentation controls that mutate the project's options."""
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -81,6 +81,31 @@ class OptionsPanel(QWidget):
         form.addRow("Background Color", self._background_color_button)
         form.addRow("Gap", self._gap_spin)
         form.addRow("", self._show_numbers_check)
+
+    def sync_from_model(self) -> None:
+        """Re-read the model's options into the controls without emitting."""
+        options = self._tier_list.options
+        blockers = [
+            QSignalBlocker(control)
+            for control in (
+                self._title_edit,
+                self._show_titles_check,
+                self._width_spin,
+                self._height_spin,
+                self._background_type_combo,
+                self._gap_spin,
+                self._show_numbers_check,
+            )
+        ]
+        self._title_edit.setText(options.title)
+        self._show_titles_check.setChecked(options.show_titles)
+        self._width_spin.setValue(options.columns)
+        self._height_spin.setValue(options.rows)
+        self._background_type_combo.setCurrentText(options.background_type)
+        self._background_color_button.setText(options.background_color)
+        self._gap_spin.setValue(options.gap)
+        self._show_numbers_check.setChecked(options.show_numbers)
+        del blockers
 
     def _on_title_changed(self) -> None:
         self._tier_list.options.title = self._title_edit.text().strip() or "Tier List"

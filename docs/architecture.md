@@ -214,13 +214,14 @@ The **Import image** button covers the case where no provider returns the media 
 
 ## 8. Settings
 
-- Settings stored in the platform config directory as JSON (path resolved in `config.py`).
-- Fields: output directory, filename template, presentation font, default format, window geometry, theme, and provider preferences.
+- Settings are stored in the platform config directory as JSON, at `XDG_CONFIG_HOME/tierlist/settings.json` (path resolved in `config.py`).
+- Fields implemented in M5: output directory, filename template, presentation font. Default format, window geometry, theme, and provider preferences stay deferred.
 - Presentation font applies to HTML, PDF, and PNG exports only. The app UI keeps its theme font.
 - Resolve the font at export time. If the family is unavailable, fall back to the default and surface a notice.
 - Presentation options (title, grid size, gap, background, toggles) are project data in `PresentationOptions`, not app settings.
 - No credentials exist, so nothing secret is ever stored in settings.
-- `filenames.py` owns token expansion (date, time, spacer) and collision handling (`name_1`, `name_2`, or fail). Behavior TBD.
+- `filenames.py` owns token expansion and collisions, decided December 3, 2026: tokens are `{date}` (`YYYY-MM-DD`), `{time}` (`HHMMSS`), and `{spacer}` (`_`); unknown tokens stay as written; an empty template resolves to `tierlist`; existing names take `_1`, `_2`, ... capped at 100, then a typed error.
+- Project files are versioned JSON with `schema_version`; loading an older schema goes through a migration hook, and a newer schema is refused with a message.
 
 ## 9. Export pipeline
 

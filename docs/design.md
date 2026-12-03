@@ -180,6 +180,8 @@ From [settingsPopup.png](brainstorm/excalidraw/settingsPopup.png):
 - Font fallback: if the chosen font is unavailable at export time, fall back to the app default and show a notice. TBD.
 - Save and cancel.
 
+Implementation notes (M5, December 3, 2026): tokens insert as `{date}`, `{time}`, and `{spacer}` (expanding to `YYYY-MM-DD`, `HHMMSS`, and `_`); unknown tokens stay as written; an empty template resolves to `tierlist`; the preview shows the next three resolved names; collisions take `_1`, `_2`, ... capped at 100; settings persist to `~/.config/tierlist/settings.json` and reload on launch; projects save and load as versioned JSON through the Project menu.
+
 Filename example:
 
 ```

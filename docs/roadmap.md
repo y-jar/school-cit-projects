@@ -54,11 +54,11 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 ## M5: Settings and persistence (target: December 4, afternoon)
 
-- [ ] Settings dialog with output directory and filename template.
-- [ ] Token buttons (date, time, spacer) and live preview.
-- [ ] Presentation font picker with live sample and fallback.
-- [ ] Settings load/save and restore on launch.
-- [ ] Project save/load as versioned JSON.
+- [x] Settings dialog with output directory and filename template.
+- [x] Token buttons (date, time, spacer) and live preview of the next three resolved names.
+- [x] Presentation font picker (`QFontComboBox`) with a live sample. The fallback check lands at export time in M6, per architecture.
+- [x] Settings load/save and restore on launch, stored at `~/.config/tierlist/settings.json`.
+- [x] Project save/load as versioned JSON, through the Project menu (New, Open..., Save...), with a migration hook and manual items included.
 
 ## M6: Export (target: December 5)
 
