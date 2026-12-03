@@ -1,0 +1,13 @@
+Fuctinalities:
+- has grid build menu palceholded with a + icon.
+- export as multiple formats [html, pdf, png], if html;
+    opens browser and saves file in Downloads/downloads
+- settings for things like save, file format names etc.
+- side menu showing media search from repositories.
+    Catagorised by genre: movie/media/tv, games, books, +...,
+    add manual image or video or gif etc.
+- when user picks an image from the preset repositories,
+    user can drag them on a box, if empty will place the image
+    there and empty the cursor carry. if not empty will swap them
+    and user can either press esc/drag on del widget,
+    or on an another box(same process).
