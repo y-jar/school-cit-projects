@@ -1,0 +1,5 @@
+- [x] week 5 check in reqs (do the php dump link thing) NEED TO DO URGENT
+- [x] edit problem statement, 
+- [x] make business rules
+- [x] update erd
+- [ ] 

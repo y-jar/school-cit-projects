@@ -1,0 +1,1 @@
+This week, you will install an Apache-provided web server on your PC that you can use to develop this class's web environment.

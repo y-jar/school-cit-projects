@@ -1,0 +1,9 @@
+- [x] watch videos
+- [x] do instructions
+- [ ] schedule webcheck in
+- [ ] http assingment
+- [x] PHP assingment
+- [x] modify project
+- [x] apply project
+- [x] I successfully ran a PHP page on my Win10 Apache server to display GMT time.
+- [ ] 

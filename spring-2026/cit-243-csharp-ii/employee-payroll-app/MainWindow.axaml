@@ -1,0 +1,157 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="800"
+        x:Class="EmployeePayrollApp.MainWindow"
+        Title="EmployeePayrollApp"
+        Background="CornflowerBlue"
+        CornerRadius="6">
+        <!-- some of the stuff above is a mystery -->
+        <!-- A layout container, I think this is just a way to contain things, lets see
+        and also we'll need to add these things:
+        an add hourly button 
+        an add salary button
+        testboxes: name id dpt hiredate 'generic value'?-->
+        <!-- a layout container -->
+        <Grid>
+                <!-- this will hold the main contents of the window -->
+                <!-- ui elements to keep track of 
+                <TestBox>
+                <Button>
+                <ListBox>       -->
+                
+                <!-- make margins form the grid: Input form on left, Employee list on right -->
+                <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="*"/> <!-- fills the remainder, how nice >:) -->
+                </Grid.ColumnDefinitions>
+                
+                <!-- The left side for the imput from the user -->
+                <Border Grid.Column="0" BorderBrush="DarkSlateBlue" BorderThickness="1" Padding="10" Margin="4" CornerRadius="4">
+                        <StackPanel>
+                                <!-- 
+                                this is what is on the left side 
+                                this holds all the things like entering: Name, ID dpt, hiredate(MM/DD/YY)?
+                                This also hold things to Pick from: Type of employee, and all the data for that:
+                                Hourly: HourlyRate, HoursWorked
+                                Salaried: AnnualSalary
+                                Commissioned: BasePay, SalesAmount, CommissionRate
+                                And a button to add the data into the right side
+                                And a button to clear the data on the right side-->
+                                <!-- <TextBox x:Name="" Watermark=""/> -->
+                                <!-- make an employee after all data is entered -->
+                                <TextBlock Text="~Add a New Employee~" FontSize="18" FontWeight="Bold" Margin="0,0,0,5" HorizontalAlignment="Center"/>
+                        
+                                <!-- Basic Employee data for all -->
+                                <TextBlock Text="Employee Name:"/>
+                                <TextBox x:Name="txtName" Watermark="Enter Name Here :)"/>
+                                
+                                <TextBlock Text="Employee Identification: "/>
+                                <TextBox x:Name="txtId" Watermark="Enter ID Here :)"/>
+                                
+                                <TextBlock Text="Employee Department: "/>
+                                <TextBox x:Name="txtDepartment" Watermark="Enter Employee Dpt Here :)"/>
+                                
+                                <TextBlock Text="Employee Hire Date: "/>
+                                <TextBox x:Name="txtHireDate" Watermark="Enter MM/DD/YY Here :)"/>
+                                
+                                <!-- ``````````````````````````````Specified Employee section`````````````````````````````````` -->
+                                <!-- Employee type selector -->
+                                <TextBlock Text="Employee Type:" Margin="0,10,0,0"/>
+                                <!-- the selectionChanged tag links to the event handler -->
+                                <ComboBox x:Name="cmbEmployeeType" SelectionChanged="OnEmployeeTypeChanged">
+                                        <ComboBoxItem Content="Hourly Employee"/>
+                                        <ComboBoxItem Content="Salaried Employee"/>
+                                        <ComboBoxItem Content="Commissioned Employee"/>
+                                </ComboBox>
+                                
+                                <!-- `````````````````````````````````````Employee Type specific Modules```````````````````````````````````````````` -->
+                                <!-- Hourly Employee fields 
+                                        I will need: txtBlock, data enter, + repeat if other data points are needed-->
+                                <StackPanel x:Name="panelHourly" IsVisible="False">
+                                        <TextBlock Text="Hourly Rate:"/>
+                                        <TextBox x:Name="txtHourlyRate" Watermark="0.00"/>
+                                        
+                                        <TextBlock Text="Hours Worked:"/>
+                                        <TextBox x:Name="txtHoursWorked" Watermark="0.00"/>
+                                </StackPanel>
+                                
+                                <StackPanel x:Name="panelSalaried" IsVisible="False">
+                                        <TextBlock Text="Annual Salary:"/>
+                                        <TextBox x:Name="txtAnnualSalary" Watermark="0.00"/>
+                                </StackPanel>
+                                
+                                <StackPanel x:Name="panelCommission" IsVisible="False">
+                                        <TextBlock Text="Base Pay ($):"/>
+                                        <TextBox x:Name="txtBasePay" Watermark="0.00"/>
+                                        
+                                        <TextBlock Text="Sales Amount ($):"/>
+                                        <TextBox x:Name="txtSalesAmount" Watermark="0.00"/>
+                                        
+                                        <TextBlock Text="Commission Rate (0-1):"/>
+                                        <TextBox x:Name="txtCommissionRate" Watermark="0.00"/>
+                                </StackPanel>
+                                
+                                <!-- ```````````````````````````````````Final Buttons```````````````````````````````````````` -->
+                                <!-- add employee -->
+                                <Button Content="Add Employee"
+                                        x:Name="btnAdd" 
+                                        Click="BtnAdd_OnClick"
+                                        Background="DarkSlateBlue"
+                                        Foreground="AliceBlue"
+                                        Margin="0,20,0,0"
+                                        HorizontalAlignment="Left"/>
+
+                                <!-- Clear form -->
+                                <Button Content="Clean list"
+                                        x:Name="btnClear"
+                                        Click="BtnClear_OnClick"
+                                        Background="DarkSlateBlue"
+                                        Foreground="AliceBlue"
+                                        HorizontalAlignment="Left"/>
+                        </StackPanel>
+                </Border>
+                
+                <!-- Right side, displays the results -->
+                <Border Grid.Column="1" Background="LightSlateGray" BorderBrush="DarkSlateBlue" BorderThickness="1" Padding="10" Margin="1
+                2" CornerRadius="12">
+                        <!-- Holds the related things on the right side, here is what is here: 
+                                within a stackpannel will hold these dis[plays
+                                a list box to list the employees
+                                maybe action buttons to remove them in the list.
+                                and a total payrol from all
+                        -->
+                        <StackPanel Spacing="10">
+                                <!-- title -->
+                                <TextBlock Text="~Employee List~" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                
+                                <!-- ListBox to display employees -->
+                                <ListBox x:Name="lstEmployees" 
+                                         Height="450"
+                                         Background="White" CornerRadius="3"
+                                         SelectionChanged="OnEmployeeSelected">
+                                        <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="5"/>
+                                                </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                </ListBox>
+                                
+                                <!-- results text box -->
+                                <Border BorderBrush="DarkSlateGray" BorderThickness="1" Padding="7">
+                                        <TextBlock x:Name="txtTotalPay"
+                                                   Text="The Total Pay of All: $0.00"
+                                                   FontWeight="Bold"
+                                                   FontSize="16"/>
+                                </Border>
+                                
+                                <!-- action buttons: clear all, Remove Selected(if a mistake was made) -->
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Button Content="Remove Selected" Click="OnRemoveEmployee"/>
+                                        <Button Content="Clear all" Click="OnClearAll"/>
+                                </StackPanel>
+                        </StackPanel>
+                </Border>
+        </Grid>
+</Window>

@@ -1,0 +1,1 @@
+Using JavaScript on a web page allows you to access the computing power of your local PC without a network connection. This week, we also start your introduction to e-commerce.

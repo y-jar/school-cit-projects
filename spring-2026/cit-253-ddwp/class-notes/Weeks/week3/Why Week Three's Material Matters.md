@@ -1,0 +1,1 @@
+Using PHP on a web page allows you to generate web pages and access server-side data dynamically. This week, we also explore the differences between POST and GET web calls.
