@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="School archive of Park Jones: CIT coursework and projects organized by semester, with viewable deliverables and browsable source."
+        />
+        <meta name="theme-color" content="#1a1a1a" />
+        <title>School Archive | Park Jones</title>
+        <link rel="icon" href="assets/img/favicon.png" />
+        <link
+            rel="preload"
+            href="assets/fonts/Monocraft-Regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link rel="stylesheet" href="assets/css/style.css" />
+        <script src="assets/js/main.js" defer></script>
+    </head>
+    <body>
+        <canvas id="particles" aria-hidden="true"></canvas>
+        <a class="skip-link" href="#main">Skip to content</a>
+
+        <header class="site-header">
+            <a class="brand" href="index.html"
+                ><span class="brand-prompt">~/</span>school-archive</a
+            >
+            <nav class="site-nav" aria-label="Site">
+                <a
+                    href="https://github.com/y-jar/webjar"
+                    target="_blank"
+                    rel="noopener"
+                    >portfolio</a
+                >
+                <a
+                    href="https://github.com/y-jar/school-cit-projects"
+                    target="_blank"
+                    rel="noopener"
+                    >github</a
+                >
+            </nav>
+        </header>
+
+        <main id="main">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="terminal hero-terminal">
+                    <div class="terminal-bar" aria-hidden="true">
+                        <span class="terminal-dots"><i></i><i></i><i></i></span>
+                        <span class="terminal-title">park@archive:~</span>
+                    </div>
+                    <div class="terminal-body">
+                        <p class="prompt" aria-hidden="true">
+                            <span class="prompt-user">park@archive</span
+                            ><span class="prompt-path">:~$</span> ls ~/school
+                        </p>
+                        <h1 id="hero-title">school archive</h1>
+                        <p class="role">
+                            Computer Information Technology coursework
+                        </p>
+                        <p class="hero-lede">
+                            Selected coursework and projects from my CIT
+                            degree, organized by semester. Each entry links to
+                            deliverables you can open right here and source you
+                            can browse on GitHub, with the original commit
+                            histories preserved.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="fall-2026-title">
+                <div class="section-head">
+                    <span class="section-kicker" aria-hidden="true">01</span>
+                    <h2 id="fall-2026-title">fall 2026</h2>
+                </div>
+                <div class="course-grid">
+                    <a
+                        class="terminal course-card"
+                        href="pages/cit-244-python-ii.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">CIT 244</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>Python II</h3>
+                        <p>
+                            Weekly Python applications, each a standalone repo,
+                            plus the Tier List App final built with PySide6.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>Python</li>
+                            <li>PySide6</li>
+                            <li>pytest</li>
+                            <li>Flask</li>
+                        </ul>
+                    </a>
+                    <a
+                        class="terminal course-card"
+                        href="pages/cit-291-capstone.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">CIT 291</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>CIT Capstone</h3>
+                        <p>
+                            Internal application capstone: full project plan,
+                            schedule with dependencies, and critical path
+                            analysis.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>ProjectLibre</li>
+                            <li>Planning</li>
+                            <li>Analysis</li>
+                        </ul>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="spring-2026-title">
+                <div class="section-head">
+                    <span class="section-kicker" aria-hidden="true">02</span>
+                    <h2 id="spring-2026-title">spring 2026</h2>
+                </div>
+                <div class="course-grid">
+                    <a
+                        class="terminal course-card"
+                        href="pages/cit-253-ddwp.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">CIT 253</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>Data-Driven Web Pages</h3>
+                        <p>
+                            Project packet, ERD, critical thinking piece, and
+                            the final deliverables behind the Jar of Books
+                            storefront.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>PHP</li>
+                            <li>MySQL</li>
+                            <li>Docs</li>
+                        </ul>
+                    </a>
+                    <a
+                        class="terminal course-card"
+                        href="pages/jar-of-books.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">CIT 253 final</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>Jar of Books</h3>
+                        <p>
+                            A PHP and MySQL book storefront with accounts,
+                            cart, checkout, and order confirmation.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>PHP</li>
+                            <li>MySQL</li>
+                            <li>JavaScript</li>
+                        </ul>
+                    </a>
+                    <a
+                        class="terminal course-card"
+                        href="pages/mediavault.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">C#</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>MediaVault</h3>
+                        <p>
+                            An Avalonia desktop app for cataloging a personal
+                            media library with conditions, release dates, and
+                            sortable entries.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>C#</li>
+                            <li>Avalonia</li>
+                            <li>.NET</li>
+                        </ul>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="fall-2025-title">
+                <div class="section-head">
+                    <span class="section-kicker" aria-hidden="true">03</span>
+                    <h2 id="fall-2025-title">fall 2025</h2>
+                </div>
+                <div class="course-grid">
+                    <a
+                        class="terminal course-card"
+                        href="pages/database-design.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">Database</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>Database Design</h3>
+                        <p>
+                            Access homework databases, ERDs, normalization
+                            diagrams, and the Database for Parts class project.
+                        </p>
+                        <ul class="chip-list" aria-label="Technologies">
+                            <li>Microsoft Access</li>
+                            <li>ERD</li>
+                            <li>Normalization</li>
+                        </ul>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="spring-2025-title">
+                <div class="section-head">
+                    <span class="section-kicker" aria-hidden="true">04</span>
+                    <h2 id="spring-2025-title">spring 2025</h2>
+                </div>
+                <div class="course-grid">
+                    <a
+                        class="terminal course-card"
+                        href="pages/spring-2025.html"
+                    >
+                        <div class="course-top">
+                            <span class="course-tag">Gen ed</span>
+                            <span class="course-arrow" aria-hidden="true"
+                                >-&gt;</span
+                            >
+                        </div>
+                        <h3>Psychology</h3>
+                        <p>
+                            Written coursework from general-education
+                            psychology.
+                        </p>
+                        <ul class="chip-list" aria-label="Formats">
+                            <li>docx</li>
+                            <li>odt</li>
+                        </ul>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>Park Jones <span aria-hidden="true">/</span> school archive</p>
+            <p class="footer-meta">
+                <a
+                    href="https://github.com/y-jar/school-cit-projects"
+                    target="_blank"
+                    rel="noopener"
+                    >source on GitHub</a
+                >
+            </p>
+        </footer>
+    </body>
+</html>
