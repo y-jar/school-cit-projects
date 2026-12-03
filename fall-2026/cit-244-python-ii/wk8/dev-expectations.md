@@ -1,0 +1,1 @@
+I understand that each computer program needs to have: my name in the filename, my name inside the program, comments inside the program that includes a description of what the program does and how to use the program, and a separate document detailing how I tested the program.
