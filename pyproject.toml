@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tierlist"
+version = "0.1.0"
+description = "A desktop tier-list builder with media search and HTML, PDF, and PNG export."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Jar" }]
+dependencies = [
+    "PySide6==6.12.1",
+    "httpx==0.29.0",
+    "jinja2==3.1.6",
+    "pillow==13.0.0",
+    "python-dotenv==1.2.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+tierlist = "tierlist.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tierlist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

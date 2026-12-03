@@ -7,7 +7,7 @@ Related: [product-spec.md](product-spec.md), [integrations.md](integrations.md),
 
 A local-first Python desktop app. Qt provides the UI, drag and drop, dialogs, and rendering. A small model layer owns the tier list state. Provider clients fetch media metadata. A service layer handles settings, filename templating, and export. No backend, no accounts.
 
-Framework decision (PyQt6 vs PySide6) is TBD. The design assumes one of them and keeps Qt imports behind a thin compatibility module if both must be supported.
+Framework decision: PySide6, chosen December 2, 2026 for official Qt for Python support and LGPL licensing. No compatibility shim is needed.
 
 ## 2. Proposed module layout
 
@@ -288,7 +288,7 @@ Rules:
 
 | Purpose | Candidate |
 | --- | --- |
-| GUI | PyQt6 or PySide6 (TBD) |
+| GUI | PySide6 6.12.1 (installed) |
 | HTTP | `httpx` or `requests` |
 | Env loading | `python-dotenv` |
 | Image handling | Pillow, if export or thumbnails need it |
@@ -306,7 +306,6 @@ Pin versions in `pyproject.toml` once chosen.
 
 ## 14. Open decisions
 
-- PyQt6 vs PySide6.
 - JSON project schema details and migration policy.
 - Worker threading model.
 - PDF and PNG rendering approach.

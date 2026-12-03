@@ -6,7 +6,7 @@ Built as the final project for CIT 244: Python II.
 
 ## Status
 
-Early development. Documentation and design are in place; application code is not started.
+Scaffold and core grid complete (M1, M2): a PySide6 app with tested models, a card grid with expansion and an editor, and a runnable window. Media sidebar, drag and drop, settings, and export are next.
 
 ## Features (planned)
 
@@ -24,7 +24,7 @@ Early development. Documentation and design are in place; application code is no
 
 ## Tech stack (planned)
 
-- Python 3, PyQt6 or PySide6 (TBD) for the desktop GUI.
+- Python 3.11+ with PySide6 for the desktop GUI.
 - Media metadata and images from external APIs:
   - [last.fm](https://www.last.fm/) for music.
   - [Internet Archive](https://archive.org/) for books, audio, video, and archive media.
@@ -53,7 +53,17 @@ Early development. Documentation and design are in place; application code is no
 
 ## Quickstart
 
-TBD. The Python environment, dependencies, and run command will be added once the app scaffold exists.
+Requires Nix (nixpkgs) and `uv`. The Nix shell supplies the native Qt runtime libraries that pip-installed PySide6 needs on NixOS.
+
+```console
+nix-shell                       # enter the dev shell
+uv venv                         # create .venv, first time only
+uv pip install -e ".[dev]"      # install pinned dependencies
+.venv/bin/python -m pytest      # run the test suite
+.venv/bin/python -m tierlist    # launch the app
+```
+
+Note: `uv run` does not work in this checkout because the directory name contains a colon. Call `.venv/bin/python` directly.
 
 ## Repository rules
 

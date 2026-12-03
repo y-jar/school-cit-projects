@@ -40,6 +40,7 @@ Rules:
   - `05-card-presentation.md`
   - `06-ribbon-and-html-theme.md`
   - `07-flaw-fixes.md`
+  - `08-scaffold-and-grid.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

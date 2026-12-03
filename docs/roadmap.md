@@ -2,7 +2,7 @@
 
 Status: Revised, day-based
 Deadline window: December 7 to 10 (from [professor.md](professor.md))
-Schedule basis: today is December 1, 2026. Six build days remain, December 1 through 6, then submission.
+Schedule basis: revised December 2, 2026. Build days December 2 through 6 remain, then submission. M1 and M2 were completed December 2; the day targets from M3 onward still hold.
 Related: [product-spec.md](product-spec.md), [architecture.md](architecture.md)
 
 Milestones are ordered so each one leaves the app runnable. Targets are day-based. All planned features ship; if a day runs long, work within the day is reordered, not cut. Exact submission date and rubric are TBD from the professor.
@@ -17,19 +17,19 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 - [x] Documentation set: README, product spec, integrations, design, architecture, roadmap.
 - [x] Repo rules in `AGENTS.md`.
-- [ ] Decide PyQt6 vs PySide6.
-- [ ] Create `pyproject.toml`, package skeleton under `src/tierlist/`, and `.env.example`.
-- [ ] Add a runnable empty main window.
+- [x] Decide PyQt6 vs PySide6. Decided: PySide6 6.12.1.
+- [x] Create `pyproject.toml`, package skeleton under `src/tierlist/`, and `.env.example`.
+- [x] Add a runnable empty main window.
 
 ## M2: Core grid (target: December 2)
 
-- [ ] `MediaItem`, `Card`, `TierList`, and `PresentationOptions` models with tests, including `year` and overrides.
-- [ ] Card grid renders empty `+` placeholders.
-- [ ] Options panel Width and Height change grid size.
-- [ ] Collapsed cards show media, title, and year.
-- [ ] Single click expands and collapses a card in place to show the description.
-- [ ] Double click opens the editor for description, title override, and year override.
-- [ ] Delete widget clears a card.
+- [x] `MediaItem`, `Card`, `TierList`, and `PresentationOptions` models with tests, including `year` and overrides.
+- [x] Card grid renders empty `+` placeholders.
+- [x] Width and Height change grid size, through temporary size controls until the M3 ribbon Options panel lands.
+- [x] Collapsed cards show media, title, and year. Provider images land in M3; sample media renders a placeholder tile.
+- [x] Single click expands and collapses a card in place to show the description.
+- [x] Double click opens the editor for description, title override, and year override.
+- [x] Delete widget clears a card.
 
 ## M3: Media sidebar (target: December 3)
 

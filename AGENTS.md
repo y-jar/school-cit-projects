@@ -40,6 +40,7 @@ src/tierlist/         application package (planned)
 tests/                pytest suite
 .env.example          placeholder API key names
 pyproject.toml        project metadata and dependencies
+shell.nix             native Qt runtime libraries for NixOS
 ```
 
 Rules:
@@ -62,7 +63,7 @@ Rules:
 
 ## 5. Qt conventions
 
-- Decide PyQt6 vs PySide6 once, document it here, and do not mix.
+- Qt binding: PySide6 (decided December 2, 2026, official Qt for Python and LGPL). Do not mix bindings.
 - Keep a single entry point in `app.py`.
 - Long work never blocks the UI thread. Use worker signals.
 - All user-facing errors are messages, not tracebacks.
@@ -90,7 +91,12 @@ Rules:
 - `pytest` for model, services, and provider parsing.
 - Manual checklist for drag, swap, `Esc`, delete, settings, and each export format.
 - Run tests before calling a task done.
-- Commands will be documented here once `pyproject.toml` exists. Current status: not run.
+- Commands (run inside `nix-shell`, which supplies the native Qt runtime libraries):
+  - Setup: `uv venv && uv pip install -e ".[dev]"`
+  - Tests: `.venv/bin/python -m pytest`
+  - App: `.venv/bin/python -m tierlist`
+- `uv run` is unusable in this checkout because the directory name contains a colon; call `.venv/bin/python` directly.
+- Current status: 39 tests passing (models, editor, UI smoke); the app launches offscreen and on the desktop session.
 
 ## 9. Commit style
 
@@ -126,11 +132,10 @@ Follow the user's global rule:
 
 Track here and resolve early:
 
-- PyQt6 vs PySide6.
 - Project JSON schema and migrations.
 - PDF and PNG rendering approach.
 - Linux portal detection for the file dialog.
-- Packaging and run command.
+- Packaging beyond the dev environment (installer or standalone build). The run command is decided: `nix-shell` plus `.venv/bin/python -m tierlist`.
 
 ## 13. AI conversation log
 

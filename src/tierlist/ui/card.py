@@ -1,0 +1,175 @@
+"""Card widget: one grid cell in the tier grid."""
+
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
+from PySide6.QtWidgets import QFrame, QLabel, QStackedLayout, QToolButton, QVBoxLayout, QWidget
+
+from tierlist.models import Card
+from tierlist.ui import theme
+
+CARD_WIDTH = 200
+IMAGE_WIDTH = 184
+IMAGE_HEIGHT = 150
+
+
+def make_placeholder_pixmap(text: str, width: int, height: int) -> QPixmap:
+    """Render a flat placeholder tile with the first letter of the title."""
+    pixmap = QPixmap(width, height)
+    pixmap.fill(QColor(theme.SURFACE_HOVER))
+    painter = QPainter(pixmap)
+    font = QFont()
+    font.setPointSize(40)
+    font.setBold(True)
+    painter.setFont(font)
+    painter.setPen(QColor(theme.ACCENT))
+    initial = text[:1].upper() if text else "?"
+    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, initial)
+    painter.end()
+    return pixmap
+
+
+class CardWidget(QFrame):
+    """A single tier grid cell that toggles, edits, and clears."""
+
+    clicked = Signal(int)
+    double_clicked = Signal(int)
+    delete_requested = Signal(int)
+
+    def __init__(self, card: Card, expanded: bool = False, parent: QWidget | None = None) -> None:
+        """Build the card view for one model card."""
+        super().__init__(parent)
+        self._card = card
+        self._index = card.index
+        self._expanded = expanded
+        self._click_timer = QTimer(self)
+        self._click_timer.setSingleShot(True)
+        self._click_timer.setInterval(theme.CLICK_DELAY_MS)
+        self._click_timer.timeout.connect(self._emit_click)
+        self.setObjectName("card")
+        self.setFixedWidth(CARD_WIDTH)
+        self._build()
+        self._apply_state()
+
+    @property
+    def card(self) -> Card:
+        """Return the model card rendered by this widget."""
+        return self._card
+
+    def _build(self) -> None:
+        stack = QStackedLayout(self)
+        stack.addWidget(self._build_empty_page())
+        stack.addWidget(self._build_filled_page())
+        self._delete_button = QToolButton(self)
+        self._delete_button.setText("×")
+        self._delete_button.setToolTip("Clear card")
+        self._delete_button.setFixedSize(22, 22)
+        self._delete_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._delete_button.setVisible(False)
+        self._delete_button.clicked.connect(
+            lambda: self.delete_requested.emit(self._index)
+        )
+        self.setStyleSheet(self._style_sheet())
+
+    def _build_empty_page(self) -> QFrame:
+        page = QFrame()
+        layout = QVBoxLayout(page)
+        plus = QLabel("+")
+        plus.setObjectName("plus")
+        plus.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addStretch(1)
+        layout.addWidget(plus)
+        layout.addStretch(1)
+        return page
+
+    def _build_filled_page(self) -> QFrame:
+        page = QFrame()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(6)
+        self._image_label = QLabel()
+        self._image_label.setFixedSize(IMAGE_WIDTH, IMAGE_HEIGHT)
+        self._image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._title_label = QLabel()
+        self._title_label.setObjectName("title")
+        self._title_label.setWordWrap(True)
+        self._year_label = QLabel()
+        self._year_label.setObjectName("year")
+        self._description_label = QLabel()
+        self._description_label.setObjectName("description")
+        self._description_label.setWordWrap(True)
+        layout.addWidget(self._image_label)
+        layout.addWidget(self._title_label)
+        layout.addWidget(self._year_label)
+        layout.addWidget(self._description_label)
+        layout.addStretch(1)
+        return page
+
+    def _style_sheet(self) -> str:
+        border = theme.ACCENT if self._expanded else theme.BORDER
+        return (
+            f"QFrame#card {{ background: {theme.SURFACE};"
+            f" border: 1px solid {border}; border-radius: 8px; }}"
+            f"QFrame#card:hover {{ background: {theme.SURFACE_HOVER}; }}"
+            f"QLabel#plus {{ color: {theme.FAINT}; font-size: 28px;"
+            f" border: none; background: transparent; }}"
+            f"QLabel#title {{ color: {theme.TEXT}; font-weight: 600;"
+            f" border: none; background: transparent; }}"
+            f"QLabel#year {{ color: {theme.MUTED};"
+            f" border: none; background: transparent; }}"
+            f"QLabel#description {{ color: {theme.MUTED};"
+            f" border: none; background: transparent; }}"
+            f"QLabel {{ border: none; background: transparent; }}"
+            f"QToolButton {{ background: transparent; border: none;"
+            f" color: {theme.MUTED}; font-size: 14px; font-weight: bold; }}"
+            f"QToolButton:hover {{ color: {theme.TEXT}; }}"
+        )
+
+    def _apply_state(self) -> None:
+        stack = self.layout()
+        if isinstance(stack, QStackedLayout):
+            stack.setCurrentIndex(1 if not self._card.is_empty() else 0)
+        if self._card.is_empty():
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            return
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._title_label.setText(self._card.display_title)
+        year = self._card.display_year
+        self._year_label.setText(str(year) if year is not None else "")
+        self._description_label.setText(self._card.description)
+        self._description_label.setVisible(self._expanded)
+        self._load_image()
+
+    def _load_image(self) -> None:
+        if self._card.item is not None and self._card.item.image_url is None:
+            self._image_label.setPixmap(
+                make_placeholder_pixmap(
+                    self._card.display_title, IMAGE_WIDTH, IMAGE_HEIGHT
+                )
+            )
+
+    def _emit_click(self) -> None:
+        self.clicked.emit(self._index)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
+            self._click_timer.start()
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
+            self._click_timer.stop()
+            self.double_clicked.emit(self._index)
+        super().mouseDoubleClickEvent(event)
+
+    def enterEvent(self, event) -> None:
+        if not self._card.is_empty():
+            self._delete_button.setVisible(True)
+        super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._delete_button.setVisible(False)
+        super().leaveEvent(event)
+
+    def resizeEvent(self, event) -> None:
+        self._delete_button.move(self.width() - self._delete_button.width() - 4, 4)
+        super().resizeEvent(event)

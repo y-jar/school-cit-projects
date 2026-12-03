@@ -216,7 +216,6 @@ The project is done when:
 
 ## 13. Open questions
 
-- PyQt6 or PySide6? Decide before scaffolding UI code.
 - Project storage format and schema versioning.
 - Concurrency model for API calls (thread pool vs Qt workers).
 - Which last.fm endpoints are used for images, and whether a fallback provider is needed.
