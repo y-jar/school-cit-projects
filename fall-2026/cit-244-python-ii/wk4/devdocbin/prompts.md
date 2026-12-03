@@ -116,25 +116,25 @@ Prompt7:
 can you run a logic audit on the python code to see if everything is up to par and if it is clean
 
 plan result:
-Logic audit — verdict: solid and clean, with 2 confirmed edge-case bugs
-Architecture is genuinely good: validators → domain → persistence → service → thin GUI, all headless-testable, Decimal-only money, no unused imports, consistent naming and NOTABLE comments, version headers per AIREADTHIS. All 17 test claims are consistent with the current data files. But the professor said "try to break it" — and two inputs break it:
+Logic audit, verdict: solid and clean, with 2 confirmed edge-case bugs
+Architecture is genuinely good: validators → domain → persistence → service → thin GUI, all headless-testable, Decimal-only money, no unused imports, consistent naming and NOTABLE comments, version headers per AIREADTHIS. All 17 test claims are consistent with the current data files. But the professor said "try to break it", and two inputs break it:
 Confirmed bugs (probe-verified, no files touched)
 #	Issue	Where	Impact
-1	Uncaught InvalidOperation — Decimal("1e999") or any 30+ digit value passes is_finite()/> 0 checks, then .quantize(MONEY_QUANTUM) exceeds the 28-digit context precision and raises	customer.py:92-99 (parse_positive_amount)	Typing 1e999 in Amount or Initial Deposit → exception propagates through process_transaction/create_account into the tkinter callback: traceback to stderr, no error dialog, amount not cleared, nothing logged. Exactly a "break it" case.
-2	Sub-cent amounts mislabeled — 0.001 passes the positive check, quantizes to 0.00, then Customer.deposit rejects it with "Amount must be greater than zero" though the user did enter a positive number; also isn't logged as Invalid Transaction (parse "succeeded")	customer.py:97-98 + customer.py:58	Safe (no money moves) but confusing message and a gap in the audit trail.
+1	Uncaught InvalidOperation, Decimal("1e999") or any 30+ digit value passes is_finite()/> 0 checks, then .quantize(MONEY_QUANTUM) exceeds the 28-digit context precision and raises	customer.py:92-99 (parse_positive_amount)	Typing 1e999 in Amount or Initial Deposit → exception propagates through process_transaction/create_account into the tkinter callback: traceback to stderr, no error dialog, amount not cleared, nothing logged. Exactly a "break it" case.
+2	Sub-cent amounts mislabeled, 0.001 passes the positive check, quantizes to 0.00, then Customer.deposit rejects it with "Amount must be greater than zero" though the user did enter a positive number; also isn't logged as Invalid Transaction (parse "succeeded")	customer.py:97-98 + customer.py:58	Safe (no money moves) but confusing message and a gap in the audit trail.
 Fix for both is small: wrap the quantize in try/except InvalidOperation → return the "numeric values only" error, and re-check <= 0 after quantizing (clearer message: "Minimum amount is $0.01").
 Suspected bug (code-path confirmed, can't see pixels headless)
-3. Startup look of the Deposit toggle — the transaction-type radios never get an initial refresh_toggle_radiobutton_look() call: the var holds "Deposit" from construction (bank_gui.py:431) but the trace is registered after (bank_gui.py:443-445), so it never fires. Contrast the explicit calls at bank_gui.py:389 (creation window) and :591 (user-mode radios). First paint likely shows light text (#E7EAF4) on the light selectcolor (#E9EBF5) — unreadable until the first click/Reset. One-line fix.
+3. Startup look of the Deposit toggle, the transaction-type radios never get an initial refresh_toggle_radiobutton_look() call: the var holds "Deposit" from construction (bank_gui.py:431) but the trace is registered after (bank_gui.py:443-445), so it never fires. Contrast the explicit calls at bank_gui.py:389 (creation window) and :591 (user-mode radios). First paint likely shows light text (#E7EAF4) on the light selectcolor (#E9EBF5), unreadable until the first click/Reset. One-line fix.
 Robustness (hand-edited-file scenarios, optional hardening)
-4. bank_store.py:65 — 5-field record with non-numeric balance → uncaught InvalidOperation in read_all_accounts (length check at :57 doesn't validate the number); every lookup/transaction then dies.
-5. bank_store.py:99-102 — update_balance indexes record_fields[1..3] unchecked → IndexError on a short matching record.
-6. is_valid_name rejects hyphens/apostrophes ("Smith-Jones", "O'Brien") — matches your PSD section 8 as written, but worth a professor note; Unicode (José, Åsa) passes.
+4. bank_store.py:65, 5-field record with non-numeric balance → uncaught InvalidOperation in read_all_accounts (length check at :57 doesn't validate the number); every lookup/transaction then dies.
+5. bank_store.py:99-102, update_balance indexes record_fields[1..3] unchecked → IndexError on a short matching record.
+6. is_valid_name rejects hyphens/apostrophes ("Smith-Jones", "O'Brien"), matches your PSD section 8 as written, but worth a professor note; Unicode (José, Åsa) passes.
 Cleanliness nits (no behavior impact)
  7. TIMESTAMP_FORMAT defined at bank_store.py:42 but re-hardcoded at bank_gui.py:628 and test_bank.py:314.
- 8. ("Deposit", "Withdrawal") magic tuple duplicated: bank_gui.py:528, bank_store.py:188 — belongs in one constant next to ACCOUNT_TYPES.
+ 8. ("Deposit", "Withdrawal") magic tuple duplicated: bank_gui.py:528, bank_store.py:188, belongs in one constant next to ACCOUNT_TYPES.
  9. format_history_line double .strip() (bank_gui.py:114-115).
-10. _on_update uses the typed account number (bank_gui.py:620-622), not loaded_account_number — transacting on a retyped ID leaves stale names next to the new balance. Matches the professor's "based on account number" flow, but the form can desync.
-11. New User mode after loading an account pre-fills "Initial Deposit" with the other customer's balance; and account_type is accepted but never persisted to accounts.txt (the radio is decorative — deferred by choice, but the API implies it works).
+10. _on_update uses the typed account number (bank_gui.py:620-622), not loaded_account_number, transacting on a retyped ID leaves stale names next to the new balance. Matches the professor's "based on account number" flow, but the form can desync.
+11. New User mode after loading an account pre-fills "Initial Deposit" with the other customer's balance; and account_type is accepted but never persisted to accounts.txt (the radio is decorative, deferred by choice, but the API implies it works).
 Proposed fix plan (when you're ready)
 1. customer.py v1.2: guard quantize in parse_positive_amount (bug 1) + post-quantize <= 0 check with "Minimum amount is $0.01" (bug 2)
 2. bank_gui.py v1.2.2: one initial refresh call for transaction radios (bug 3); import TIMESTAMP_FORMAT; add shared TRANSACTION_TYPES constant

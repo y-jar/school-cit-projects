@@ -13,17 +13,17 @@
 
 =-=-=-=-=responce change from AI:
 All questions settled. Final plan:
-Step 1 Plan — GUI prototype
-vis.py — all tkinter code, no business logic:
-- run() — creates the root window ("Bank Account Register"), builds both sections, starts mainloop()
-- build_customer_frame(parent_window) — LabelFrame "Customer Information" (stacked on top): six label+entry rows for firstName, middleName, lastName, accountName, accountNumber, initialBalance (each a StringVar with your exact camelCase names, per your spec — everything else in snake_case; say the word if you want snake_case throughout)
-- build_transaction_frame(parent_window) — the "island": LabelFrame "Transactions" below, containing Deposit entry (depositAmount), Withdrawal entry (withdrawalAmount), Update and Reset buttons
-- add_input_field(parent_frame, label_text, field_variable, row_index) — small sub-function so the six input rows aren't copy-pasted six times
-- on_update_pressed() / on_reset_pressed() — placeholder no-op handlers (pass + TODO note for step 2), so visLogic.py slots in later without GUI rework
-- All variables fully named (root_window, customer_frame, row_index, etc.) — no a/i-style names anywhere, per your rule
-main.py — imports vis, main() calls vis.run(), keeps the __main__ guard.
-aiprompts — append your step-1 prompt and the resulting code under the existing headers. Your own "analysis of what is wrong or lacking" stays blank for you to write, since that's your reflection per the professor's format.
-Verification — py_compile both files and confirm import vis is clean (the GUI window itself needs your display to view; I'll launch it only if a display is available).
+Step 1 Plan, GUI prototype
+vis.py, all tkinter code, no business logic:
+- run(), creates the root window ("Bank Account Register"), builds both sections, starts mainloop()
+- build_customer_frame(parent_window), LabelFrame "Customer Information" (stacked on top): six label+entry rows for firstName, middleName, lastName, accountName, accountNumber, initialBalance (each a StringVar with your exact camelCase names, per your spec, everything else in snake_case; say the word if you want snake_case throughout)
+- build_transaction_frame(parent_window), the "island": LabelFrame "Transactions" below, containing Deposit entry (depositAmount), Withdrawal entry (withdrawalAmount), Update and Reset buttons
+- add_input_field(parent_frame, label_text, field_variable, row_index), small sub-function so the six input rows aren't copy-pasted six times
+- on_update_pressed() / on_reset_pressed(), placeholder no-op handlers (pass + TODO note for step 2), so visLogic.py slots in later without GUI rework
+- All variables fully named (root_window, customer_frame, row_index, etc.), no a/i-style names anywhere, per your rule
+main.py, imports vis, main() calls vis.run(), keeps the __main__ guard.
+aiprompts, append your step-1 prompt and the resulting code under the existing headers. Your own "analysis of what is wrong or lacking" stays blank for you to write, since that's your reflection per the professor's format.
+Verification, py_compile both files and confirm import vis is clean (the GUI window itself needs your display to view; I'll launch it only if a display is available).
 Ready to implement on your go.
 
 =-=-=-=responce code from AI:

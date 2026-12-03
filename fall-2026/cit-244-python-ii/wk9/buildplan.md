@@ -34,7 +34,7 @@ asdss/
   docjar/notebin/wk9/imgbin/  # screenshots
   docjar/notebin/wk9/prompts.md  # chronological prompt log
 ```
-4. vendor chart.js locally (`static/vendor/chart.umd.min.js`) — no CDN. portable = offline = matches the psd.
+4. vendor chart.js locally (`static/vendor/chart.umd.min.js`), no CDN. portable = offline = matches the psd.
 5. `.gitignore` gets `dealer.db`, `.venv/`, `__pycache__/`, `docjar/notebin/wk9/imgbin/*.tmp`
 6. first commit right after the skeleton loads, **only upon user approval**.
 
@@ -52,7 +52,7 @@ asdss/
      UNIQUE(year, month, location, model)
    );
    ```
-   the `UNIQUE` is the whole trick — dedup becomes free.
+   the `UNIQUE` is the whole trick, dedup becomes free.
 3. read `data/sales.csv` with pandas, validate: non-null fields, month 1–12, units numeric ≥ 0.
 4. insert with `INSERT OR IGNORE` so reruns are idempotent.
 5. print summary: rows read / inserted / skipped / rejected.
@@ -78,14 +78,14 @@ asdss/
    | `/api/top-locations` | `GROUP BY location ...` | **Lexington** first |
    | `/api/forecast` | monthly agg → pandas 12-mo SMA → `numpy.polyfit(x,y,1)` | line continues the trend, not flat |
    | `/api/health` | missing months per loc/model, outliers >3σ from model mean | **Synthetic row (e.g. 100 units) flagged** |
-2. test each with `curl -s localhost:5000/api/trends | python -m json.tool` **before** touching the frontend. save the json into `docjar/notebin/wk9/prompts.md` — it's evidence.
+2. test each with `curl -s localhost:5000/api/trends | python -m json.tool` **before** touching the frontend. save the json into `docjar/notebin/wk9/prompts.md`, it's evidence.
 3. **done when:** all six return sane json and the saved outputs match the "expected" column.
 4. commit after each endpoint.
 
 #### Frontend charts
 1. one chart at a time, in this order: trends line → top-models bar → top-locations bar → forecast (same line chart + a dashed second dataset) → then wire the filters.
 2. filter dropdowns (location, model, year-range) trigger a re-fetch + redraw of the *active* charts.
-3. **gotcha:** destroy the old chart before redrawing — `if (chart) chart.destroy()` — otherwise filters silently do nothing.
+3. **gotcha:** destroy the old chart before redrawing, `if (chart) chart.destroy()`, otherwise filters silently do nothing.
 4. **done when:** each chart individually screenshotted, plus one screenshot with `Location = Lexington` applied showing all charts visibly changed.
 5. commit + `docjar/notebin/wk9/imgbin/03-trends.png` … `06-forecast.png` + `07-filtered.png`.
 

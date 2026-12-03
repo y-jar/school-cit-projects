@@ -1,7 +1,7 @@
 # Product Specification Document: Auto Sales Decision Support System (ASDSS)
 
 ## 1. Project Overview
-The Auto Sales Decision Support System (ASDSS) is a localized, portable decision-support tool designed for regional auto dealership management. The system provides actionable data insights—including inventory planning, performance comparison, seasonal trends, and forecasting—to assist management in optimizing dealership operations.
+The Auto Sales Decision Support System (ASDSS) is a localized, portable decision-support tool designed for regional auto dealership management. The system provides actionable data insights-including inventory planning, performance comparison, seasonal trends, and forecasting-to assist management in optimizing dealership operations.
 
 The core objective is to transform raw sales data into a high-contrast, interactive dashboard that facilitates rapid, data-driven decision-making.
 

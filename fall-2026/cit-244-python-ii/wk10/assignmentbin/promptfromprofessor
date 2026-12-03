@@ -5,13 +5,13 @@ Data cleaning is the process of detecting and correcting errors, inconsistencies
 
 Why it is needed:
 
-Raw data collected from the real world is almost never perfect. It arrives from multiple sources — web forms, manual entry, automated sensors, database exports, third-party feeds — each with its own quirks, conventions, and failure modes. The consequences of skipping data cleaning can be significant:
+Raw data collected from the real world is almost never perfect. It arrives from multiple sources, web forms, manual entry, automated sensors, database exports, third-party feeds, each with its own quirks, conventions, and failure modes. The consequences of skipping data cleaning can be significant:
 
-    Inaccurate analysis. If salaries include stray dollar signs or ages include impossible values, any calculation built on that data — averages, totals, trends — will be wrong. Garbage in, garbage out.
+    Inaccurate analysis. If salaries include stray dollar signs or ages include impossible values, any calculation built on that data, averages, totals, trends, will be wrong. Garbage in, garbage out.
     Broken code. A function that expects a number will crash or produce nonsense when it encounters a blank cell or a string like "$48,500.00". Real pipelines must anticipate and handle these situations.
     Misleading conclusions. Duplicate rows inflate counts. Missing data skews distributions. Inconsistent categories ("HR", "hr", "Human Resources") make the same group look like three different ones.
     Poor decisions. Business decisions, research findings, and machine learning models are all only as trustworthy as the data underneath them. A model trained on dirty data learns the errors, not the reality.
-    Compliance and legal risk. In regulated industries — healthcare, finance, education — inaccurate records can result in audit failures, reporting violations, or privacy breaches.
+    Compliance and legal risk. In regulated industries, healthcare, finance, education, inaccurate records can result in audit failures, reporting violations, or privacy breaches.
 
 Studies consistently estimate that data professionals spend 60–80% of their time on data preparation and cleaning rather than on analysis itself, which is why it is considered one of the most essential and foundational skills in any data-related field.
 

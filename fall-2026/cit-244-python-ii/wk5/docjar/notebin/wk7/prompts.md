@@ -12,19 +12,19 @@ I need to add account deletion, matching the existing architecture exactly:
 result plan:
 I've read all three files plus storage_errors.py, the GUI, controller, and test helper. There's one real conflict in your spec I need to flag before writing final code.
 Critical conflict: adding "DELETE" to TRANSACTION_TYPES
-TRANSACTION_TYPES is not just a log vocabulary — it drives existing behavior:
+TRANSACTION_TYPES is not just a log vocabulary, it drives existing behavior:
 - bank_gui.py:679 builds the transaction-type radio row by iterating TRANSACTION_TYPES, so this would add a third DELETE radio button next to Deposit/Withdrawal.
 - bank_store.py:375 gates process_transaction with if transaction_type not in TRANSACTION_TYPES. With "DELETE" in the tuple, process_transaction(..., "DELETE", amount) becomes legal and falls into the else branch at bank_store.py:402 → customer.withdraw(amount). A "deletion" would silently execute as a withdrawal.
 - db_store.py:409 and bank_test_helpers.py:162 have the same TRANSACTION_TYPES[0]-else-withdraw shape.
 So request #3 (add to the tuple) directly contradicts request #4 (don't change existing behavior). The clean fix is a separate constant for the audit type, leaving TRANSACTION_TYPES untouched.
 Proposed code (recommended choices)
-customer.py — append after line 71 (no change to TRANSACTION_TYPES):
+customer.py, append after line 71 (no change to TRANSACTION_TYPES):
 # NOTABLE (v1.9.0): audit type for a deletion. Deliberately NOT in
 # TRANSACTION_TYPES - that tuple builds the GUI's Deposit/Withdrawal radio row
 # and gates process_transaction(), so "DELETE" there would add a bogus radio
 # and let a transaction call masquerade as a deletion.
 DELETE_TRANSACTION_TYPE = "DELETE"
-bank_store.py — new AccountStore method (after update_account, ~line 203). Mirrors apply_transaction's lock + read/rewrite, raises StorageError (what BankService catches everywhere):
+bank_store.py, new AccountStore method (after update_account, ~line 203). Mirrors apply_transaction's lock + read/rewrite, raises StorageError (what BankService catches everywhere):
     def delete_account(self, account_number):
         """Remove one account and rewrite accounts.txt (order preserved).
         v1.9.0: raises StorageError when the account number is absent, so the
@@ -37,7 +37,7 @@ bank_store.py — new AccountStore method (after update_account, ~line 203). Mir
             if len(remaining_customers) == len(all_customers):
                 raise StorageError("Account ID not found")
             self._write_all_accounts(remaining_customers)
-db_store.py — new MySqlAccountStore method, following the _xxx_operation + _execute_with_retry pattern used by every other method (errors become StorageError/ConnectionLostError inside _execute_with_retry):
+db_store.py, new MySqlAccountStore method, following the _xxx_operation + _execute_with_retry pattern used by every other method (errors become StorageError/ConnectionLostError inside _execute_with_retry):
     # NOTABLE (v1.9.0): parameterised DELETE by primary key - no values are
     # interpolated (only the validated table name), matching every other write.
     def _delete_account_operation(self, account_number):
@@ -53,7 +53,7 @@ db_store.py — new MySqlAccountStore method, following the _xxx_operation + _ex
         """DELETE one row by account number (parameterised)."""
         self._execute_with_retry(
             lambda: self._delete_account_operation(account_number))
-bank_store.py — new BankService method (after update_account, ~line 363). Capture balance first, then delete, then log; plus the DELETE_TRANSACTION_TYPE import added to the existing from customer import (...) block at lines 85–90:
+bank_store.py, new BankService method (after update_account, ~line 363). Capture balance first, then delete, then log; plus the DELETE_TRANSACTION_TYPE import added to the existing from customer import (...) block at lines 85–90:
     def delete_account(self, account_number):
         """Delete an account and record it in the audit log.
         v1.9.0: the balance is captured BEFORE the row is removed, so the log
@@ -76,7 +76,7 @@ bank_store.py — new BankService method (after update_account, ~line 363). Capt
         return True, f"Account {existing_customer.account_number} deleted"
 Notes:
 - No existing signature or method body changes; only a new import name and three new methods.
-- The file store's missing-account StorageError is a defensive backstop — BankService.delete_account already returns "Account ID not found" itself (same pattern as update_account), so a delete never logs a phantom entry.
+- The file store's missing-account StorageError is a defensive backstop, BankService.delete_account already returns "Account ID not found" itself (same pattern as update_account), so a delete never logs a phantom entry.
 Before I finalize, three decisions:
 → Asked 3 questions
 
@@ -96,7 +96,7 @@ export_balance_snapshot(account_store, snapshot_path="balances.txt")
 It should call account_store.read_all_accounts(), and write one line per account as:
 account_number,first_name,last_name,balance,snapshot_timestamp
 
-Then show me the one-line change to BankService in bank_store.py so this snapshot function gets called after every create_account, apply_transaction (deposit/withdraw), and delete_account call succeeds — so balances.txt is always current even if MySQL later becomes unreachable.
+Then show me the one-line change to BankService in bank_store.py so this snapshot function gets called after every create_account, apply_transaction (deposit/withdraw), and delete_account call succeeds, so balances.txt is always current even if MySQL later becomes unreachable.
 
 result plan:
 Read-only analysis done. No files modified. Here's the plan, including three things in your request that need decisions.
@@ -171,10 +171,10 @@ Scope note: if we add snapshot_path, the ~5 test constructions (conftest.py:45,1
 Three decisions before I write it:
 → Asked 3 questions
 
-Researched the lookup UI. CustomerLookupDialog (bank_gui.py:301) currently calls bank_service.list_accounts_alphabetically() and filter_accounts directly (no controller), and it's referenced by bank_gui.py:589,716 and tested at test_bank.py:691,697. Your new request (rename to "Accounts" + add delete) needs a few decisions before I fold it into the plan — notably because the service delete_account returns a 2-tuple and the dialog bypasses the controller.
-Part A — balance_snapshot.py (locked, as agreed)
+Researched the lookup UI. CustomerLookupDialog (bank_gui.py:301) currently calls bank_service.list_accounts_alphabetically() and filter_accounts directly (no controller), and it's referenced by bank_gui.py:589,716 and tested at test_bank.py:691,697. Your new request (rename to "Accounts" + add delete) needs a few decisions before I fold it into the plan, notably because the service delete_account returns a 2-tuple and the dialog bypasses the controller.
+Part A, balance_snapshot.py (locked, as agreed)
 As shown previously: new module with export_balance_snapshot(account_store, snapshot_path=BALANCE_SNAPSHOT_FILE_NAME, clock=datetime.now) + SNAPSHOT_TIMESTAMP_FORMAT; BALANCE_SNAPSHOT_FILE_NAME in customer.py; BankService.__init__ gains snapshot_path/self.clock; private _refresh_balance_snapshot() (best-effort, swallows StorageError/OSError) called once after each successful create_account, process_transaction, and delete_account; ~5 test constructions pass snapshot_path=tmp_path/"balances.txt".
-Part B — rename lookup to "Accounts" + delete feature
+Part B, rename lookup to "Accounts" + delete feature
 User-visible strings to change (bank_gui.py):
 - Side-menu button "Customer Lookup" → "Accounts" (line 589).
 - Dialog title "SimpleBankOrderly - Customer Lookup" → "... - Accounts" (line 321).
@@ -210,7 +210,7 @@ def _on_delete_selected(self):
 Plus optional on_account_deleted=None ctor param, and the main window passes a handler that clears the form when the deleted account was the loaded one.
 Decisions:
 → Asked 3 questions
-All decisions captured. Here is the complete implementation plan — no files have been changed. Awaiting your go-ahead.
+All decisions captured. Here is the complete implementation plan, no files have been changed. Awaiting your go-ahead.
 New file: balance_snapshot.py
 As shown earlier: SNAPSHOT_TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S", export_balance_snapshot(account_store, snapshot_path=BALANCE_SNAPSHOT_FILE_NAME, clock=datetime.now) reading read_all_accounts() and writing account_number,first_name,last_name,balance,snapshot_timestamp (balance via as_money(...):.2f), returning the line count. No bank_store import (avoids the cycle).
 customer.py (additive)
@@ -234,18 +234,18 @@ Approve and I'll implement all of the above.
 result:
 Done. All 167 tests pass.
 What changed
-New: balance_snapshot.py — export_balance_snapshot(account_store, snapshot_path, clock) writes account_number,first_name,last_name,balance,timestamp per account.
-customer.py — added BALANCE_SNAPSHOT_FILE_NAME = "balances.txt".
-bank_store.py — BankService.__init__ gained snapshot_path and stores self.clock; new _refresh_balance_snapshot() (best-effort, swallows StorageError/OSError) is called after successful create_account, process_transaction, and delete_account.
-bank_gui.py — "Customer Lookup" → "Accounts" (button, dialog title, messages); added a "Delete Account" button in the dialog with confirm → delete_account → refresh roster → clear the main form via on_account_deleted.
-db_store.py — read_all_accounts/find_account/next_account_number now commit() after their SELECT. This was necessary: with autocommit off, the snapshot's read left an open transaction holding a metadata lock, which deadlocked the MySQL test teardown's DROP TABLE across two connections.
-Tests — snapshot paths redirected to tmp_path; threaded the injected clock into BankService fixtures; added test_65–test_68 (snapshot mirroring, delete logs/graceful-missing, dialog delete smoke).
-One note: the db_store.py read-commit change is a small behavior addition beyond the original ask, but required — without it the new snapshot hangs the MySQL tests. It's safe (reads commit nothing) and consistent with the codebase's own apply_transaction comment about lingering transactions.
+New: balance_snapshot.py, export_balance_snapshot(account_store, snapshot_path, clock) writes account_number,first_name,last_name,balance,timestamp per account.
+customer.py, added BALANCE_SNAPSHOT_FILE_NAME = "balances.txt".
+bank_store.py, BankService.__init__ gained snapshot_path and stores self.clock; new _refresh_balance_snapshot() (best-effort, swallows StorageError/OSError) is called after successful create_account, process_transaction, and delete_account.
+bank_gui.py, "Customer Lookup" → "Accounts" (button, dialog title, messages); added a "Delete Account" button in the dialog with confirm → delete_account → refresh roster → clear the main form via on_account_deleted.
+db_store.py, read_all_accounts/find_account/next_account_number now commit() after their SELECT. This was necessary: with autocommit off, the snapshot's read left an open transaction holding a metadata lock, which deadlocked the MySQL test teardown's DROP TABLE across two connections.
+Tests, snapshot paths redirected to tmp_path; threaded the injected clock into BankService fixtures; added test_65–test_68 (snapshot mirroring, delete logs/graceful-missing, dialog delete smoke).
+One note: the db_store.py read-commit change is a small behavior addition beyond the original ask, but required, without it the new snapshot hangs the MySQL tests. It's safe (reads commit nothing) and consistent with the codebase's own apply_transaction comment about lingering transactions.
 
 -------------------------------
 
 prompt:
-I have a headless controller (bank_controller.py, pasted) that already separates business logic from any GUI — it takes a BankService and returns ViewUpdate objects, with no tkinter imports. I want to add a Flask web interface that uses this SAME controller/service, the way bank_gui.py (tkinter) already does, instead of duplicating logic.
+I have a headless controller (bank_controller.py, pasted) that already separates business logic from any GUI, it takes a BankService and returns ViewUpdate objects, with no tkinter imports. I want to add a Flask web interface that uses this SAME controller/service, the way bank_gui.py (tkinter) already does, instead of duplicating logic.
 
 Build app.py with these routes, using BankService directly (I'll wire up the controller methods where they fit, otherwise call BankService methods directly):
 
@@ -257,13 +257,13 @@ Build app.py with these routes, using BankService directly (I'll wire up the con
 - POST /accounts/<id>/transaction → apply a deposit or withdrawal
 - POST /accounts/<id>/delete → call BankService.delete_account(id), redirect to list
 
-Use Flask + Jinja2 templates (base.html + 4 child templates), minimal clean CSS (no JS framework needed). Show me app.py and all template files in full. Assume BankService is already correctly instantiated with a MySQL-backed AccountStore — I'll handle that wiring myself.
+Use Flask + Jinja2 templates (base.html + 4 child templates), minimal clean CSS (no JS framework needed). Show me app.py and all template files in full. Assume BankService is already correctly instantiated with a MySQL-backed AccountStore, I'll handle that wiring myself.
 
 result plan:
 All three confirmed. The plan is locked:
-- app.py — Flask app factory, 7 routes calling BankService directly (no controller, no duplicated logic).
-- templates/base.html + accounts.html + search.html + account_new.html + account_detail.html — full contents shown above, detail page includes history + native confirm() on delete.
-- shell.nix — add python3Packages.flask.
+- app.py, Flask app factory, 7 routes calling BankService directly (no controller, no duplicated logic).
+- templates/base.html + accounts.html + search.html + account_new.html + account_detail.html, full contents shown above, detail page includes history + native confirm() on delete.
+- shell.nix, add python3Packages.flask.
 - Out of scope: tests, README, docs.
 I'm still in plan mode (read-only), so I haven't written anything yet. Approve (or switch me out of plan mode) and I'll create the six files and run a quick flask smoke import to verify it boots.
 
@@ -279,7 +279,7 @@ Verified correct (no change needed)
 - Jinja constructs are valid: autoescape is on for .html; '%.2f'|format(Decimal) works; line.split(','), matches|length, get_flashed_messages(with_categories=true), and form.field or '' on an empty dict all behave as written.
 - No logic lost by skipping the controller. BankFormController.create_inline_account/update_transaction only wrap the same BankService calls; all validation/limits live in customer.py/bank_store.py. Bypassing the controller does not duplicate or drop behavior.
 - Web writes inherit the professor's logging requirements for free: every create/transaction/delete goes through BankService, so transactions.txt audit entries and the balances.txt snapshot happen automatically.
-- Two views on /accounts/new (GET vs POST) is legal — disjoint methods on the same rule.
+- Two views on /accounts/new (GET vs POST) is legal, disjoint methods on the same rule.
 Findings
 High
 1. Threaded dev server + one shared MySQL connection = thread-unsafe (real bug).
@@ -297,8 +297,8 @@ Fix: add novalidate to the create and transaction <form> tags so all validation 
 Fix (optional): route-level StorageError handling around the read calls, or at least an informational banner. Lower priority for a class demo.
 7. Security posture (flag, don't necessarily fix): no CSRF tokens (a POST to /accounts/<id>/delete is forgeable), no auth (anyone can delete), hardcoded dev secret_key, debug=True. Fine for localhost coursework; must be stated as a limitation.
 Low / polish
- 8. search.html exposes raw ranking scores (20–100) to end users — internal detail; optional to hide.
- 9. POST /accounts/new returns HTTP 400 on validation failure — correct semantically, but many apps re-render with 200; either is defensible.
+ 8. search.html exposes raw ranking scores (20–100) to end users, internal detail; optional to hide.
+ 9. POST /accounts/new returns HTTP 400 on validation failure, correct semantically, but many apps re-render with 200; either is defensible.
 10. Create redirects to / (per spec) though /accounts/<new id> is friendlier.
 11. No tests, README, or CherryTree notes. Out of the requested scope, but this repo has a strong test culture (167 tests) and the professor explicitly grades documentation. A couple of create_app(bank_service=...) + Flask test_client tests would fit and guard the routes.
 12. shell.nix dependency add is required and correctly identified (Flask pulls Jinja2/Werkzeug).
@@ -320,9 +320,9 @@ approve
 result:
 Done. 173 passed (167 existing + 6 new), no regressions.
 What I created/changed
-app.py — Flask app factory create_app(bank_service=None) with the 7 routes; DB-first wiring via build_bank_service(); dev server runs threaded=False (single shared MySQL connection).
-templates/ — base.html, accounts.html, search.html, account_new.html, account_detail.html (from the approved plan).
-test_app.py — 6 checklist tests over create_app(bank_service=...) with an in-memory StubAccountStore + FakeClock:
+app.py, Flask app factory create_app(bank_service=None) with the 7 routes; DB-first wiring via build_bank_service(); dev server runs threaded=False (single shared MySQL connection).
+templates/, base.html, accounts.html, search.html, account_new.html, account_detail.html (from the approved plan).
+test_app.py, 6 checklist tests over create_app(bank_service=...) with an in-memory StubAccountStore + FakeClock:
 1. create two "Smith" accounts (IDs 1000/1001)
 2. /search?q=Smith returns both account numbers
 3. deposit → $600.00 on the detail page
@@ -330,9 +330,9 @@ test_app.py — 6 checklist tests over create_app(bank_service=...) with an in-m
 5. delete removes from / and /search, and appends a DELETE log line
 6. balances.txt has one line, 1000,John,Smith,600.00,…
 Supporting changes (required for the above to exist and run):
-- shell.nix — added python3Packages.flask.
-- .gitignore — added balances.txt and transactions.txt (runtime artifacts).
-- bank_test_helpers.py — added delete_account to StubAccountStore (+ StorageError import) so the in-memory stand-in implements the full store interface.
+- shell.nix, added python3Packages.flask.
+- .gitignore, added balances.txt and transactions.txt (runtime artifacts).
+- bank_test_helpers.py, added delete_account to StubAccountStore (+ StorageError import) so the in-memory stand-in implements the full store interface.
 Note: app.py and templates/ didn't exist on disk yet (we'd been in plan mode), so I created them before writing the tests against them. Flask was installed into the nix shell on first run.
 Run just the new tests with: nix-shell --run "python3 -m pytest test_app.py -v"
 
@@ -348,9 +348,9 @@ Add:
 Add an "Edit" link next to the delete button on account_detail.html, and a new template edit.html following the same structure as account_new.html. Use novalidate on the form, matching my existing forms.
 
 plan result:
-Verified the current files. BankService.update_account(account_number, first_name, middle_name, last_name, address) returns (success, message, customer_or_None) and already handles validation, not-found, and StorageError internally — so the POST route stays thin.
+Verified the current files. BankService.update_account(account_number, first_name, middle_name, last_name, address) returns (success, message, customer_or_None) and already handles validation, not-found, and StorageError internally, so the POST route stays thin.
 Plan
-1. app.py — add two routes (after account_detail, before the transaction route)
+1. app.py, add two routes (after account_detail, before the transaction route)
     @app.route("/accounts/<int:account_id>/edit")
     def edit_account_form(account_id):
         """Edit form pre-filled with the account's current identity fields."""
@@ -392,7 +392,7 @@ Also add the two lines to the module docstring's route list:
     POST /accounts/<id>/edit         -> update identity fields
 Notes on design choices:
 - Both routes pass account_number (not a Customer) so the GET prefill and POST re-render share one template context; update_account already returns the error/message, so no extra validation here.
-- The edit form carries only identity fields — balance and account_type are not editable, matching update_account.
+- The edit form carries only identity fields, balance and account_type are not editable, matching update_account.
 2. New templates/edit.html (mirrors account_new.html, identity fields only)
 {% extends "base.html" %}
 {% block title %}Edit Account {{ account_number }} - SimpleBankOrderly{% endblock %}
@@ -428,7 +428,7 @@ Notes on design choices:
     </fieldset>
   </form>
 {% endblock %}
-3. templates/account_detail.html — add Edit link beside Delete
+3. templates/account_detail.html, add Edit link beside Delete
 Replace the current Danger zone block (lines 52–57) with:
   <h2>Manage</h2>
   <div class="toolbar">
@@ -441,13 +441,13 @@ Replace the current Danger zone block (lines 52–57) with:
     </form>
   </div>
 This reuses the existing .toolbar flex style so Edit and Delete sit side by side. (I kept the delete confirmation intact.)
-Optional — test_app.py
+Optional, test_app.py
 I can add two tests (GET edit shows pre-filled names/address; POST edit updates and redirects; POST edit with a bad name re-renders inline error), but you didn't ask for tests. Want them included?
 Two small decisions before I implement:
 
 result plan:
-I hit a permission block — edits are still denied (plan mode), so I can't implement yet. Here's the finalized plan ready to execute the moment you approve/exit plan mode.
-1. app.py — two routes + docstring
+I hit a permission block, edits are still denied (plan mode), so I can't implement yet. Here's the finalized plan ready to execute the moment you approve/exit plan mode.
+1. app.py, two routes + docstring
 - Add to route list:
 GET  /accounts/<id>/edit  -> edit identity fields form (pre-filled)
 POST /accounts/<id>/edit  -> update identity fields (inline errors)
@@ -458,7 +458,7 @@ POST /accounts/<id>/edit  -> update identity fields (inline errors)
 Identity fields only (first/middle/last/address), novalidate, title Edit Account {{ account_number }}, action url_for('edit_account', account_id=account_number), value="{{ form.X or '' }}". A leading {# SimpleBankOrderly - edit account (v1.9.0) #} comment to honor AIREADTHIS's version rule.
 3. templates/account_detail.html
 Replace the Danger zone block with a Manage toolbar (Edit Account link + existing Delete Account form) using the existing .toolbar flex style.
-4. test_app.py — 3 new tests
+4. test_app.py, 3 new tests
 def test_edit_get_prefills_identity_fields(web):
     _create_account(web.client, "John", SHARED_LAST_NAME, "500")
     body = web.client.get("/accounts/1000/edit").get_data(as_text=True)
@@ -485,17 +485,17 @@ def test_edit_post_invalid_name_renders_inline_error(web):
 5. Verification + results.md (AIREADTHIS)
 - Run the full suite (nix-shell --run "python3 -m pytest -q"); expect 176 passed (173 current + 3 edit). Fix anything that regresses.
 - Update results.md: bump header to v1.9.0 with the new pass count, and add a v1.9.0 run table (Flask web interface, account edit, plus the earlier balance-snapshot/delete work) in the existing | Area | Representative tests | Result | style.
-- Summarize limitations/notes in my final message (edit edits identity only; no balance/account_type editing; no CSRF/auth — consistent with the existing web layer).
+- Summarize limitations/notes in my final message (edit edits identity only; no balance/account_type editing; no CSRF/auth, consistent with the existing web layer).
 Say the word (or switch off plan mode) and I'll implement all of the above and run the suite.
 
 result:
 Done. 176/176 tests pass.
 What changed
-- app.py — added GET/POST /accounts/<id>/edit (pre-fill + update via BankService.update_account), updated the route docstring.
-- templates/edit.html (new) — identity fields only, novalidate, version-commented.
-- templates/account_detail.html — replaced "Danger zone" with a "Manage" toolbar holding Edit + Delete side by side.
-- test_app.py — 3 new tests (edit prefill, edit success+redirect, edit invalid-name inline error at 400).
-- results.md — bumped to v1.9.0 and added a run table (Flask web, delete, snapshot, DB read hygiene).
+- app.py, added GET/POST /accounts/<id>/edit (pre-fill + update via BankService.update_account), updated the route docstring.
+- templates/edit.html (new), identity fields only, novalidate, version-commented.
+- templates/account_detail.html, replaced "Danger zone" with a "Manage" toolbar holding Edit + Delete side by side.
+- test_app.py, 3 new tests (edit prefill, edit success+redirect, edit invalid-name inline error at 400).
+- results.md, bumped to v1.9.0 and added a run table (Flask web, delete, snapshot, DB read hygiene).
 Notes / limitations
 - Edit touches identity only (first/middle/last/address); balance and account_type are not editable, matching BankService.update_account and the tkinter GUI.
 - Same security posture as the rest of the web layer: no CSRF/auth, dev secret key, single-threaded dev server.
@@ -509,13 +509,13 @@ Add use_reloader=False to the app.run(...) call in the if __name__ == "__main__"
 
 plan result:
 Verified the facts I need:
-- MySqlAccountStore.close() exists (db_store.py:483) and only closes when self._owns_connection is true — i.e. it's safe to call on any internally-built MySQL store.
+- MySqlAccountStore.close() exists (db_store.py:483) and only closes when self._owns_connection is true, i.e. it's safe to call on any internally-built MySQL store.
 - BankService exposes the store as self.account_store (no close() of its own).
 - The file-backed AccountStore fallback has no close() method, so the hook must guard with getattr(..., "close", None).
 Recommendation: register an atexit hook in create_app() (not use_reloader=False)
 Why:
 - use_reloader=False only prevents the double open; it does not fix the actual leak you named ("nothing closes the connection on exit"). The single connection that is opened still never gets closed.
-- An atexit hook closes the connection on normal interpreter exit — the real fix — and, as a side effect, also cleans up the reloader's parent-process connection (the parent's atexit fires when it exits after spawning the child), so no leak even with the reloader left on.
+- An atexit hook closes the connection on normal interpreter exit, the real fix, and, as a side effect, also cleans up the reloader's parent-process connection (the parent's atexit fires when it exits after spawning the child), so no leak even with the reloader left on.
 - It's correctly scoped: register it only when bank_service is None (internally built), so injected test stores are untouched, and guard with getattr(..., "close", None) so the file-backed fallback (no close) is a no-op.
 Trade-off: a few extra lines + a module-level helper, vs. a one-liner that doesn't fully solve the problem.
 Proposed code (app.py)
@@ -543,7 +543,7 @@ That eliminates the transient parent+child double-open entirely. With the atexit
 Two choices before I implement:
 
 result:
-Done. app.py now registers an atexit hook (_close_store_on_exit) that closes the store's DB connection via the existing close() — only when create_app built the service itself, and safely skipping the file-backed AccountStore (which has no close()). Reloader stays on.
+Done. app.py now registers an atexit hook (_close_store_on_exit) that closes the store's DB connection via the existing close(), only when create_app built the service itself, and safely skipping the file-backed AccountStore (which has no close()). Reloader stays on.
 176/176 tests still pass (test-injected services skip the hook).
 (it does work.)
 

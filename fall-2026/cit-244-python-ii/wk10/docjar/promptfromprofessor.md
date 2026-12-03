@@ -15,7 +15,7 @@ Then resolving them through correction, standardization, or removal.
 
 ## Why Data Cleaning is Needed
 
-Raw data collected from the real world is **almost never perfect**. It arrives from multiple sources — web forms, manual entry, automated sensors, database exports, third-party feeds — each with its own quirks, conventions, and failure modes.
+Raw data collected from the real world is **almost never perfect**. It arrives from multiple sources, web forms, manual entry, automated sensors, database exports, third-party feeds, each with its own quirks, conventions, and failure modes.
 
 ### Consequences of skipping data cleaning:
 - **Inaccurate analysis** - If salaries include stray dollar signs or ages include impossible values, any calculation built on that data (averages, totals, trends) will be wrong. *Garbage in, garbage out.*
