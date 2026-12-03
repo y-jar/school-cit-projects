@@ -129,9 +129,8 @@ Expansion rules:
 
 Click handling:
 
-- A single click starts a short timer before toggling expansion.
-- A double click cancels the timer and opens the editor, so expanding and editing do not both fire.
-- Delay value TBD, start around 250 ms. |
+- A single click toggles expansion immediately on press, so the grid feels responsive.
+- A double click opens the editor; the card briefly expands first, which reads as feedback rather than a glitch.
 
 Visual states to define in code:
 

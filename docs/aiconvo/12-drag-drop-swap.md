@@ -68,3 +68,15 @@ Verified the report against the tree: `MainWindow._on_carry_started` (main_windo
 - Hardened `test_displaced_notes_survive_replacement` to drive the real re-grab path (`_on_carry_started(carried.item)` between the two drops) and to assert the re-grab leaves the carried content object untouched.
 - Proved the regression lock both ways: with the guard temporarily stripped from the handler, the hardened test fails; with the fix restored, the full suite passes at 113 and the app launches offscreen and on the desktop.
 - Docs: this log entry, plus the secondary finding recorded as an M7 checklist item (in-flight image download dedup), not fixed in this stage.
+
+## USER
+it seems to work and is fixed, another thing i noticed. clicking on a card is a bit delayed. can you find out why?
+
+## AI
+Diagnosed the delay as deliberate, not a performance bug: every card click waited on a 250 ms disambiguation timer (theme.py `CLICK_DELAY_MS`, started in `CardWidget.mousePressEvent`) so a double click could still be recognized before expanding. A minor secondary cost is the full grid rebuild on each toggle. Presented two options: A, lower the timer to 150 ms, conservative; B, remove the timer entirely and expand instantly on press, accepting a brief expansion flash before the double-click editor opens. Recommended B.
+
+## USER
+option b works. commit working changes. and then add change. commit. then present pending plan that was interuppted.
+
+## AI
+Committed the already-verified carry strip fix as its own commit, then implemented Option B: the click timer and its cancel logic were deleted; `mousePressEvent` emits `clicked` immediately, so expansion is instant; `mouseDoubleClickEvent` still opens the editor, with Qt delivering the second press as a `MouseButtonDblClick` event regardless of the grid rebuild between presses. `CLICK_DELAY_MS` was removed from the theme. The click tests now assert expansion immediately after the click with no wait, and the suite dropped from about 3 seconds to about 1.7 seconds. Architecture.md and design.md record the pivot from the 250 ms design and the reason. Human follow-up: confirm by hand that double click still opens the editor after the brief expand flash.

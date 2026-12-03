@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
@@ -63,10 +63,6 @@ class CardWidget(QFrame):
         self._image_path = image_path
         self._drop_hover = False
         self.setAcceptDrops(True)
-        self._click_timer = QTimer(self)
-        self._click_timer.setSingleShot(True)
-        self._click_timer.setInterval(theme.CLICK_DELAY_MS)
-        self._click_timer.timeout.connect(self._emit_click)
         self.setObjectName("card")
         self.setFixedWidth(CARD_WIDTH)
         self._build()
@@ -190,9 +186,6 @@ class CardWidget(QFrame):
             make_placeholder_pixmap(self._card.display_title, IMAGE_WIDTH, IMAGE_HEIGHT)
         )
 
-    def _emit_click(self) -> None:
-        self.clicked.emit(self._index)
-
     def accepts_drop(self, mime) -> bool:
         """Report whether the MIME data carries a tier list media payload."""
         return mime.hasFormat(MIME_TYPE)
@@ -232,12 +225,11 @@ class CardWidget(QFrame):
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
-            self._click_timer.start()
+            self.clicked.emit(self._index)
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
-            self._click_timer.stop()
             self.double_clicked.emit(self._index)
         super().mouseDoubleClickEvent(event)
 

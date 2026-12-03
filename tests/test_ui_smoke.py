@@ -66,15 +66,13 @@ def test_seed_fills_first_empty_cards(window: MainWindow) -> None:
     assert second.item.title == "Hollow Knight"
 
 
-def test_single_click_toggles_expansion(window: MainWindow) -> None:
+def test_single_click_toggles_expansion_immediately(window: MainWindow) -> None:
     window.seed_sample()
     widget = window.grid.card_widgets()[0]
     QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
-    QTest.qWait(300)
     assert window.expanded_index == 0
     widget = window.grid.card_widgets()[0]
     QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
-    QTest.qWait(300)
     assert window.expanded_index is None
 
 
@@ -82,10 +80,8 @@ def test_only_one_card_expanded_at_a_time(window: MainWindow) -> None:
     window.seed_sample()
     window.seed_sample()
     QTest.mouseClick(window.grid.card_widgets()[0], Qt.MouseButton.LeftButton)
-    QTest.qWait(300)
     assert window.expanded_index == 0
     QTest.mouseClick(window.grid.card_widgets()[1], Qt.MouseButton.LeftButton)
-    QTest.qWait(300)
     assert window.expanded_index == 1
 
 
@@ -100,7 +96,6 @@ def test_delete_request_clears_card(window: MainWindow) -> None:
 def test_delete_collapses_expanded_card(window: MainWindow) -> None:
     window.seed_sample()
     QTest.mouseClick(window.grid.card_widgets()[0], Qt.MouseButton.LeftButton)
-    QTest.qWait(300)
     window.grid.card_widgets()[0].delete_requested.emit(0)
     assert window.expanded_index is None
 

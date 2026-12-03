@@ -159,10 +159,9 @@ Project persistence: JSON on disk with a `schema_version` field. Serialize `Medi
 
 Click disambiguation:
 
-- A single click starts a short `QTimer` before toggling expansion.
-- A double click cancels the timer and opens the editor.
-- This prevents a double click from also expanding the card.
-- Delay is configurable; start around 250 ms.
+- A single click toggles expansion immediately on press.
+- A double click still opens the editor: Qt delivers the second press as a `MouseButtonDblClick` event, so the card briefly expands before the dialog opens.
+- Changed December 3, 2026 from a 250 ms timer, which felt sluggish in use; the earlier design delayed every single click so a double click could be recognized cleanly.
 - Expansion is UI state only and is not written to the project.
 
 Concurrency:

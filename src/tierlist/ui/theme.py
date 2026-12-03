@@ -16,8 +16,6 @@ FAINT = "#666666"
 ACCENT = "#d79921"
 ERROR = "#cc6666"
 
-CLICK_DELAY_MS = 250
-
 
 def apply_theme(app: QApplication) -> None:
     """Install the Fusion style with the charcoal-and-amber palette."""
