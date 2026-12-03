@@ -1,0 +1,15 @@
+# requirements.txt - CleanDesk (CIT 244 wk10)
+# version: 1.0
+#
+# BUILD ROLE: document the runtime dependency policy.
+# DELIVER ROLE: prove the app is standard-library only, with no pip install
+# step needed for the grader.
+#
+# CleanDesk runtime uses only the Python standard library:
+#   tkinter, csv, re, datetime, decimal, pathlib, dataclasses, shutil
+#
+# pytest is supplied by shell.nix for development and testing only. It is
+# not imported by the application.
+#
+# There are no pip packages to pin. If a future stage adds one, pin it here
+# and explain why the standard library was not enough.

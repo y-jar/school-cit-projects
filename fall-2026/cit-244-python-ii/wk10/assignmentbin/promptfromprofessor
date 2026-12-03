@@ -1,0 +1,46 @@
+According to the experts (AIs), "programmers" spend a lot of time doing something called "data cleaning".  From Claude:
+
+
+Data cleaning is the process of detecting and correcting errors, inconsistencies, and inaccuracies in a dataset to make it suitable for analysis or use. It involves identifying problems such as missing values, duplicate records, formatting inconsistencies, invalid entries, and outliers, then resolving them through correction, standardization, or removal.
+
+Why it is needed:
+
+Raw data collected from the real world is almost never perfect. It arrives from multiple sources — web forms, manual entry, automated sensors, database exports, third-party feeds — each with its own quirks, conventions, and failure modes. The consequences of skipping data cleaning can be significant:
+
+    Inaccurate analysis. If salaries include stray dollar signs or ages include impossible values, any calculation built on that data — averages, totals, trends — will be wrong. Garbage in, garbage out.
+    Broken code. A function that expects a number will crash or produce nonsense when it encounters a blank cell or a string like "$48,500.00". Real pipelines must anticipate and handle these situations.
+    Misleading conclusions. Duplicate rows inflate counts. Missing data skews distributions. Inconsistent categories ("HR", "hr", "Human Resources") make the same group look like three different ones.
+    Poor decisions. Business decisions, research findings, and machine learning models are all only as trustworthy as the data underneath them. A model trained on dirty data learns the errors, not the reality.
+    Compliance and legal risk. In regulated industries — healthcare, finance, education — inaccurate records can result in audit failures, reporting violations, or privacy breaches.
+
+Studies consistently estimate that data professionals spend 60–80% of their time on data preparation and cleaning rather than on analysis itself, which is why it is considered one of the most essential and foundational skills in any data-related field.
+
+
+Back to me:  Bet you didn't know that.  And working with data is where the big bucks are.  So, let's do a data cleaning assignment.
+
+
+For the following data file:
+employee_data_raw.csv
+
+
+Use AI to develop a GUI app that lets you read in this file and then flags and displays those records that need attention.  It should allow you to correct any problems, and allow you to save these changes to the original file.  The app also needs to allow you to search on specific issues, like duplicate records.  After cleaning, any remaining records that can't be cleaned by you need to be written to another file to be sent to someone else for further processing.
+
+
+Refer to the "Notes on Data Cleaning" document to ask AI to create files with specific characteristics to use to verify your data cleaning app.
+
+
+What to turn in:
+
+
+Follow the "process".  Look at the data, decide what potential issues could be present in the data file, fill out the Program Specification Document, design a GUI (optional, but it would look good in your portfolio), feed the AI your first prompt (and the data file, for reference - the AI is not to clean the data, your app is), test the output from the AI, determine where improvements need to be made, give the AI another prompt, etc.
+
+
+    Record Everything in CherryTree. Turn in the exported pdf of the node for this app, making sure your name is in the filename.
+    Upload each of your "test" files.
+    Upload the file containing the final cleaned data.
+
+
+BTW - You should think like a professional.  You shouldn't turn in anything to me that you wouldn't give to a real-world "boss".  This type of app in your portfolio could be what gets you that interview and a good job.
+
+
+After further thought, you could also ask your AI to give you a count on all the data issues in the above data file, then use those numbers to test your app.  Testing will be a big part of your job, so note the use of AI to develop test files.  Be sure to include the "count" from the AI in your documentation, for both the actual data file and for your test files, along with a few lines of the data file showing it's format and what certain issues looked like.  Document, document, document.  Your future reputation might depend on your documentation.

@@ -1,0 +1,6 @@
+employee_id,first_name,last_name,email,phone,department,hire_date,salary,age,city,state,performance_score
+1226,,Green,,(000) 000-0000,Engineering,2020-02-08,92653.66,25,Indianapolis,IN,3
+2656,,Garcia,,(709) 264-0703,Operations,2017-03-29,138524.62,24,New York,NY,1
+2544,Gregory,,,(085) 481-8674,Research,2023-04-20,114650.61,24,Charlotte,NC,4
+2823,,Hernandez,,(415) 780-9783,IT,2016-06-21,136818.33,22,Denver,CO,4
+2702,Lisa,,,(566) 036-1624,Operations,2016-05-20,90785.61,53,Phoenix,AZ,1

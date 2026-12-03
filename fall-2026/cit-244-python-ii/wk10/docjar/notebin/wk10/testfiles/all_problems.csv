@@ -1,0 +1,6 @@
+employee_id,first_name,last_name,email,phone,department,hire_date,salary,age,city,state,performance_score
+1,Ada,Lovelace,ada@example.com,(555) 123-4567,Sales,2020-01-02,50000.00,30,Raleigh,NC,5
+1,Ada,Lovelace,ada@example.com,(555) 123-4567,Sales,2020-01-02,50000.00,30,Raleigh,NC,5
+3,,Johnson,katherine@example.com,(555) 345-6789,Research,2018-05-06,70000.00,50,Charlotte,NC,7
+4,Edsger,Dijkstra,not-an-email,(555) 456-7890,IT,2017-07-08,80000.00,60,Wilmington,NC,8
+5,"  Ada  ",Lovelace,ada2@example.com,(555) 567-8901,M,22-Feb-2018,"$53,176.67",10,Raleigh,NC,11
