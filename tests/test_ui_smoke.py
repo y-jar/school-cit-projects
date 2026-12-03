@@ -113,11 +113,17 @@ def test_set_grid_size_resizes_and_preserves(window: MainWindow) -> None:
     assert first is not None and first.item is not None
 
 
-def test_grid_uses_gap_spacing(window: MainWindow) -> None:
-    window.tier_list.options.gap = 32
-    window.set_grid_size(5, 5)
-    layout_spacing = window.grid.card_widgets()[0].parentWidget().layout().spacing()
-    assert layout_spacing == 32
+def test_card_spacing_equals_gap_exactly(window: MainWindow) -> None:
+    window.resize(1600, 900)
+    for gap in (0, 13):
+        window.tier_list.options.gap = gap
+        window.set_grid_size(5, 5)
+        QTest.qWait(20)
+        cards = window.grid.card_widgets()
+        horizontal = cards[1].x() - (cards[0].x() + cards[0].width())
+        vertical = cards[5].y() - (cards[0].y() + cards[0].height())
+        assert horizontal == gap
+        assert vertical == gap
 
 
 def test_search_renders_result_tiles(window: MainWindow) -> None:

@@ -5,7 +5,9 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QGridLayout,
+    QHBoxLayout,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -36,8 +38,19 @@ class CardGrid(QWidget):
         self._cards: list[CardWidget] = []
         self._content = QWidget()
         self._content.setStyleSheet("background: transparent;")
-        self._layout = QGridLayout(self._content)
+        outer_row = QHBoxLayout(self._content)
+        outer_row.setContentsMargins(0, 0, 0, 0)
+        outer_row.setSpacing(0)
+        outer_row.addStretch(1)
+        self._grid_holder = QWidget()
+        self._grid_holder.setStyleSheet("background: transparent;")
+        self._grid_holder.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
+        )
+        self._layout = QGridLayout(self._grid_holder)
         self._layout.setContentsMargins(0, 0, 0, 0)
+        outer_row.addWidget(self._grid_holder)
+        outer_row.addStretch(1)
         self._scroll = QScrollArea(self)
         self._scroll.setWidgetResizable(True)
         self._scroll.setWidget(self._content)
