@@ -1,0 +1,26 @@
+# .gitignore - ASDSS
+
+# version: 1.1
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Data & DB
+dealer.db
+Ford_Revised_Dealership_Workbook.xlsx
+
+# Documentation/Deliverables
+docjar/notebin/wk9/imgbin/*.tmp
+screenshots/
+
+# IDEs/OS
+.DS_Store
+.vscode/
+.idea/
+wk9.bundle

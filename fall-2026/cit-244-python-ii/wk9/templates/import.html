@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+<!-- version: 1.0 -->
+
+{% block title %}ASDSS Import{% endblock %}
+
+{% block content %}
+<h1>Data Management: Import</h1>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-stack">
+      {% for message in messages %}
+        <div class="flash">{{ message | safe }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form method="post" enctype="multipart/form-data" action="/import">
+  <label for="import-file">Sales CSV</label>
+  <input type="file" id="import-file" name="file" accept=".csv" required>
+
+  <div class="import-options">
+    <label class="option-row">
+      <input type="checkbox" name="overwrite" value="1">
+      Overwrite existing (same key gets the uploaded value)
+    </label>
+    <label class="option-row">
+      <input type="checkbox" name="replace_all" value="1">
+      Replace all (wipe the database, reload fresh from the file)
+    </label>
+  </div>
+
+  <button type="submit">Import</button>
+</form>
+
+<p class="import-help">
+  Default behavior appends new rows and skips duplicates on the key
+  (year, month, location, model). Invalid rows are rejected and reported.
+</p>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+<!-- version: 1.2 -->
+
+{% block title %}ASDSS Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<h2 id="forecast-caption" class="dim-caption"></h2>
+
+<div id="error-banner" class="error-banner"></div>
+
+<div class="filter-bar">
+  <label>Location
+    <select id="filter-location">
+      <option value="">All</option>
+    </select>
+  </label>
+  <label>Model
+    <select id="filter-model">
+      <option value="">All</option>
+    </select>
+  </label>
+  <label>From year
+    <select id="filter-from">
+      <option value="">Start</option>
+    </select>
+  </label>
+  <label>To year
+    <select id="filter-to">
+      <option value="">End</option>
+    </select>
+  </label>
+  <a id="export-csv" href="/export/csv" class="export-link">Export CSV</a>
+  <button type="button" id="export-png" class="export-link">Export PNG</button>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total units sold</div><div id="stat-units" class="stat-value">-</div></div>
+  <div class="stat-card"><div class="stat-label">Records</div><div id="stat-count" class="stat-value">-</div></div>
+  <div class="stat-card"><div class="stat-label">First month</div><div id="stat-first" class="stat-value">-</div></div>
+  <div class="stat-card"><div class="stat-label">Last month</div><div id="stat-last" class="stat-value">-</div></div>
+</div>
+
+<div class="chart-grid">
+  <section class="chart-card span-2"><h2>Monthly sales trend</h2><canvas id="chart-trends"></canvas></section>
+  <section class="chart-card"><h2>Top models by volume</h2><canvas id="chart-models"></canvas></section>
+  <section class="chart-card"><h2>Top locations by volume</h2><canvas id="chart-locations"></canvas></section>
+  <section class="chart-card span-2"><h2>Forecast</h2><canvas id="chart-forecast"></canvas></section>
+</div>
+{% endblock %}
