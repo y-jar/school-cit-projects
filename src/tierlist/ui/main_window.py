@@ -7,8 +7,8 @@ then refreshes the grid through the single ``_refresh`` path.
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtCore import QUrl, Qt
+from PySide6.QtGui import QAction, QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -22,15 +22,23 @@ from PySide6.QtWidgets import (
 
 from tierlist.models import MediaItem, TierList
 from tierlist.providers.cache import DiskCache
+from tierlist.services.export import ExportRequest
+from tierlist.services.images import resolve_local_image
 from tierlist.services.media_search import MediaSearchService
 from tierlist.services.project_io import ProjectLoadError, load_project, save_project
 from tierlist.services.settings import Settings, save_settings
 from tierlist.ui import theme
 from tierlist.ui.card_grid import CardGrid
 from tierlist.ui.dialogs.card_editor import CardEditorDialog
+from tierlist.ui.dialogs.export import ExportDialog
 from tierlist.ui.dialogs.settings import SettingsDialog
 from tierlist.ui.sidebar import Sidebar
-from tierlist.ui.workers import ImageSignals, ImageWorker
+from tierlist.ui.workers import (
+    ExportSignals,
+    ExportWorker,
+    ImageSignals,
+    ImageWorker,
+)
 
 SAMPLE_MEDIA: list[MediaItem] = [
     MediaItem(
@@ -157,12 +165,14 @@ class MainWindow(QMainWindow):
         self.grid.card_double_clicked.connect(self._open_editor)
         self.grid.card_delete_requested.connect(self._clear_card)
         self.grid.card_item_dropped.connect(self._on_item_dropped)
+        self.grid.card_moved.connect(self._on_card_move)
         self.grid.card_image_needed.connect(self._fetch_card_image)
         self.sidebar.carry_started.connect(self._on_carry_started)
         self.sidebar.imported.connect(self._on_imported)
         self.sidebar.options_changed.connect(self._on_options_changed)
         self.sidebar.size_changed.connect(self.set_grid_size)
         self.sidebar.settings_requested.connect(self._open_settings)
+        self.sidebar.export_requested.connect(self._open_export)
 
     def _build_project_menu(self) -> None:
         project_menu = self.menuBar().addMenu("&Project")
@@ -277,6 +287,38 @@ class MainWindow(QMainWindow):
                 return
             self.statusBar().showMessage("Settings saved.", 3000)
 
+    def _open_export(self) -> None:
+        """Open the export dialog and run the export off the UI thread."""
+        dialog = ExportDialog(self._settings, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        request = self._build_export_request()
+        signals = ExportSignals(self)
+        signals.finished.connect(self._on_export_done)
+        ExportWorker(dialog.format_name(), request, signals).start()
+
+    def _build_export_request(self) -> ExportRequest:
+        """Compose everything an exporter needs from the current project."""
+        image_paths = {
+            card.index: resolve_local_image(card.item, self._cache)
+            for card in self._tier_list.cards
+        }
+        return ExportRequest(
+            tier_list=self._tier_list,
+            settings=self._settings,
+            image_paths=image_paths,
+            attributions=self._search.provider_attributions(),
+        )
+
+    def _on_export_done(self, result) -> None:
+        """Apply an export result: message plus a file manager reveal."""
+        if not result.ok:
+            QMessageBox.critical(self, "Export", result.message)
+            return
+        self.statusBar().showMessage(result.message, 8000)
+        if result.reveal_path is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(result.reveal_path)))
+
     def _show_project_error(self, message: str) -> None:
         """Show a project load or save error as a message box."""
         QMessageBox.critical(self, "Project", message)
@@ -329,6 +371,21 @@ class MainWindow(QMainWindow):
                 carried.year_override,
             )
             self._set_carry(displaced)
+        self._refresh()
+
+    def _on_card_move(self, source_index: int, target_index: int) -> None:
+        """Move a dragged card onto an empty cell, or swap it with a filled one."""
+        if source_index == target_index:
+            return
+        source = self._tier_list.card_at(source_index)
+        target = self._tier_list.card_at(target_index)
+        if source is None or source.is_empty() or target is None:
+            return
+        if target.is_empty():
+            self._tier_list.move(source_index, target_index)
+        else:
+            self._tier_list.swap(source_index, target_index)
+        self._expanded_index = None
         self._refresh()
 
     def _set_carry(self, content: CarriedContent | None) -> None:

@@ -172,6 +172,45 @@ class TestTierListMutations:
         assert right.description == "left note"
         assert right.title_override == "Left Override"
 
+    def test_move_transfers_content_and_clears_source(self) -> None:
+        tier_list = TierList.create(PresentationOptions(columns=2, rows=1))
+        tier_list.assign(0, make_item(title="Moved", year=1999))
+        tier_list.cards[0].description = "travels with the card"
+        tier_list.cards[0].year_override = 2000
+        tier_list.move(0, 1)
+        source = tier_list.card_at(0)
+        target = tier_list.card_at(1)
+        assert source is not None and target is not None
+        assert source.is_empty()
+        assert source.description == ""
+        assert target.item is not None
+        assert target.item.title == "Moved"
+        assert target.description == "travels with the card"
+        assert target.year_override == 2000
+
+    def test_move_ignores_filled_target_or_empty_source(self) -> None:
+        tier_list = TierList.create(PresentationOptions(columns=3, rows=1))
+        tier_list.assign(0, make_item(title="A"))
+        tier_list.assign(1, make_item(title="B"))
+        tier_list.move(0, 1)
+        one = tier_list.card_at(1)
+        assert one is not None and one.item is not None
+        assert one.item.title == "B"
+        tier_list.move(2, 0)
+        two = tier_list.card_at(0)
+        assert two is not None and two.item is not None
+        assert two.item.title == "A"
+
+    def test_move_ignores_out_of_range_indexes(self) -> None:
+        tier_list = TierList.create(PresentationOptions(columns=2, rows=1))
+        tier_list.assign(0, make_item())
+        tier_list.move(0, 9)
+        tier_list.move(-1, 1)
+        first = tier_list.card_at(0)
+        assert first is not None and first.item is not None
+        assert tier_list.card_at(1) is not None
+        assert tier_list.card_at(1).is_empty()
+
     def test_first_empty_index_walks_forward_and_reports_full(self) -> None:
         tier_list = TierList.create(PresentationOptions(columns=3, rows=1))
         assert tier_list.first_empty_index() == 0

@@ -6,7 +6,7 @@ Built as the final project for CIT 244: Python II.
 
 ## Status
 
-Scaffold, core grid, media sidebar, and drag and drop complete (M1 through M5): tested models, the card grid with instant expansion and editing, fully keyless provider search across all six categories (no accounts, logins, or API keys anywhere), Import image, presentation options, a settings dialog with filename templates, and versioned project save/load through the Project menu. Export is next.
+Scaffold, core grid, media sidebar, drag and drop, and export complete (M1 through M6): tested models, the card grid with instant expansion and editing, fully keyless provider search across all six categories (no accounts, logins, or API keys anywhere), Import image, presentation options, a settings dialog with filename templates, versioned project save/load, and HTML, PDF, and PNG exports honoring the presentation options. The quality pass is next.
 
 ## Features (planned)
 

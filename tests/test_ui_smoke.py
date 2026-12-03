@@ -11,9 +11,10 @@ from PySide6.QtWidgets import QPushButton
 from tierlist.models import MediaItem
 from tierlist.providers.cache import DiskCache
 from tierlist.services.settings import Settings
+from tierlist.ui.dialogs.export import ExportDialog
 from tierlist.ui.dialogs.settings import SettingsDialog
+from tierlist.ui.dragdrop import DragPayload, make_mime_data
 from tierlist.ui.main_window import MainWindow
-from tierlist.ui.dragdrop import make_mime_data
 from fakes import UNAVAILABLE_MESSAGE, FakeSearchService, make_sample_items
 
 
@@ -141,6 +142,55 @@ def test_search_renders_result_tiles(window: MainWindow) -> None:
     assert panel._status_label.text() == "3 results."
 
 
+def test_card_drag_swaps_filled_cards(window: MainWindow) -> None:
+    window.seed_sample()
+    window.seed_sample()
+    window.tier_list.card_at(0).description = "note A"
+    window.tier_list.card_at(1).description = "note B"
+    window.grid.card_widgets()[0].card_move_requested.emit(0, 1)
+    zero = window.tier_list.card_at(0)
+    one = window.tier_list.card_at(1)
+    assert zero is not None and one is not None
+    assert zero.item is not None and one.item is not None
+    assert zero.item.title == "Hollow Knight"
+    assert zero.description == "note B"
+    assert one.item.title == "The Matrix"
+    assert one.description == "note A"
+
+
+def test_card_drag_moves_to_empty_cell(window: MainWindow) -> None:
+    window.seed_sample()
+    window.tier_list.card_at(0).description = "note A"
+    window.grid.card_widgets()[0].card_move_requested.emit(0, 5)
+    zero = window.tier_list.card_at(0)
+    five = window.tier_list.card_at(5)
+    assert zero is not None and zero.is_empty()
+    assert five is not None and five.item is not None
+    assert five.item.title == "The Matrix"
+    assert five.description == "note A"
+
+
+def test_card_drag_same_cell_is_noop(window: MainWindow) -> None:
+    window.seed_sample()
+    window.grid.card_widgets()[0].card_move_requested.emit(0, 0)
+    first = window.tier_list.card_at(0)
+    assert first is not None and first.item is not None
+    assert first.item.title == "The Matrix"
+
+
+def test_card_payload_routing_by_origin(window: MainWindow) -> None:
+    widget = window.grid.card_widgets()[0]
+    item = make_sample_items()[0]
+    received: list[tuple] = []
+    widget.item_dropped.connect(lambda index, it: received.append(("drop", index)))
+    widget.card_move_requested.connect(
+        lambda source, target: received.append(("move", source, target))
+    )
+    widget._route_payload(DragPayload(item=item))
+    widget._route_payload(DragPayload(item=item, source_index=3))
+    assert received == [("drop", 0), ("move", 3, 0)]
+
+
 def test_drop_places_carried_item_on_empty_card(window: MainWindow) -> None:
     item = make_sample_items()[0]
     window._on_carry_started(item)
@@ -265,12 +315,31 @@ def test_imported_item_shows_in_custom_and_places(
     assert card.item.id == "manual:test"
 
 
-def test_settings_button_enabled_and_export_disabled(window: MainWindow) -> None:
+def test_ribbon_export_and_settings_buttons_enabled(window: MainWindow) -> None:
     buttons = {
         button.text(): button for button in window.sidebar.findChildren(QPushButton)
     }
     assert buttons["Settings"].isEnabled() is True
-    assert buttons["Export"].isEnabled() is False
+    assert buttons["Export"].isEnabled() is True
+
+
+def test_export_dialog_lists_formats_and_previews_path(
+    window: MainWindow, tmp_path: Path
+) -> None:
+    settings = Settings(
+        output_directory=str(tmp_path), filename_template="list_{date}"
+    )
+    dialog = ExportDialog(settings)
+    assert "html" in [dialog._format_combo.itemText(i) for i in range(dialog._format_combo.count())]
+    assert str(tmp_path) in dialog._path_label.text()
+    assert "list_" in dialog._path_label.text()
+
+
+def test_build_export_request_collects_state(window: MainWindow) -> None:
+    window.seed_sample()
+    request = window._build_export_request()
+    assert len(request.image_paths) == len(window.tier_list.cards)
+    assert request.attributions
 
 
 def test_settings_dialog_maps_and_previews_fields(qapp) -> None:

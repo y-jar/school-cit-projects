@@ -32,15 +32,18 @@ def expand_template(template: str, when: datetime | None = None) -> str:
 
 
 def resolve_output_path(
-    template: str, output_dir: Path, when: datetime | None = None
+    template: str,
+    output_dir: Path,
+    when: datetime | None = None,
+    suffix: str = "",
 ) -> Path:
     """Return the first free output path for the template in the directory."""
     base = expand_template(template, when)
-    candidate = output_dir / base
+    candidate = output_dir / f"{base}{suffix}"
     if not candidate.exists():
         return candidate
     for counter in range(1, COLLISION_CAP + 1):
-        candidate = output_dir / f"{base}_{counter}"
+        candidate = output_dir / f"{base}_{counter}{suffix}"
         if not candidate.exists():
             return candidate
     raise CollisionLimitReachedError(base)

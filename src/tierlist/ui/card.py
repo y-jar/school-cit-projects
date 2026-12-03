@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
@@ -15,7 +15,13 @@ from PySide6.QtWidgets import (
 
 from tierlist.models import Card, PresentationOptions
 from tierlist.ui import theme
-from tierlist.ui.dragdrop import MIME_TYPE, decode_item
+from tierlist.ui.dragdrop import (
+    MIME_TYPE,
+    DragPayload,
+    decode_payload,
+    run_drag,
+    should_start_drag,
+)
 
 CARD_WIDTH = 200
 IMAGE_WIDTH = 184
@@ -39,12 +45,13 @@ def make_placeholder_pixmap(text: str, width: int, height: int) -> QPixmap:
 
 
 class CardWidget(QFrame):
-    """A single tier grid cell that toggles, edits, clears, and receives drops."""
+    """A single tier grid cell that toggles, edits, clears, drags, and drops."""
 
     clicked = Signal(int)
     double_clicked = Signal(int)
     delete_requested = Signal(int)
     item_dropped = Signal(int, object)
+    card_move_requested = Signal(int, int)
 
     def __init__(
         self,
@@ -62,6 +69,7 @@ class CardWidget(QFrame):
         self._expanded = expanded
         self._image_path = image_path
         self._drop_hover = False
+        self._press_pos: QPoint | None = None
         self.setAcceptDrops(True)
         self.setObjectName("card")
         self.setFixedWidth(CARD_WIDTH)
@@ -216,17 +224,42 @@ class CardWidget(QFrame):
         if not self.accepts_drop(event.mimeData()):
             super().dropEvent(event)
             return
-        item = decode_item(event.mimeData())
-        if item is None:
+        payload = decode_payload(event.mimeData())
+        if payload is None:
             event.ignore()
             return
         event.acceptProposedAction()
-        self.item_dropped.emit(self._index, item)
+        self._route_payload(payload)
+
+    def _route_payload(self, payload: DragPayload) -> None:
+        """Emit a placement or a card move depending on the payload origin."""
+        if payload.source_index is None:
+            self.item_dropped.emit(self._index, payload.item)
+        else:
+            self.card_move_requested.emit(payload.source_index, self._index)
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():
-            self.clicked.emit(self._index)
+            self._press_pos = event.position().toPoint()
         super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if not should_start_drag(self._press_pos, event):
+            return
+        self._press_pos = None
+        run_drag(self, self._card.item, self._image_label.pixmap(), self._index)
+        return
+
+    def mouseReleaseEvent(self, event) -> None:
+        pressed = self._press_pos is not None
+        self._press_pos = None
+        if (
+            event.button() == Qt.MouseButton.LeftButton
+            and pressed
+            and not self._card.is_empty()
+        ):
+            self.clicked.emit(self._index)
+        super().mouseReleaseEvent(event)
 
     def mouseDoubleClickEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self._card.is_empty():

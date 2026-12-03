@@ -39,22 +39,24 @@ src/
     services/
       settings.py          load/save user settings
       filenames.py         template tokens and resolution
-      export.py            format registry and writers
+      export.py            format registry and shared pipeline (no Qt)
       export_html.py       HTML bundle writer
-      browser.py           open exported HTML
-      paths.py             output directory validation
       media_search.py      category-to-provider dispatch used by the UI
-      images.py            image downloads into the cache
+      images.py            image downloads and local image resolution
       media_import.py      validate and import local images
     ui/
       __init__.py
       main_window.py
       ribbon.py            sidebar ribbon tabs and actions
       sidebar.py
-      workers.py           search and image worker threads
+      workers.py           search, image, and export worker threads
       panels/
-        add_items.py       categories, search, import, results
+        add_items.py       categories, search, import, results, carry
         options.py         presentation options controls
+      exports/
+        painter.py         shared grid replica painting
+        pdf_render.py      QPdfWriter exporter
+        png_render.py      QImage exporter
       card_grid.py
       card.py
       dragdrop.py          MIME types, payload encode/decode
@@ -175,17 +177,23 @@ Concurrency:
 ## 6. Drag and drop
 
 - Result thumbnails start a drag with a custom MIME type, for example `application/x-tierlist-media`.
-- The payload is JSON: provider, id, title, image URL, page URL, media type.
+- The payload is JSON: provider, id, title, image URL, page URL, media type, and, for card drags, the source cell index.
 - Cards accept the MIME type. On drop:
   - Empty card: assign the item.
   - Filled card: swap. The previous item becomes the active carry payload so the user can place it again.
+- Cards are also drag sources. A card drag carries its source index in the payload:
+  - Drop on an empty cell: `TierList.move` transfers the full content (item, description, overrides) and clears the source.
+  - Drop on a filled cell: `TierList.swap` exchanges the full contents of both cells, so notes stay attached.
+  - Drop outside any card: nothing changes; the card stays put.
 - `Esc` clears the carry state. Implement with a `QShortcut` on the main window.
 - The delete widget clears a card through the same model mutation path.
 - Dropping outside any card keeps the carry state and shows a subtle hint.
+- Single clicks fire on mouse release so a press can still become a drag.
 
 Edge cases:
 
 - Dropping the same item onto its own card is a no-op.
+- A card drag onto its own cell is a no-op.
 - Stale image downloads after a swap must not overwrite the new item.
 - Clearing a card while a details fetch is pending must cancel or ignore the result.
 
@@ -228,12 +236,12 @@ The **Import image** button covers the case where no provider returns the media 
 - `services/export.py` exposes a registry mapping format name to an exporter.
 - Shared steps: validate output directory, resolve name from template, resolve the presentation font, render, write atomically, surface errors.
 - Font handling: HTML sets the font via CSS `font-family`; PDF and PNG set it via `QFont`. Missing families fall back to the default.
-- HTML: `services/export_html.py` builds a directory bundle from `TierList` and `PresentationOptions`.
-- PDF and PNG: implementation TBD. Candidate approaches:
-  - Qt rendering with `QPainter` and `QPdfWriter` for both, using the same paint routine as the on-screen grid.
-  - `QWebEngineView` print to PDF if HTML fidelity matters more than dependency weight.
+- HTML: `services/export_html.py` builds a directory bundle from `TierList` and `PresentationOptions`, staged under a `.partial` sibling and renamed into place, with cleanup on failure.
+- PDF and PNG, decided December 3, 2026: pure Qt rendering. `ui/exports/pdf_render.py` paints a single landscape A4 page through `QPdfWriter`; `ui/exports/png_render.py` paints the same grid replica onto a `QImage`. The shared paint routine is `ui/exports/painter.py`.
+- Because services must stay Qt-free, the Qt renderers live under `ui/exports`, and `app.py` registers them into the service-layer format registry at startup. Pillow was dropped from the dependencies since nothing needs it.
 - File chooser: prefer the Qt native dialog, which uses the desktop portal when available. Fallback to `QFileDialog` non-native mode. Portal detection method TBD.
 - On error, remove temp files or the partial directory and surface a message.
+- The presentation font is resolved at export time; a missing family falls back to the default and the result message carries a notice.
 
 ### 9.1 HTML bundle
 
@@ -244,7 +252,7 @@ Layout:
   index.html
   data.json
   cards/
-    01-<slug>.html
+    card-<index>.html
   assets/
     style.css
     particles.js
@@ -254,15 +262,15 @@ Layout:
 
 Steps:
 
-1. Create a temporary directory next to the destination and remove it on any failure.
-2. Resolve every card image: use the provider or media cache, otherwise download, otherwise copy the placeholder.
+1. Create a `.partial` staging directory next to the destination and remove it on any failure.
+2. Resolve every card image from the local cache or the imported asset; a missing image renders a styled placeholder block, so the bundle never hotlinks and never fails.
 3. Copy images into `assets/media/` with sanitized, hashed filenames. Never reuse user paths.
-4. Render `index.html` from `resources/html/template.html` with the grid, presentation options, and relative links to detail pages.
-5. Render one page per card from `resources/html/card.html`, including title, year, description, and image.
-6. Copy `resources/html/style.css` and `resources/html/particles.js`, injecting the presentation font and background options.
+4. Render `index.html` from `resources/html/index.html.j2` with the grid, presentation options, and relative links to detail pages.
+5. Render one page per filled card from `resources/html/card.html.j2`, including title, year, description, and the source page link.
+6. Copy `resources/html/style.css` and `resources/html/particles.js`; the presentation font is set inline on `body` with a system fallback stack. Particles skip themselves under `prefers-reduced-motion`.
 7. Write `data.json` with the project data, description text, and relative media paths.
-8. Add the provider attribution footer.
-9. Atomically rename the temp directory to the final name, then open `index.html`.
+8. Add the provider attribution footer to the index and every card page.
+9. Atomically rename the staging directory to the final name, then open `index.html` in the browser.
 
 Rules:
 

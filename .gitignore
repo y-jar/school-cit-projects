@@ -27,6 +27,6 @@ htmlcov/
 .vscode/
 
 # App output
-exports/
+/exports/
 *.log
 wk99-final.bundle

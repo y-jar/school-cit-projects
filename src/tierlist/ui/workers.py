@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, Signal
 
 from tierlist.providers.base import ProviderError
 from tierlist.providers.cache import DiskCache
+from tierlist.services.export import ExportRequest, export_project
 from tierlist.services.images import fetch_image_bytes
 from tierlist.services.media_search import MediaSearchService
 
@@ -113,4 +114,34 @@ class ImageWorker:
             self._url, data, extension_for_url(self._url)
         )
         emit_safely(self._signals.ready, self._url, str(path))
+
+
+class ExportSignals(QObject):
+    """Signals emitted when an export finishes."""
+
+    finished = Signal(object)
+
+
+class ExportWorker:
+    """Runs one export off the UI thread."""
+
+    def __init__(
+        self,
+        format_name: str,
+        request: "ExportRequest",
+        signals: ExportSignals,
+    ) -> None:
+        """Store the export request and its signal emitter."""
+        self._format_name = format_name
+        self._request = request
+        self._signals = signals
+
+    def start(self) -> None:
+        """Run the export on a daemon thread."""
+        threading.Thread(target=self.run, daemon=True).start()
+
+    def run(self) -> None:
+        """Run the pipeline and emit the result."""
+        result = export_project(self._request, self._format_name)
+        emit_safely(self._signals.finished, result)
 

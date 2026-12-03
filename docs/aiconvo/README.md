@@ -46,6 +46,8 @@ Rules:
   - `11-keyless-pivot.md`
   - `12-drag-drop-swap.md`
   - `13-settings-and-persistence.md`
+  - `14-export.md`
+  - `15-card-rearrangement.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

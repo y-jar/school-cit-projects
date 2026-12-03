@@ -123,7 +123,9 @@ Expansion rules:
 | Click an empty card | Opens media picker or focuses the sidebar. TBD. |
 | Drag media from results onto an empty card | Places the item, clears the carry state. |
 | Drag media onto a filled card | Swaps carried item with the card item. |
-| Drop outside a card | Keeps carrying so the user can retry. |
+| Drag a filled card onto an empty card | Moves the full content; the source cell clears. |
+| Drag a filled card onto a filled card | Swaps the full contents of both cells, notes included. |
+| Drop outside a card | Keeps carrying so the user can retry. A card drag simply stays put. |
 | `Esc` while carrying | Cancels carry, restores previous state. |
 | Delete widget on a filled card | Clears the card back to `+`. |
 
@@ -147,6 +149,8 @@ Visual states to define in code:
 - Import error: inline message for an unsupported or unreadable file, no card created.
 
 Implementation notes (M4, December 3, 2026): drag sources are result tiles and the carry strip; drags start after a press-and-move threshold and carry a thumbnail cursor; drop targets show a 2px amber border during drag hover; the carry is window state, shown in the status bar and in a sidebar carry strip that can be dragged again; a drop outside any card leaves the carry intact; `Esc` cancels; a drop on a filled card displaces its full content, notes included, into the carry.
+
+Card rearrangement (added December 3, 2026, during M6 testing): filled cards are drag sources too. The payload carries the source cell index; a drop onto an empty cell moves the full content and clears the source, and a drop onto a filled cell swaps the two cards' full contents. Description, title override, and year override always transfer. Single clicks now fire on release so a press can become a drag; drops outside any card leave the card where it was.
 
 Import flow:
 

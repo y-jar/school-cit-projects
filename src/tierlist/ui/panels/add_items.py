@@ -5,7 +5,6 @@ from pathlib import Path
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
-    QApplication,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -26,7 +25,7 @@ from tierlist.services.media_import import import_media_file
 from tierlist.services.media_search import MediaSearchService
 from tierlist.ui import theme
 from tierlist.ui.card import make_placeholder_pixmap
-from tierlist.ui.dragdrop import run_drag
+from tierlist.ui.dragdrop import run_drag, should_start_drag
 from tierlist.ui.workers import ImageSignals, ImageWorker, SearchSignals, SearchWorker
 
 CATEGORIES = ("movies", "tv", "games", "books", "music", "archive", "custom")
@@ -98,10 +97,7 @@ class ResultTile(QFrame):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:
-        if self._press_pos is None:
-            return
-        moved = event.position().toPoint() - self._press_pos
-        if moved.manhattanLength() < QApplication.startDragDistance():
+        if not should_start_drag(self._press_pos, event):
             return
         self._press_pos = None
         self.carry_started.emit(self._item)
@@ -161,10 +157,7 @@ class CarryStrip(QFrame):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:
-        if self._press_pos is None or self._item is None:
-            return
-        moved = event.position().toPoint() - self._press_pos
-        if moved.manhattanLength() < QApplication.startDragDistance():
+        if self._item is None or not should_start_drag(self._press_pos, event):
             return
         self._press_pos = None
         self.carry_started.emit(self._item)

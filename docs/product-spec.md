@@ -92,6 +92,7 @@ Building a tier list usually means fighting a web editor, losing work, and expor
 - FR-12: Dropping onto a filled card swaps the carried item with the card's current item, so the previous item becomes the carried item.
 - FR-13: Pressing `Esc` cancels the carry state.
 - FR-14: A delete widget removes the item from a card and returns the card to its `+` placeholder.
+- FR-14a: Cards can be rearranged by dragging. Dropping a filled card onto an empty cell moves its full content and clears the source; dropping it onto a filled cell swaps the two cards' full contents. Description, title override, and year override transfer with the content.
 
 ### 7.4 Presentation options
 
@@ -200,6 +201,7 @@ The project is done when:
 
 - A new user can build, edit, and clear a tier grid without instructions.
 - Drag, drop, swap, `Esc`, and delete all behave as specified.
+- A filled card drags to an empty cell (move) and to a filled cell (swap), with notes and overrides transferring.
 - Collapsed cards show media, title, and year. Single click toggles the description, double click opens the editor.
 - Missing or manually imported titles and years are editable, and edits persist.
 - The presentation font applies to HTML, PDF, and PNG exports.
@@ -224,8 +226,6 @@ The project is done when:
 - Whether **Export** is a ribbon tab or a standing action.
 - Background Type values beyond Color (image or gradient).
 - Per-card page naming and ordering scheme.
-- Whether particles respect `prefers-reduced-motion`.
-- PDF and PNG rendering approach (Qt painting, headless browser, or dedicated library).
 - Provider rate limits and required attribution wording.
 - Exact submission date, allowed file list, and grading rubric.
 

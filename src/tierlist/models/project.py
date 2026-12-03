@@ -155,6 +155,20 @@ class TierList:
             left.year_override,
         )
 
+    def move(self, source_index: int, target_index: int) -> None:
+        """Move a filled card's content to an empty card, clearing the source."""
+        source = self.card_at(source_index)
+        target = self.card_at(target_index)
+        if source is None or target is None:
+            return
+        if source.is_empty() or not target.is_empty():
+            return
+        target.item = source.item
+        target.description = source.description
+        target.title_override = source.title_override
+        target.year_override = source.year_override
+        source.clear()
+
     def resize(self, columns: int, rows: int) -> None:
         """Set the grid size; cards beyond the new bounds are dropped."""
         self.options.columns = columns

@@ -143,10 +143,11 @@ A missing year is valid. The card shows a blank year and double-click editing fi
 
 HTML export must work offline, so exported pages never hotlink providers.
 
-- For each card image, use the local cache when available, otherwise download once, otherwise copy the placeholder.
-- Copy images into `assets/media/` with sanitized, hashed filenames. Keep a stable mapping in `data.json`.
+- For each card image, use the local cache when available; a missing image renders a styled placeholder block, so the bundle never hotlinks and never fails.
+- Images are copied into `assets/media/` with hashed filenames, with the stable source mapping kept in `data.json`.
 - Manual imports are copied into the same folder.
-- Include provider attribution in the footer of `index.html` and each card page.
+- Provider attribution appears in the footer of `index.html` and each card page.
+- The bundle is written to a `.partial` staging folder and renamed into place; a failure removes the staging folder, never leaving a half-written bundle.
 - The bundle contains no credentials or signed URLs.
 - Rehosting rules vary by provider. Treat the export as personal use and verify terms before sharing widely. TBD.
 - If a provider is offline at export time, the bundle still completes with placeholders.

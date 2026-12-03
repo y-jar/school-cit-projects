@@ -51,6 +51,7 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 - [x] `Esc` cancels carry via a window shortcut.
 - [x] Drop-outside keeps carry; the sidebar carry strip allows re-dragging the displaced item.
 - [x] Visual states for carrying (status bar and carry strip), valid target (2px amber border), and swap (displaced content visible in the strip).
+- [x] Drag a filled card onto another cell: moves to an empty cell, swaps with a filled one, notes and overrides transfer. Added December 3, 2026, during M6 testing.
 
 ## M5: Settings and persistence (target: December 4, afternoon)
 
@@ -62,19 +63,19 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 ## M6: Export (target: December 5)
 
-- [ ] Format chooser: HTML, PDF, PNG.
-- [ ] Filename and directory resolution with collision handling.
-- [ ] HTML export directory bundle: `index.html`, per-card pages, media, CSS, particles, `data.json`.
-- [ ] Copy and hash media, with placeholder fallback and offline support.
-- [ ] Apply presentation options and theme tokens to the HTML.
-- [ ] Provider attribution in exported pages.
-- [ ] Atomic directory write and failure cleanup.
-- [ ] Open `index.html` in the browser.
-- [ ] PDF export.
-- [ ] PNG export.
-- [ ] All exports apply the presentation font, with fallback.
-- [ ] File explorer popup with portal preference.
-- [ ] No-format error path.
+- [x] Format chooser: HTML, PDF, PNG, with a resolved-path preview.
+- [x] Filename and directory resolution with collision handling, per format suffix.
+- [x] HTML export directory bundle: `index.html`, per-card pages, media, CSS, particles, `data.json`.
+- [x] Copy and hash media, with placeholder fallback and offline support.
+- [x] Apply presentation options and theme tokens to the HTML.
+- [x] Provider attribution in exported pages (footers on index and card pages).
+- [x] Atomic directory write and failure cleanup, via a `.partial` staging folder renamed into place.
+- [x] Open `index.html` in the browser after an HTML export.
+- [x] PDF export via `QPdfWriter`, single landscape page.
+- [x] PNG export via `QImage` and `QPainter`.
+- [x] All exports apply the presentation font, with fallback and a notice when the family is missing.
+- [x] File explorer popup via `QDesktopServices` (xdg-open). Portal detection stays deferred as an open decision for the file dialog.
+- [x] No-format error path, surfaced as a message.
 
 ## M7: Quality pass (target: December 6)
 

@@ -57,6 +57,12 @@ def test_collision_cap_raises(tmp_path: Path) -> None:
         resolve_output_path("list", tmp_path, WHEN)
 
 
+def test_suffix_is_kept_through_collisions(tmp_path: Path) -> None:
+    (tmp_path / "list_2026-12-04.pdf").touch()
+    path = resolve_output_path("list_{date}", tmp_path, WHEN, suffix=".pdf")
+    assert path == tmp_path / "list_2026-12-04_1.pdf"
+
+
 def test_preview_shows_first_names() -> None:
     assert preview_names("list_{date}", count=3, when=WHEN) == [
         "list_2026-12-04",

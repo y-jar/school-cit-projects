@@ -99,7 +99,7 @@ Rules:
   - Tests: `.venv/bin/python -m pytest`
   - App: `.venv/bin/python -m tierlist`
 - `uv run` is unusable in this checkout because the directory name contains a colon; call `.venv/bin/python` directly.
-- Current status: 143 tests passing (models, editor, workers, providers, search dispatch, import, drag and drop, settings, filenames, project IO, UI smoke); the app launches offscreen and on the desktop session; all six categories verified live with zero credentials; drag, drop, swap, Esc carry, instant expand, settings, and project save/load all wired.
+- Current status: 173 tests passing (models, editor, workers, providers, search dispatch, import, drag and drop including card rearrangement, settings, filenames, project IO, export pipeline, HTML bundle, PDF and PNG renderers, UI smoke); the app launches offscreen and on the desktop session; all six categories live with zero credentials; drag, drop, swap, move, Esc carry, instant expand, settings, project save/load, and all three exports wired.
 
 ## 9. Commit style
 
@@ -136,7 +136,6 @@ Follow the user's global rule:
 Track here and resolve early:
 
 - Project JSON schema and migrations.
-- PDF and PNG rendering approach.
 - Linux portal detection for the file dialog.
 - Packaging beyond the dev environment (installer or standalone build). The run command is decided: `nix-shell` plus `.venv/bin/python -m tierlist`.
 

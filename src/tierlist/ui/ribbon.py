@@ -13,6 +13,7 @@ class RibbonBar(QWidget):
 
     tab_changed = Signal(int)
     settings_requested = Signal()
+    export_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         """Create the tabs plus the standing Export and Settings actions."""
@@ -33,8 +34,8 @@ class RibbonBar(QWidget):
             self._buttons.append(button)
         layout.addStretch(1)
         self._export_button = QPushButton("Export")
-        self._export_button.setEnabled(False)
-        self._export_button.setToolTip("Export arrives with the export stage.")
+        self._export_button.setToolTip("Export the current project.")
+        self._export_button.clicked.connect(self.export_requested.emit)
         self._settings_button = QPushButton("Settings")
         self._settings_button.setToolTip("Open application settings.")
         self._settings_button.clicked.connect(self.settings_requested.emit)
