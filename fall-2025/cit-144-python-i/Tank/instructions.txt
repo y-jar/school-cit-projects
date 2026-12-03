@@ -1,0 +1,18 @@
+In this context when I say "tank" I mean a right circular cylinder. An upright "tank".
+
+Create a "tank" class and use it in a program that accepts height and radius from the 
+user and prints total volume in cubic feet, total volume in gallons, and total weight 
+of the water in pounds. Also print the surface area of the top of the tank, the surface 
+area of the outside of the tank, and the total of these two areas in case you need to paint 
+the tank (in square feet). So, the only inputs the class would need is the height and radius 
+of the tank in feet. 
+
+
+Hint:  Every calculation you need can be looked up online. 
+There is a simple formula for the volume, for example.  
+Once you find the total volume in cubic feet multiply that 
+by the number of gallons in a cubic foot (again, this can be googled).
+
+
+Include error checking and input validation. Do proper testing and include 
+this in a document, or spreadsheet. Upload this and the .py file.

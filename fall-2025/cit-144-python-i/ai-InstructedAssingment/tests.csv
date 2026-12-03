@@ -1,0 +1,11 @@
+Test #,Name (First),Name (Last),GPA,Score,Expected Output,Actual Output
+1,Alice,Smith,3.5,70,"Alice Smith Congratulations you have been accepted",
+2,Bob,Jones,3.0,60,"Bob Jones Congratulations you have been accepted",
+3,Charlie,Brown,3.5,59,"Charlie Brown Sorry, you have been rejected",
+4,Diana,Prince,2.5,85,"Diana Prince Congratulations you have been accepted",
+5,Ethan,Hunt,2.9,80,"Ethan Hunt Congratulations you have been accepted",
+6,Fiona,Gale,2.5,79,"Fiona Gale Sorry, you have been rejected",
+7,Greg,House,4.0,100,"Greg House Congratulations you have been accepted",
+8,Hannah,Ray,1.5,40,"Hannah Ray Sorry, you have been rejected",
+9,Isaac,Newton,3.0,50,"Isaac Newton Sorry, you have been rejected",
+10,Jane,Doe,2.9,60,"Jane Doe Sorry, you have been rejected",

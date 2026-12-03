@@ -1,0 +1,18 @@
+---Results from input_file---
+
+Total valid numbers: 22
+Minimum value: 1928
+Maximum value: 92837
+Average value: 55103.55
+
+Number ranges and counts:
+00000 - 09999: 2
+10000 - 19999: 1
+20000 - 29999: 3
+30000 - 39999: 2
+40000 - 49999: 2
+50000 - 59999: 2
+60000 - 69999: 0
+70000 - 79999: 2
+80000 - 89999: 6
+90000 - 99999: 2

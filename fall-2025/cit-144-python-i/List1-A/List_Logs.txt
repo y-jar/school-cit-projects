@@ -1,0 +1,520 @@
+
+[Startup] Loaded **9** names from nameList_data.txt.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🐛 Debug Menu ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 💾 Save Session Logs ---
+✅ Success: Saved **23** log entries to **List_Logs.txt**.
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+Returning to main menu.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🐛 Debug Menu ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 📄 View File Contents (Debug) ---
+
+--- File Contents ---
+BOB
+Deimos
+IO
+Lua
+Mart
+Nune
+Phobos
+Sedna
+Terra
+--- End of File ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+Returning to main menu.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- ➕ Add Name(s) ---
+'月' has been added.
+Returning to main menu.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🔍 Search Name ---
+✅ Found: '月' is the 10th name in the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🗑️ Delete Name ---
+Success: 'Mart' has been deleted from the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🔍 Search Name ---
+❌ Not Found: 'Mart' is NOT in the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+The list has been **sorted** alphabetically.
+
+--- 📋 Current List of Names ---
+    1. BOB
+    2. Deimos
+    3. IO
+    4. Lua
+    5. Nune
+    6. Phobos
+    7. Sedna
+    8. Terra
+    9. 月
+------------------------------
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+🚨 Invalid choice. Please enter a number from 1 to 9.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- ✏️ Edit Name ---
+✅ Success: 'IO' has been changed to 'Io Loves Jupiter'.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+The list has been **sorted** alphabetically.
+
+--- 📋 Current List of Names ---
+    1. BOB
+    2. Deimos
+    3. Io Loves Jupiter
+    4. Lua
+    5. Nune
+    6. Phobos
+    7. Sedna
+    8. Terra
+    9. 月
+------------------------------
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 💾 Save to File ---
+✅ Success: Saved **9** names to **nameList_data.txt**.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🐛 Debug Menu ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 📄 View File Contents (Debug) ---
+
+--- File Contents ---
+BOB
+Deimos
+Io Loves Jupiter
+Lua
+Nune
+Phobos
+Sedna
+Terra
+月
+--- End of File ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+Returning to main menu.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🧹 Clear Name List ---
+⚠️ Warning: This will delete all 9 names from the list.
+Operation cancelled. The list remains unchanged.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🧹 Clear Name List ---
+⚠️ Warning: This will delete all 9 names from the list.
+✅ The list has been cleared. All names have been removed.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🗑️ Delete Name ---
+Error: 'lua' was not found in the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🗑️ Delete Name ---
+Error: 'Lua' was not found in the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- ✏️ Edit Name ---
+The list is currently empty. Nothing to edit.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🔍 Search Name ---
+❌ Not Found: 'Lua' is NOT in the list.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+The list is currently empty. Nothing to sort.
+
+--- 📋 Current List of Names ---
+    The list is currently **empty**.
+------------------------------
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🧹 Clear Name List ---
+The list is already empty.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 💾 Save to File ---
+✅ Success: Saved **0** names to **nameList_data.txt**.
+
+==============================================
+           📚 Application Menu 📚           
+==============================================
+ 1. Add Name(s)
+ 2. Delete Name
+ 3. Edit Name
+ 4. Search for Name
+ 5. Sort and Display List
+ 6. Clear Entire List
+ 7. Save to File
+ 8. Debug Menu
+ 9. **Exit Program** (Saves List to File)
+----------------------------------------------
+
+--- 🐛 Debug Menu ---
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 📄 View File Contents (Debug) ---
+The file exists but is empty.
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 💾 Save Session Logs ---
+✅ Success: Saved **423** log entries to **List_Logs.txt**.
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+🚨 Invalid choice. Please enter a number from 1 to 3.
+
+==============================================
+           🔧 Debug Options 🔧           
+==============================================
+ 1. View File Contents
+ 2. Save Session Logs
+ 3. Return to Main Menu
+----------------------------------------------
+
+--- 💾 Save Session Logs ---
