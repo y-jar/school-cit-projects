@@ -63,6 +63,10 @@ class FakeSearchService:
         """Return a fake attribution line."""
         return "Fake attribution."
 
+    def provider_attributions(self) -> dict[str, str]:
+        """Return fake attributions keyed by provider name."""
+        return {"cinemeta": "Fake attribution.", "gamelegend": "Fake attribution."}
+
     def search(
         self, category: str, query: str, page: int = 1
     ) -> list[MediaItem]:

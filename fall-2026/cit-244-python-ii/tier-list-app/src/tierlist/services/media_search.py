@@ -46,6 +46,13 @@ class MediaSearchService:
             return None
         return provider.attribution
 
+    def provider_attributions(self) -> dict[str, str]:
+        """Return the attribution text for every registered provider."""
+        return {
+            name: provider.attribution
+            for name, provider in self._providers.items()
+        }
+
     def search(self, category: str, query: str, page: int = 1) -> list[MediaItem]:
         """Search one category, raising ProviderError with a user-facing message."""
         text = query.strip()

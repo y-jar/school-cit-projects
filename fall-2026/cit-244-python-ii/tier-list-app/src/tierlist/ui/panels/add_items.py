@@ -5,7 +5,6 @@ from pathlib import Path
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
-    QApplication,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -26,7 +25,7 @@ from tierlist.services.media_import import import_media_file
 from tierlist.services.media_search import MediaSearchService
 from tierlist.ui import theme
 from tierlist.ui.card import make_placeholder_pixmap
-from tierlist.ui.dragdrop import run_drag
+from tierlist.ui.dragdrop import run_drag, should_start_drag
 from tierlist.ui.workers import ImageSignals, ImageWorker, SearchSignals, SearchWorker
 
 CATEGORIES = ("movies", "tv", "games", "books", "music", "archive", "custom")
@@ -98,10 +97,7 @@ class ResultTile(QFrame):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:
-        if self._press_pos is None:
-            return
-        moved = event.position().toPoint() - self._press_pos
-        if moved.manhattanLength() < QApplication.startDragDistance():
+        if not should_start_drag(self._press_pos, event):
             return
         self._press_pos = None
         self.carry_started.emit(self._item)
@@ -161,10 +157,7 @@ class CarryStrip(QFrame):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:
-        if self._press_pos is None or self._item is None:
-            return
-        moved = event.position().toPoint() - self._press_pos
-        if moved.manhattanLength() < QApplication.startDragDistance():
+        if self._item is None or not should_start_drag(self._press_pos, event):
             return
         self._press_pos = None
         self.carry_started.emit(self._item)
@@ -192,6 +185,7 @@ class AddItemsPanel(QWidget):
         self._manual_items: list[MediaItem] = []
         self._tiles: list[ResultTile] = []
         self._generation = 0
+        self._pending_tile_images: set[str] = set()
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -384,15 +378,23 @@ class AddItemsPanel(QWidget):
         if cached is not None:
             tile.set_image(str(cached))
             return
+        if item.image_url in self._pending_tile_images:
+            return
+        self._pending_tile_images.add(item.image_url)
         signals = ImageSignals(self)
         signals.ready.connect(self._on_tile_image_ready)
+        signals.failed.connect(self._on_tile_image_failed)
         worker = ImageWorker(item.image_url, self._cache, signals)
         worker.start()
 
     def _on_tile_image_ready(self, url: str, path: str) -> None:
+        self._pending_tile_images.discard(url)
         for tile in self._tiles:
             if tile.item.image_url == url:
                 tile.set_image(path)
+
+    def _on_tile_image_failed(self, url: str) -> None:
+        self._pending_tile_images.discard(url)
 
     def _on_import_clicked(self) -> None:
         path_text, _filter = QFileDialog.getOpenFileName(

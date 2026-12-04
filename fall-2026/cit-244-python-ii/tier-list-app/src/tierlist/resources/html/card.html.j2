@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ card.title }}</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="background: {{ background_color }}; font-family: {{ font_stack }};">
+  <main class="wrap card-page">
+    <p class="crumbs"><a href="../index.html">Back to {{ title }}</a></p>
+    <h1>{{ card.title }}</h1>
+    {%- if card.year %}
+    <p class="year">{{ card.year }}</p>
+    {%- endif %}
+    {%- if card.provider_label %}
+    <p class="provider">Source: {{ card.provider_label }}</p>
+    {%- endif %}
+    {%- if card.image %}
+    <img class="hero" src="../{{ card.image }}" alt="{{ card.title }}">
+    {%- else %}
+    <div class="placeholder hero"><span>{{ card.initial }}</span></div>
+    {%- endif %}
+    {%- if card.description %}
+    <section class="notes">
+      <h2>Notes</h2>
+      <p>{{ card.description }}</p>
+    </section>
+    {%- endif %}
+    {%- if card.page_url %}
+    <p class="source"><a href="{{ card.page_url }}">Open the source page</a></p>
+    {%- endif %}
+    <footer>
+      {%- for line in attributions %}
+      <p>{{ line }}</p>
+      {%- endfor %}
+    </footer>
+  </main>
+</body>
+</html>

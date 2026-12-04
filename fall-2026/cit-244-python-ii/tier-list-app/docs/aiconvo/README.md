@@ -45,6 +45,12 @@ Rules:
   - `10-musicbrainz-swap.md`
   - `11-keyless-pivot.md`
   - `12-drag-drop-swap.md`
+  - `13-settings-and-persistence.md`
+  - `14-export.md`
+  - `15-card-rearrangement.md`
+  - `16-export-completeness.md`
+  - `17-quality-pass.md`
+  - `18-submission-prep.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

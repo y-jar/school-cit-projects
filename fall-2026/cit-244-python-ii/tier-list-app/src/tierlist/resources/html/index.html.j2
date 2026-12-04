@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="background: {{ background_color }}; font-family: {{ font_stack }};">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <main class="wrap">
+    <h1>{{ title }}</h1>
+    <section class="grid" style="grid-template-columns: repeat({{ columns }}, 1fr); gap: {{ gap }}px;">
+      {%- for card in cards %}
+      {%- if card.empty %}
+      <div class="card empty"><span class="plus">+</span></div>
+      {%- else %}
+      <a class="card filled" href="cards/card-{{ card.index }}.html">
+        {%- if card.image %}
+        <img src="{{ card.image }}" alt="{{ card.title }}">
+        {%- else %}
+        <div class="placeholder"><span>{{ card.initial }}</span></div>
+        {%- endif %}
+        {%- if show_titles %}
+        <span class="title">{{ card.title }}</span>
+        {%- endif %}
+        {%- if card.year %}
+        <span class="year">{{ card.year }}</span>
+        {%- endif %}
+        {%- if card.description %}
+        <span class="note">{{ card.description }}</span>
+        {%- endif %}
+        {%- if show_numbers %}
+        <span class="number">{{ card.index + 1 }}</span>
+        {%- endif %}
+      </a>
+      {%- endif %}
+      {%- endfor %}
+    </section>
+    <section class="stats">
+      <h2>Statistics</h2>
+      <dl>
+        <div><dt>Cards</dt><dd>{{ stats.filled }}</dd></div>
+        <div><dt>Sources</dt><dd>{{ stats.sources }}</dd></div>
+        <div><dt>Years</dt><dd>{{ stats.years }}</dd></div>
+        <div><dt>Notes</dt><dd>{{ stats.notes }}</dd></div>
+      </dl>
+    </section>
+    <section class="listing">
+      <h2>All cards</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Title</th><th>Year</th><th>Source</th><th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for card in cards if not card.empty %}
+          <tr>
+            <td>{{ card.index + 1 }}</td>
+            <td><a href="cards/card-{{ card.index }}.html">{{ card.title }}</a></td>
+            <td>{{ card.year if card.year else "" }}</td>
+            <td>{{ card.provider_label }}</td>
+            <td>{{ card.description }}</td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </section>
+    <footer>
+      {%- for line in attributions %}
+      <p>{{ line }}</p>
+      {%- endfor %}
+    </footer>
+  </main>
+  <script src="assets/particles.js"></script>
+</body>
+</html>

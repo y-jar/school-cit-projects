@@ -5,13 +5,16 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QGridLayout,
+    QHBoxLayout,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
 from tierlist.models import MediaItem, TierList
 from tierlist.providers.cache import DiskCache
+from tierlist.services.images import resolve_local_image
 from tierlist.ui import theme
 from tierlist.ui.card import CardWidget
 
@@ -23,6 +26,7 @@ class CardGrid(QWidget):
     card_double_clicked = Signal(int)
     card_delete_requested = Signal(int)
     card_item_dropped = Signal(int, object)
+    card_moved = Signal(int, int)
     card_image_needed = Signal(str)
 
     def __init__(
@@ -36,8 +40,19 @@ class CardGrid(QWidget):
         self._cards: list[CardWidget] = []
         self._content = QWidget()
         self._content.setStyleSheet("background: transparent;")
-        self._layout = QGridLayout(self._content)
+        outer_row = QHBoxLayout(self._content)
+        outer_row.setContentsMargins(0, 0, 0, 0)
+        outer_row.setSpacing(0)
+        outer_row.addStretch(1)
+        self._grid_holder = QWidget()
+        self._grid_holder.setStyleSheet("background: transparent;")
+        self._grid_holder.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
+        )
+        self._layout = QGridLayout(self._grid_holder)
         self._layout.setContentsMargins(0, 0, 0, 0)
+        outer_row.addWidget(self._grid_holder)
+        outer_row.addStretch(1)
         self._scroll = QScrollArea(self)
         self._scroll.setWidgetResizable(True)
         self._scroll.setWidget(self._content)
@@ -79,6 +94,7 @@ class CardGrid(QWidget):
             widget.double_clicked.connect(self.card_double_clicked)
             widget.delete_requested.connect(self.card_delete_requested)
             widget.item_dropped.connect(self.card_item_dropped)
+            widget.card_move_requested.connect(self.card_moved)
             row = card.index // options.columns
             column = card.index % options.columns
             self._layout.addWidget(
@@ -93,15 +109,11 @@ class CardGrid(QWidget):
 
     def _resolve_image(self, item: MediaItem | None) -> str | None:
         """Return a local image path for an item, or None when unresolved."""
-        if item is None or not item.image_url:
+        if self._cache is None:
+            if item is not None and item.image_url and Path(item.image_url).is_file():
+                return item.image_url
             return None
-        if Path(item.image_url).is_file():
-            return item.image_url
-        if self._cache is not None:
-            cached = self._cache.get_image_path(item.image_url)
-            if cached is not None:
-                return str(cached)
-        return None
+        return resolve_local_image(item, self._cache)
 
     def card_widgets(self) -> list[CardWidget]:
         """Return the card widgets in model order."""

@@ -51,50 +51,53 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 - [x] `Esc` cancels carry via a window shortcut.
 - [x] Drop-outside keeps carry; the sidebar carry strip allows re-dragging the displaced item.
 - [x] Visual states for carrying (status bar and carry strip), valid target (2px amber border), and swap (displaced content visible in the strip).
+- [x] Drag a filled card onto another cell: moves to an empty cell, swaps with a filled one, notes and overrides transfer. Added December 3, 2026, during M6 testing.
 
 ## M5: Settings and persistence (target: December 4, afternoon)
 
-- [ ] Settings dialog with output directory and filename template.
-- [ ] Token buttons (date, time, spacer) and live preview.
-- [ ] Presentation font picker with live sample and fallback.
-- [ ] Settings load/save and restore on launch.
-- [ ] Project save/load as versioned JSON.
+- [x] Settings dialog with output directory and filename template.
+- [x] Token buttons (date, time, spacer) and live preview of the next three resolved names.
+- [x] Presentation font picker (`QFontComboBox`) with a live sample. The fallback check lands at export time in M6, per architecture.
+- [x] Settings load/save and restore on launch, stored at `~/.config/tierlist/settings.json`.
+- [x] Project save/load as versioned JSON, through the Project menu (New, Open..., Save...), with a migration hook and manual items included.
 
 ## M6: Export (target: December 5)
 
-- [ ] Format chooser: HTML, PDF, PNG.
-- [ ] Filename and directory resolution with collision handling.
-- [ ] HTML export directory bundle: `index.html`, per-card pages, media, CSS, particles, `data.json`.
-- [ ] Copy and hash media, with placeholder fallback and offline support.
-- [ ] Apply presentation options and theme tokens to the HTML.
-- [ ] Provider attribution in exported pages.
-- [ ] Atomic directory write and failure cleanup.
-- [ ] Open `index.html` in the browser.
-- [ ] PDF export.
-- [ ] PNG export.
-- [ ] All exports apply the presentation font, with fallback.
-- [ ] File explorer popup with portal preference.
-- [ ] No-format error path.
+- [x] Format chooser: HTML, PDF, PNG, with a resolved-path preview.
+- [x] Filename and directory resolution with collision handling, per format suffix.
+- [x] HTML export directory bundle: `index.html`, per-card pages, media, CSS, particles, `data.json`.
+- [x] Copy and hash media, with placeholder fallback and offline support.
+- [x] Apply presentation options and theme tokens to the HTML.
+- [x] Provider attribution in exported pages (footers on index and card pages).
+- [x] Atomic directory write and failure cleanup, via a `.partial` staging folder renamed into place.
+- [x] Open `index.html` in the browser after an HTML export.
+- [x] PDF export via `QPdfWriter`, single landscape page.
+- [x] PNG export via `QImage` and `QPainter`.
+- [x] All exports apply the presentation font, with fallback and a notice when the family is missing.
+- [x] File explorer popup via `QDesktopServices` (xdg-open). Portal detection stays deferred as an open decision for the file dialog.
+- [x] No-format error path, surfaced as a message.
+- [x] Exports list all card information with descriptions and present media statistics, from `services/stats.py`. Added December 3, 2026, before M7: HTML statistics section plus all-cards table, PDF listing pages, statistics line on PDF and PNG.
 
 ## M7: Quality pass (target: December 6)
 
-- [ ] Tests for models, filenames, export selection, provider parsing, year mapping, overrides, and HTML bundle layout.
-- [ ] Manual offline check of an exported HTML folder: links, images, descriptions, particles, attribution.
-- [ ] Theme check against the webjar palette, without copying its layout.
-- [ ] Keyboard accessibility and focus order.
-- [ ] Empty, loading, error, and offline states reviewed.
-- [ ] Packaging or a clear run script.
-- [ ] Screenshots added to docs.
+- [x] Tests for models, filenames, export selection, provider parsing, year mapping, overrides, and HTML bundle layout. Audited the existing suites and added `leading_year` parsing and theme-token tests.
+- [x] Manual offline check of an exported HTML folder. Added an automated asset-completeness test that caught a real bug (card-page images had a wrong relative path, now `../assets/media/...`); the human browser check lives in `docs/manual-checklist.md`.
+- [x] Theme check against the webjar palette, without copying its layout. `tests/test_theme.py` locks every token to its design hex value.
+- [x] Keyboard accessibility and focus order. Cards are focusable in grid order; Enter or Space toggles, Delete clears, and focus shows an amber border.
+- [x] Empty, loading, error, and offline states reviewed and documented in `docs/manual-checklist.md`.
+- [x] In-flight image download dedup: the window and the sidebar panel track pending URLs so a refresh no longer spawns duplicate workers.
+- [x] Packaging or a clear run script: added `run.sh`, and README documents the `nix-shell` plus `uv` path.
+- [ ] Screenshots added to docs: captured in `images-from-tests/`; the M8 preview page will surface them.
 
 ## M8: Submission prep (freeze December 6, submit December 7 to 10)
 
-- [ ] Freeze features.
-- [ ] Finalize `docs/aiconvo/` stage logs and export them to PDF.
-- [ ] Build the HTML preview page: screenshots, exported sample data, project stats.
-- [ ] Export the preview page to PDF.
-- [ ] Export docs to PDF.
-- [ ] Verify the bundle contains project files, docs PDF, AI conversation PDF, and preview HTML plus PDF.
-- [ ] Verify no secrets or personal paths in the repo or PDFs.
+- [x] Freeze features. No new features after M8; only fine-tuning tweaks.
+- [x] Finalize `docs/aiconvo/` stage logs and export them to PDF, via `scripts/build_submission.py`.
+- [x] Build the HTML preview page: screenshots, exported sample data, project stats.
+- [x] Export the preview page to PDF.
+- [x] Export docs to PDF.
+- [x] Verify the bundle contains project files, docs PDF, AI conversation PDF, and preview HTML plus PDF.
+- [x] Verify no secrets or personal paths in the repo or PDFs. The one literal home path in a test was scrubbed; the secret scan reports clean.
 - [ ] Run the full manual test checklist.
 - [ ] Submit the bundle in the December 7 to 10 window.
 

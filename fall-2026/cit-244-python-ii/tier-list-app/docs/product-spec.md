@@ -92,6 +92,7 @@ Building a tier list usually means fighting a web editor, losing work, and expor
 - FR-12: Dropping onto a filled card swaps the carried item with the card's current item, so the previous item becomes the carried item.
 - FR-13: Pressing `Esc` cancels the carry state.
 - FR-14: A delete widget removes the item from a card and returns the card to its `+` placeholder.
+- FR-14a: Cards can be rearranged by dragging. Dropping a filled card onto an empty cell moves its full content and clears the source; dropping it onto a filled cell swaps the two cards' full contents. Description, title override, and year override transfer with the content.
 
 ### 7.4 Presentation options
 
@@ -128,6 +129,8 @@ Presentation options are saved with each project and applied to the exported lis
 - FR-22d: Apply the presentation options (title, titles, columns, rows, background, gap, numbers) to the HTML.
 - FR-22e: Apply the project theme: charcoal background, amber accent, muted text, card hover, and drifting amber particles. Do not copy another site's layout.
 - FR-22f: Include provider attribution in the exported pages.
+- FR-22g: Every export lists all card information, including descriptions: HTML gains a statistics section and an all-cards table (number, title, year, source, description) plus a source line on each card page; PDF appends listing pages with word-wrapped descriptions; PNG carries the statistics line.
+- FR-22h: Every export presents media statistics: filled and empty counts, per-source counts, the year span, and the number of cards with notes.
 - FR-23: For HTML, open the exported `index.html` in the default browser.
 - FR-24: If no format is chosen, show an error and return to the main app without exporting.
 - FR-25: On failure, remove the partial export directory and leave no half-written bundle.
@@ -200,6 +203,7 @@ The project is done when:
 
 - A new user can build, edit, and clear a tier grid without instructions.
 - Drag, drop, swap, `Esc`, and delete all behave as specified.
+- A filled card drags to an empty cell (move) and to a filled cell (swap), with notes and overrides transferring.
 - Collapsed cards show media, title, and year. Single click toggles the description, double click opens the editor.
 - Missing or manually imported titles and years are editable, and edits persist.
 - The presentation font applies to HTML, PDF, and PNG exports.
@@ -209,6 +213,7 @@ The project is done when:
 - Manual media entry works when a provider is unavailable.
 - **Import image** adds a local image as card media, including when a search returns no results.
 - All three export formats produce valid output in the configured directory.
+- Exports list every card with title, year, source, and description, and include media statistics.
 - HTML export is a self-contained directory with `index.html`, per-card pages, media, CSS, and particles. It opens offline.
 - The HTML export uses the project theme and presentation options, not another site's layout.
 - Settings survive an app restart.
@@ -224,8 +229,6 @@ The project is done when:
 - Whether **Export** is a ribbon tab or a standing action.
 - Background Type values beyond Color (image or gradient).
 - Per-card page naming and ordering scheme.
-- Whether particles respect `prefers-reduced-motion`.
-- PDF and PNG rendering approach (Qt painting, headless browser, or dedicated library).
 - Provider rate limits and required attribution wording.
 - Exact submission date, allowed file list, and grading rubric.
 
