@@ -38,6 +38,7 @@ src/tierlist/         application package
   services/           settings, filenames, export, paths
   ui/                 Qt widgets, dialogs, drag and drop
 tests/                pytest suite
+scripts/              submission build tooling
 images-from-tests/    manual test screenshots, named for their stage
 .env.example          documents that no credentials are required
 pyproject.toml        project metadata and dependencies
@@ -100,7 +101,7 @@ Rules:
   - Tests: `.venv/bin/python -m pytest`
   - App: `.venv/bin/python -m tierlist`
 - `uv run` is unusable in this checkout because the directory name contains a colon; call `.venv/bin/python` directly.
-- Current status: 195 tests passing (models, editor, workers, providers, search dispatch, import, drag and drop including card rearrangement, settings, filenames, project IO, stats, export pipeline, HTML bundle with listing, statistics, wrapped titles, clamped notes, and offline completeness, PDF and PNG renderers, theme tokens, UI smoke); the app launches offscreen and on the desktop session; all six categories live with zero credentials; drag, drop, swap, move, Esc carry, instant expand, keyboard toggle and delete, settings, project save/load, and all three exports with full card information and statistics wired.
+- Current status: 195 tests passing (models, editor, workers, providers, search dispatch, import, drag and drop including card rearrangement, settings, filenames, project IO, stats, export pipeline, HTML bundle with listing, statistics, wrapped titles, clamped notes, and offline completeness, PDF and PNG renderers, theme tokens, UI smoke); the app launches offscreen and on the desktop session; all six categories live with zero credentials; drag, drop, swap, move, Esc carry, instant expand, keyboard toggle and delete, settings, project save/load, all three exports with full card information and statistics wired; the M8 submission bundle builds (docs, aiconvo, and preview PDFs plus a source archive).
 
 ## 9. Commit style
 

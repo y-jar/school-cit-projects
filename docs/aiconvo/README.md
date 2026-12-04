@@ -50,6 +50,7 @@ Rules:
   - `15-card-rearrangement.md`
   - `16-export-completeness.md`
   - `17-quality-pass.md`
+  - `18-submission-prep.md`
 - Earlier session history is backfilled as of `04-conversation-backfill.md`.
 
 ## Export

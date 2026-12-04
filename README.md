@@ -6,9 +6,9 @@ Built as the final project for CIT 244: Python II.
 
 ## Status
 
-Scaffold, core grid, media sidebar, drag and drop, and export complete (M1 through M6 plus the export completeness pass): tested models, the card grid with instant expansion and editing, fully keyless provider search across all six categories (no accounts, logins, or API keys anywhere), Import image, presentation options, a settings dialog with filename templates, versioned project save/load, and HTML, PDF, and PNG exports that list every card with its description and present media statistics. The quality pass is next.
+Scaffold, core grid, media sidebar, drag and drop, export, and the quality pass are complete (M1 through M7): tested models, the card grid with instant expansion and editing, fully keyless provider search across all six categories (no accounts, logins, or API keys anywhere), Import image, presentation options, a settings dialog with filename templates, versioned project save/load, HTML, PDF, and PNG exports that list every card with its description and present media statistics, keyboard accessibility, and locked theme tokens. Submission prep (M8) is done: the docs PDF, the AI conversation log PDF, and the preview HTML plus PDF all build from one script. Submission is in the December 7 to 10 window.
 
-## Features (planned)
+## Features
 
 - Tier grid with `+` placeholder cards for empty slots.
 - Collapsed cards show media, title, and year. Single click expands to show the description, double click edits it.
@@ -16,13 +16,13 @@ Scaffold, core grid, media sidebar, drag and drop, and export complete (M1 throu
 - Drag media onto a card: empty cards accept it, filled cards swap.
 - Cancel a drag with `Esc`, or remove a card with a delete widget.
 - Side panel with an **Add items** / **Options** ribbon, plus Export and Settings actions.
-- Add items: category tabs (Music, Games, Books, Movies, Shows, Custom), search, results, and **Import image**.
+- Add items: category tabs (Movies, TV, Games, Books, Music, Archive, Custom), search, results, and **Import image**.
 - Options: title, show titles, width/height, background, gap, and show numbers, saved per project.
 - Settings for output directory, file format template, presentation font, and save behavior.
 - Export to HTML, PDF, and PNG, using the selected presentation font.
 - HTML export creates a self-contained folder with the grid page, per-card pages, media, CSS, and amber particle background.
 
-## Tech stack (planned)
+## Tech stack
 
 - Python 3.11+ with PySide6 for the desktop GUI.
 - Media metadata and images from keyless external APIs, no signups or keys:
@@ -65,6 +65,16 @@ uv pip install -e ".[dev]"      # install pinned dependencies
 ```
 
 Or run `./run.sh` for a one-command launch. Note: `uv run` does not work in this checkout because the directory name contains a colon. Call `.venv/bin/python` directly.
+
+## Submission
+
+Build the M8 submission bundle into `exports/submission/` (git-ignored):
+
+```console
+QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/build_submission.py
+```
+
+It produces the docs PDF, the AI conversation log PDF, the preview HTML plus PDF, a sample export, screenshots, and a source archive. Rerun it after the final commit so the archive is current.
 
 ## Repository rules
 

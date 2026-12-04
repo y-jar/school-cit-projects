@@ -91,13 +91,13 @@ Milestones are ordered so each one leaves the app runnable. Targets are day-base
 
 ## M8: Submission prep (freeze December 6, submit December 7 to 10)
 
-- [ ] Freeze features.
-- [ ] Finalize `docs/aiconvo/` stage logs and export them to PDF.
-- [ ] Build the HTML preview page: screenshots, exported sample data, project stats.
-- [ ] Export the preview page to PDF.
-- [ ] Export docs to PDF.
-- [ ] Verify the bundle contains project files, docs PDF, AI conversation PDF, and preview HTML plus PDF.
-- [ ] Verify no secrets or personal paths in the repo or PDFs.
+- [x] Freeze features. No new features after M8; only fine-tuning tweaks.
+- [x] Finalize `docs/aiconvo/` stage logs and export them to PDF, via `scripts/build_submission.py`.
+- [x] Build the HTML preview page: screenshots, exported sample data, project stats.
+- [x] Export the preview page to PDF.
+- [x] Export docs to PDF.
+- [x] Verify the bundle contains project files, docs PDF, AI conversation PDF, and preview HTML plus PDF.
+- [x] Verify no secrets or personal paths in the repo or PDFs. The one literal home path in a test was scrubbed; the secret scan reports clean.
 - [ ] Run the full manual test checklist.
 - [ ] Submit the bundle in the December 7 to 10 window.
 

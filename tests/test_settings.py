@@ -16,14 +16,14 @@ def test_roundtrip_preserves_values(tmp_path: Path) -> None:
     path = tmp_path / "settings.json"
     save_settings(
         Settings(
-            output_directory="/home/jar/exports",
+            output_directory="/tmp/tierlist-exports",
             filename_template="mylist_{date}",
             presentation_font="DejaVu Sans",
         ),
         path,
     )
     loaded = load_settings(path)
-    assert loaded.output_directory == "/home/jar/exports"
+    assert loaded.output_directory == "/tmp/tierlist-exports"
     assert loaded.filename_template == "mylist_{date}"
     assert loaded.presentation_font == "DejaVu Sans"
 
