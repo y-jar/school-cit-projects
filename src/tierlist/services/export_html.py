@@ -67,15 +67,25 @@ def _build_bundle(request: ExportRequest, staging: Path) -> None:
     _write_data(request, cards, image_map, staging)
 
 
+def _source_key(image_url: str | None) -> str:
+    """Return a stable, non-identifying key for an image source."""
+    if not image_url:
+        return ""
+    if image_url.startswith(("http://", "https://")):
+        return image_url
+    return Path(image_url).name
+
+
 def _copy_images(request: ExportRequest, media_dir: Path) -> dict[str, str]:
-    """Copy card images into the bundle, keyed by their source URL."""
+    """Copy card images into the bundle, keyed by a sanitized source."""
     image_map: dict[str, str] = {}
     for card in request.tier_list.cards:
         if card.item is None or not card.item.image_url:
             continue
         source = request.image_paths.get(card.index)
         url = card.item.image_url
-        if url in image_map or source is None or not Path(source).is_file():
+        key = _source_key(url)
+        if key in image_map or source is None or not Path(source).is_file():
             continue
         extension = Path(source).suffix.lower() or ".jpg"
         name = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12] + extension
@@ -83,13 +93,13 @@ def _copy_images(request: ExportRequest, media_dir: Path) -> dict[str, str]:
             shutil.copyfile(source, media_dir / name)
         except OSError as error:
             raise ExportError("A card image could not be copied.") from error
-        image_map[url] = f"{MEDIA_DIR}/{name}"
+        image_map[key] = f"{MEDIA_DIR}/{name}"
     return image_map
 
 
 def _card_view(card: Card, image_map: dict[str, str]) -> dict:
     item = card.item
-    image = image_map.get(item.image_url) if item is not None else None
+    image = image_map.get(_source_key(item.image_url)) if item is not None else None
     title = card.display_title
     return {
         "index": card.index,

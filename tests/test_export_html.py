@@ -112,6 +112,39 @@ def test_data_json_maps_images_and_cards(tmp_path: Path) -> None:
     assert payload["options"]["gap"] == 11
 
 
+def test_data_json_sanitizes_manual_image_paths(tmp_path: Path) -> None:
+    local = tmp_path / "my photo.png"
+    local.write_bytes(FAKE_PNG)
+    tier_list = TierList.create(PresentationOptions(columns=1, rows=1))
+    tier_list.assign(
+        0,
+        MediaItem(
+            id="manual:x",
+            provider="manual",
+            title="Mine",
+            year=None,
+            subtitle=None,
+            image_url=str(local),
+            page_url=None,
+            media_type="image",
+            raw=None,
+        ),
+    )
+    bundle = tmp_path / "bundle"
+    request = ExportRequest(
+        tier_list=tier_list,
+        settings=Settings(output_directory=str(tmp_path)),
+        image_paths={0: str(local)},
+        attributions={},
+        output_path=bundle,
+    )
+    export_html(request)
+    payload = json.loads((bundle / "data.json").read_text(encoding="utf-8"))
+    assert "my photo.png" in payload["images"]
+    assert str(local) not in payload["images"]
+    assert str(tmp_path) not in payload["images"]
+
+
 def test_index_contains_statistics_section(tmp_path: Path) -> None:
     bundle = tmp_path / "bundle"
     export_html(make_bundle_request(tmp_path, bundle))

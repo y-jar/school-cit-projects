@@ -39,6 +39,7 @@ src/tierlist/         application package
   ui/                 Qt widgets, dialogs, drag and drop
 tests/                pytest suite
 scripts/              submission build tooling
+sample-tierlist/      committed sample HTML export used by the submission build
 images-from-tests/    manual test screenshots, named for their stage
 .env.example          documents that no credentials are required
 pyproject.toml        project metadata and dependencies

@@ -231,7 +231,7 @@
     }
   ],
   "images": {
-    "/home/jar/.local/share/tierlist/assets/8050d1e1d93a.png": "assets/media/c765a8a06314.png",
+    "8050d1e1d93a.png": "assets/media/c765a8a06314.png",
     "https://images.metahub.space/poster/small/tt4116284/img": "assets/media/9371261646ae.jpg",
     "https://images.metahub.space/poster/small/tt0096446/img": "assets/media/6a2cf22f167b.jpg",
     "https://images.metahub.space/poster/small/tt30017619/img": "assets/media/0663f768a911.jpg",

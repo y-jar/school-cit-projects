@@ -9,7 +9,9 @@ log PDF, the preview HTML plus PDF, a sample export, screenshots, and a
 source archive. Rerun after the final commit so the archive is current.
 """
 
+import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,11 +22,7 @@ from PySide6.QtCore import QMarginsF, QSizeF
 from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
 from PySide6.QtWidgets import QApplication
 
-from tierlist.models import MediaItem, PresentationOptions, TierList
-from tierlist.services.export import ExportRequest, export_project, register_exporter
-from tierlist.services.settings import Settings
-from tierlist.services.stats import collect_stats, describe, provider_label
-from tierlist.ui.exports import export_pdf, export_png
+from tierlist.services.stats import TierListStats, describe
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBMISSION = ROOT / "exports" / "submission"
@@ -103,79 +101,47 @@ def build_aiconvo_pdf() -> None:
     )
 
 
-def sample_items() -> list[MediaItem]:
-    def item(provider, title, year, media_type):
-        return MediaItem(
-            id=f"{provider}:sample",
-            provider=provider,
-            title=title,
-            year=year,
-            subtitle=None,
-            image_url=None,
-            page_url=None,
-            media_type=media_type,
-            raw=None,
-        )
-
-    return [
-        item("cinemeta", "The Matrix", 1999, "movie"),
-        item("tvmaze", "Breaking Bad", 2008, "tv"),
-        item("gamelegend", "Hollow Knight", 2017, "game"),
-        item("musicbrainz", "Kind of Blue", 1959, "album"),
-        item("internet_archive", "Dracula", 1897, "text"),
-        item("manual", "Sketch", None, "image"),
-    ]
-
-
 def build_sample_export() -> dict:
-    tier_list = TierList.create(
-        PresentationOptions(title="Sample Tier List", columns=3, rows=2)
+    """Copy the committed sample export into the bundle and read its data."""
+    source = ROOT / "sample-tierlist"
+    target = SUBMISSION / "sample-tierlist"
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target)
+    data = json.loads((source / "data.json").read_text(encoding="utf-8"))
+    cards = data.get("cards", [])
+    filled = [card for card in cards if not card.get("empty")]
+    by_provider: dict[str, int] = {}
+    years: list[int] = []
+    with_description = 0
+    for card in filled:
+        label = card.get("provider_label") or "Unknown"
+        by_provider[label] = by_provider.get(label, 0) + 1
+        year = card.get("year")
+        if isinstance(year, int):
+            years.append(year)
+        if str(card.get("description", "")).strip():
+            with_description += 1
+    stats = TierListStats(
+        total_cells=len(cards),
+        filled=len(filled),
+        empty=len(cards) - len(filled),
+        with_description=with_description,
+        by_provider=by_provider,
+        year_low=min(years) if years else None,
+        year_high=max(years) if years else None,
     )
-    descriptions = {
-        "The Matrix": "keeps its place at the top",
-        "Breaking Bad": "the slow burn pays off",
-        "Hollow Knight": "tight combat and sad bugs",
-        "Kind of Blue": "the record that sells the format",
-        "Dracula": "the original, still readable",
-        "Sketch": "",
-    }
-    for index, item in enumerate(sample_items()):
-        tier_list.assign(index, item)
-        tier_list.cards[index].description = descriptions.get(item.title, "")
-    settings = Settings(
-        output_directory=str(SUBMISSION),
-        filename_template="sample-export",
-    )
-    request = ExportRequest(
-        tier_list=tier_list,
-        settings=settings,
-        image_paths={},
-        attributions={
-            "cinemeta": "Movie metadata from Cinemeta.",
-            "tvmaze": "TV data from TVmaze.",
-            "gamelegend": "Game data from GameLegend.",
-            "musicbrainz": "Music data from MusicBrainz.",
-            "internet_archive": "Results from the Internet Archive.",
-        },
-    )
-    export_project(request, "html")
-    cards = []
-    for card in tier_list.cards:
-        if card.is_empty():
-            continue
-        cards.append(
-            {
-                "number": card.index + 1,
-                "title": card.display_title,
-                "year": card.display_year if card.display_year is not None else "",
-                "source": provider_label(card.item.provider) if card.item else "",
-                "description": card.description,
-            }
-        )
-    return {
-        "stats": describe(collect_stats(tier_list)),
-        "cards": cards,
-    }
+    rows = [
+        {
+            "number": card.get("index", 0) + 1,
+            "title": card.get("title", ""),
+            "year": card.get("year") if card.get("year") else "",
+            "source": card.get("provider_label") or "",
+            "description": card.get("description") or "",
+        }
+        for card in filled
+    ]
+    return {"stats": describe(stats), "cards": rows}
 
 
 def count_tests() -> int:
@@ -276,7 +242,7 @@ def main() -> int:
         "  aiconvo.pdf          AI conversation log rendered to PDF\n"
         "  preview.html         preview page with screenshots and stats\n"
         "  preview.pdf          PDF mirror of the preview\n"
-        "  sample-export/       a sample HTML export\n"
+        "  sample-tierlist/     a sample HTML export\n"
         "  screenshots/         manual test screenshots\n"
         "  project-files.tar.gz source archive of the repository\n",
         encoding="utf-8",
