@@ -14,8 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import markdown as markdown_lib
 from jinja2 import Environment, FileSystemLoader
-from PySide6.QtCore import QMarginsF
+from PySide6.QtCore import QMarginsF, QSizeF
 from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
 from PySide6.QtWidgets import QApplication
 
@@ -42,16 +43,40 @@ SECRET_PATTERNS = re.compile(
 )
 
 
+PDF_STYLE = (
+    "body { font-family: sans-serif; }"
+    "pre { font-family: monospace; white-space: pre-wrap; background: #eeeeee; }"
+    "code { font-family: monospace; }"
+    "table { border-collapse: collapse; }"
+    "th, td { border: 1px solid #999999; padding: 4px 8px; }"
+    "h1 { font-size: 20pt; }"
+    "h2 { font-size: 16pt; }"
+    "hr { border: none; border-top: 1px solid #999999; }"
+)
+
+
+def markdown_to_html(markdown: str) -> str:
+    """Convert markdown to a styled HTML body."""
+    body = markdown_lib.markdown(
+        markdown, extensions=["extra", "sane_lists"]
+    )
+    return (
+        f"<html><head><style>{PDF_STYLE}</style></head><body>{body}</body></html>"
+    )
+
+
 def md_to_pdf(markdown: str, path: Path) -> None:
     """Render markdown to a PDF through QTextDocument and QPdfWriter."""
-    document = QTextDocument()
-    document.setMarkdown(markdown)
     writer = QPdfWriter(str(path))
     writer.setResolution(96)
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     writer.setPageMargins(
         QMarginsF(14, 14, 14, 14), QPageLayout.Unit.Millimeter
     )
+    document = QTextDocument()
+    document.setDefaultStyleSheet(PDF_STYLE)
+    document.setHtml(markdown_to_html(markdown))
+    document.setPageSize(QSizeF(writer.width(), writer.height()))
     document.print_(writer)
 
 

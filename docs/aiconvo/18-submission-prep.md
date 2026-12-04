@@ -13,6 +13,18 @@ Implemented the M8 submission prep. Features are now frozen; only fine-tuning tw
 - Roadmap M8 is checked except the human steps (running the full manual checklist and submitting in the December 7 to 10 window); AGENTS and README document the script; this log. Full suite: 195 passed.
 
 ## USER
+check deliverables, aiconvo pdf seems to be wierd and not show full convo
+
+## AI
+Diagnosed the AI conversation PDF: `QTextDocument.setMarkdown` was mangling the concatenated logs, collapsing 59k characters of markdown into ~9.7k of garbled text on a single page. Each file parsed fine alone, so the trigger was Qt's markdown parser on the real GFM constructs (tables, fenced code, inline code) once combined. Replaced the converter with the `markdown` package (added as a pinned dependency) feeding `QTextDocument.setHtml`, which renders the full HTML reliably. The aiconvo PDF now spans 18 pages and 143 KB with the whole conversation; docs.pdf renders 23 pages. Added `tests/test_submission_docs.py` locking the markdown-to-HTML table and code handling and the multi-page PDF render. Regenerated the bundle; full suite: 197 passed.
+
+## USER
+looks good. commit
+
+## AI
+The author confirmed the fix. Committed as `tierlist: fix markdown to pdf rendering` after a final full-suite run.
+
+## USER
 fixes i did. go check
 1. scripts/build_submission.py: the preview was undercounting tests (193) because it grepped def test_, which misses pytest parametrization. Replaced it with a count_tests() helper that runs pytest --collect-only and reads the real collected count. The regenerated preview.html now reports 195 automated tests, matching AGENTS.md.
 2. README.md: the Status line still said "The quality pass is next", but M7 and M8 are done. Rewrote it to say M1 through M7 are complete and M8 submission prep is done, submission pending.
