@@ -37,7 +37,7 @@ def _on_carry_started(self, item: MediaItem) -> None:
 """Adopt a dragged item as the active carry, with fresh content."""
 self._set_carry(CarriedContent(item=item))
 
-This replaces the existing CarriedContent (which can be carrying a displaced card's description, title_override, year_override) with a bare, note-free one, before the user even drops it on the next card. So: fill a card, add a note, drop a different item onto it (displacing the original into the carry strip with its note intact), then drag the carry strip onto another card — the note is gone on arrival.
+This replaces the existing CarriedContent (which can be carrying a displaced card's description, title_override, year_override) with a bare, note-free one, before the user even drops it on the next card. So: fill a card, add a note, drop a different item onto it (displacing the original into the carry strip with its note intact), then drag the carry strip onto another card, the note is gone on arrival.
 
 This contradicts docs/design.md's M4 note ("the carry strip allows re-dragging the displaced item") and FR-12 in product-spec.md, which implies displaced content should survive the round trip.
 
@@ -59,7 +59,7 @@ self._set_carry(CarriedContent(item=item))
 
 Then update the test to actually re-invoke _on_carry_started between the two drops so this can't regress silently again.
 
-Secondary, lower-priority note: CardGrid/_fetch_card_image has no in-flight dedup — refreshing the grid while an image is still downloading (e.g. expanding/collapsing a card) spins up a new ImageWorker thread per refresh for the same URL. Not a correctness bug, just wasted requests. Worth a look when export/perf work starts.
+Secondary, lower-priority note: CardGrid/_fetch_card_image has no in-flight dedup, refreshing the grid while an image is still downloading (e.g. expanding/collapsing a card) spins up a new ImageWorker thread per refresh for the same URL. Not a correctness bug, just wasted requests. Worth a look when export/perf work starts.
 
 ## AI
 Verified the report against the tree: `MainWindow._on_carry_started` (main_window.py:178) resets the carry unconditionally; the strip emits `carry_started` at add_items.py:170 before `run_drag`; and the then-current test dropped without re-invoking `_on_carry_started`, bypassing the exact path that destroys the notes. Noted that `_on_item_dropped` already preserves content when ids match, so the strip's emission was the sole culprit, and the controller-side guard also neutralizes any future source that re-emits a carried id. Plan approved, then:

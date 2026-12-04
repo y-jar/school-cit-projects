@@ -28,7 +28,7 @@ The author confirmed the fix. Committed as `tierlist: fix markdown to pdf render
 read working changes, ran into some issues with deliverables read it all and validate
 
 ## AI
-Read the working tree and the whole submission bundle and reported four issues: the sample export was not reproducible because `build_sample_export` set `image_paths={}`, so a rebuild dropped every image; the "real" sample depended on the gitignored `tierlist.json`; the committed `sample-tierlist/` and the generated bundle copy could diverge; and `sample-tierlist/` was a new top-level directory with no AGENTS note. Also found the personal path `/home/jar/.local/share/...` leaked into `tierlist.json` and `sample-tierlist/data.json`. Presented two options: A, treat the committed sample as canonical and copy it; B, commit `tierlist.json` and re-export.
+Read the working tree and the whole submission bundle and reported four issues: the sample export was not reproducible because `build_sample_export` set `image_paths={}`, so a rebuild dropped every image; the "real" sample depended on the gitignored `tierlist.json`; the committed `sample-tierlist/` and the generated bundle copy could diverge; and `sample-tierlist/` was a new top-level directory with no AGENTS note. Also found the personal path `~/.local/share/...` leaked into `tierlist.json` and `sample-tierlist/data.json`. Presented two options: A, treat the committed sample as canonical and copy it; B, commit `tierlist.json` and re-export.
 
 ## USER
 we can commit tierlist.json. smart. and we can do option A too.
